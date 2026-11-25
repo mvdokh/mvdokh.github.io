@@ -6,49 +6,63 @@
             z-index: 5;
         }
 
-        /* Header row */
         .sim-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 10px;
-            gap: 15px;
+            margin-bottom: 8px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .sim-header-left {
             flex: 1;
+            min-width: 160px;
         }
 
         .sim-title {
             font-size: 16px;
-            margin: 0 0 6px 0;
+            margin: 0 0 4px 0;
             font-weight: bold;
         }
 
         .instructions {
             font-size: 11px;
             color: #555;
-            line-height: 1.5;
+            line-height: 1.4;
             margin: 0;
         }
 
-        .instructions code {
-            background: #e8e8e8;
-            padding: 1px 4px;
-            font-size: 10px;
+        .preset-caption {
+            font-size: 11px;
+            color: #666;
+            margin: 0 0 2px 0;
+            min-height: 1.2em;
+            font-style: italic;
         }
 
-        /* Controls in header */
+        .live-verdict {
+            font-size: 12px;
+            color: #222;
+            margin: 0 0 8px 0;
+            min-height: 1.3em;
+            font-weight: bold;
+        }
+
+        body.dark-mode .live-verdict {
+            color: #e0e0e0;
+        }
+
         .controls-compact {
             display: flex;
-            gap: 6px;
+            gap: 5px;
             align-items: center;
             flex-wrap: wrap;
             justify-content: flex-end;
         }
 
         .controls-compact button {
-            padding: 5px 10px;
+            padding: 4px 9px;
             background: #c0c0c0;
             border: 2px outset #888;
             cursor: pointer;
@@ -65,20 +79,35 @@
             background: #ffff00;
         }
 
+        .controls-compact button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
         .controls-compact select {
-            padding: 4px 6px;
+            padding: 3px 5px;
             font-family: "Courier New", monospace;
             font-size: 11px;
             border: 2px inset #888;
             background: #fff;
         }
 
-        /* Main layout grid */
+        .controls-compact label.noise-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0;
+            padding: 2px 4px;
+        }
+
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 280px;
             gap: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         @media (max-width: 900px) {
@@ -87,9 +116,8 @@
             }
         }
 
-        /* Canvas container */
         .canvas-container {
-            background: #0a0a0a;
+            background: #ffffff;
             border: 2px solid #000;
             position: relative;
         }
@@ -99,9 +127,9 @@
             width: 100%;
             height: 340px;
             cursor: crosshair;
+            background: #ffffff;
         }
 
-        /* Right side panel - Network Stats & Quick Ref */
         .side-panel {
             display: flex;
             flex-direction: column;
@@ -109,26 +137,132 @@
         }
 
         .raster-box {
-            background: #1a1a1a;
-            border: 2px solid #444;
+            background: #ffffff;
+            border: 2px solid #000;
             padding: 8px;
-            color: #fff;
+            color: #222;
             flex: 1;
+            display: flex;
+            flex-direction: column;
         }
 
-        .raster-box h4 {
+        .raster-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin: 0 0 6px 0;
-            font-size: 11px;
-            color: #aaa;
-            border-bottom: 1px solid #444;
             padding-bottom: 4px;
+            border-bottom: 1px solid #ccc;
         }
 
-        #rasterCanvas {
+        .raster-box-header h4 {
+            margin: 0;
+            font-size: 11px;
+            color: #444;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 3px;
+        }
+
+        .view-toggle button {
+            padding: 2px 7px;
+            background: #ddd;
+            border: 1px solid #888;
+            color: #444;
+            cursor: pointer;
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+        }
+
+        .view-toggle button.active {
+            background: #4a9eff;
+            color: white;
+            border-color: #4a9eff;
+        }
+
+        .heatmap-controls {
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            align-items: center;
+            margin: 0 0 6px 0;
+            font-size: 10px;
+            color: #555;
+        }
+
+        .heatmap-controls.visible {
+            display: flex;
+        }
+
+        .heatmap-controls label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .heatmap-controls input[type="number"] {
+            width: 48px;
+            padding: 2px 4px;
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+            border: 1px solid #888;
+            background: #fff;
+        }
+
+        body.dark-mode .heatmap-controls {
+            color: #aaa;
+        }
+
+        body.dark-mode .heatmap-controls input[type="number"] {
+            background: #2a2a2a;
+            color: #ddd;
+            border-color: #555;
+        }
+
+        #spikeViewCanvas {
+            display: block;
             width: 100%;
-            height: 280px;
+            height: 220px;
+            background: #ffffff;
+            border: 1px solid #ccc;
+        }
+
+        .pop-rate-wrap {
+            margin-top: 8px;
+            border-top: 1px solid #ccc;
+            padding-top: 6px;
+        }
+
+        .pop-rate-label {
+            font-size: 10px;
+            color: #555;
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+
+        #popRateCanvas {
+            display: block;
+            width: 100%;
+            height: 56px;
+            background: #fff;
+            border: 1px solid #ccc;
+        }
+
+        body.dark-mode .pop-rate-wrap {
+            border-top-color: #444;
+        }
+
+        body.dark-mode .pop-rate-label {
+            color: #aaa;
+        }
+
+        body.dark-mode #popRateCanvas {
             background: #000;
-            border: 1px solid #333;
+            border-color: #333;
         }
 
         .raster-legend {
@@ -137,7 +271,7 @@
             gap: 6px;
             margin-top: 6px;
             font-size: 9px;
-            color: #888;
+            color: #666;
         }
 
         .raster-legend-item {
@@ -152,127 +286,45 @@
             border-radius: 2px;
         }
 
-        /* Recording section - below canvas */
-        .recording-section {
-            margin-top: 12px;
+        .voltage-section {
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            background: #fafafa;
         }
 
-        .recording-header {
+        .voltage-section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 10px;
-            background: #1a1a1a;
-            border: 2px solid #444;
-            border-bottom: none;
-        }
-
-        .recording-header h4 {
-            color: #fff;
-            font-size: 11px;
-            margin: 0;
-        }
-
-        .view-toggle {
-            display: flex;
-            gap: 3px;
-        }
-
-        .view-toggle button {
-            padding: 3px 8px;
-            background: #333;
-            border: 1px solid #555;
-            color: #aaa;
+            padding: 5px 10px;
             cursor: pointer;
-            font-family: "Courier New", monospace;
-            font-size: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #444;
+            background: #f0f0f0;
+            user-select: none;
         }
 
-        .view-toggle button.active {
-            background: #4a9eff;
-            color: white;
-            border-color: #4a9eff;
+        .voltage-section-header:hover {
+            background: #e8e8e8;
         }
 
-        /* Combined recording */
-        .combined-recording {
-            background: #1a1a1a;
-            border: 2px solid #444;
-            display: flex;
-            flex-direction: column;
+        .voltage-section-body {
+            display: none;
+            border-top: 1px solid #ccc;
+        }
+
+        .voltage-section-body.expanded {
+            display: block;
         }
 
         #combinedCanvas {
             width: 100%;
-            height: 180px;
-            background: #000;
+            height: 100px;
+            background: #ffffff;
+            display: block;
         }
 
-        .combined-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 6px 10px;
-            font-size: 10px;
-            color: #aaa;
-            background: #111;
-            border-top: 1px solid #333;
-        }
-
-        .combined-legend-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .combined-legend-color {
-            width: 16px;
-            height: 3px;
-        }
-
-        /* Individual recordings */
-        .recordings-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 10px;
-            background: #1a1a1a;
-            border: 2px solid #444;
-        }
-
-        .recordings-container.hidden {
-            display: none;
-        }
-
-        .recording-plot {
-            background: #0a0a0a;
-            border: 1px solid #333;
-            padding: 6px;
-            flex: 1;
-            min-width: 200px;
-            max-width: 300px;
-        }
-
-        .recording-plot h4 {
-            color: #fff;
-            font-size: 10px;
-            margin: 0 0 4px 0;
-        }
-
-        .recording-plot canvas {
-            width: 100%;
-            height: 50px;
-            background: #000;
-            border: 1px solid #222;
-        }
-
-        .recording-info {
-            color: #666;
-            font-size: 9px;
-            margin-top: 3px;
-        }
-
-        /* Model info - collapsible */
         .model-info {
             background: #f5f5f5;
             border: 1px solid #ccc;
@@ -385,7 +437,137 @@
             color: #666;
         }
 
-        /* Neuron panel */
+        body.dark-mode .instructions,
+        body.dark-mode .preset-caption {
+            color: #999;
+        }
+
+        body.dark-mode .model-info {
+            background: #2a2a2a;
+            border-color: #555;
+            color: #c8c8c8;
+        }
+
+        body.dark-mode .model-info-header {
+            background: #333;
+            border-bottom-color: #555;
+        }
+
+        body.dark-mode .model-info-header:hover {
+            background: #3d3d3d;
+        }
+
+        body.dark-mode .model-info-header h4 {
+            color: #e8e8e8;
+        }
+
+        body.dark-mode .model-info-toggle {
+            color: #aaa;
+        }
+
+        body.dark-mode .model-info-content a {
+            color: #5dade2;
+        }
+
+        body.dark-mode .equations {
+            background: #1e1e1e;
+            border-color: #555;
+            color: #ddd;
+        }
+
+        body.dark-mode .equations h5 {
+            color: #aaa;
+        }
+
+        body.dark-mode .param-table th,
+        body.dark-mode .param-table td {
+            border-color: #555;
+            color: #ccc;
+        }
+
+        body.dark-mode .param-table th {
+            background: #3a3a3a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .reference {
+            border-top-color: #555;
+            color: #999;
+        }
+
+        body.dark-mode .model-info-content code {
+            background: #1e1e1e;
+            border: 1px solid #555;
+            padding: 1px 4px;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .canvas-container {
+            background: #0a0a0a;
+            border-color: #444;
+        }
+
+        body.dark-mode #neuralCanvas {
+            background: #0a0a0a;
+        }
+
+        body.dark-mode .raster-box {
+            background: #1a1a1a;
+            border-color: #444;
+            color: #fff;
+        }
+
+        body.dark-mode .raster-box-header {
+            border-bottom-color: #444;
+        }
+
+        body.dark-mode .raster-box-header h4 {
+            color: #aaa;
+        }
+
+        body.dark-mode #spikeViewCanvas {
+            background: #000;
+            border-color: #333;
+        }
+
+        body.dark-mode .raster-legend {
+            color: #888;
+        }
+
+        body.dark-mode .view-toggle button {
+            background: #333;
+            border-color: #555;
+            color: #aaa;
+        }
+
+        body.dark-mode .voltage-section {
+            background: #1a1a1a;
+            border-color: #444;
+        }
+
+        body.dark-mode .voltage-section-header {
+            background: #2a2a2a;
+            color: #ccc;
+        }
+
+        body.dark-mode .voltage-section-header:hover {
+            background: #333;
+        }
+
+        body.dark-mode .voltage-section-body {
+            border-top-color: #444;
+        }
+
+        body.dark-mode #combinedCanvas {
+            background: #000;
+        }
+
+        body.dark-mode .controls-compact select {
+            background: #2a2a2a;
+            color: #ddd;
+            border-color: #555;
+        }
+
         .neuron-panel {
             position: fixed;
             background: #c0c0c0;
@@ -451,13 +633,6 @@
             color: #000;
         }
 
-        .param-info {
-            font-size: 9px;
-            color: #555;
-            margin: 2px 0 0 0;
-            font-style: italic;
-        }
-
         .neuron-type-indicator {
             display: inline-block;
             padding: 2px 6px;
@@ -478,19 +653,15 @@
     </style>
 
     <div class="sim-container">
-        <!-- Header with title and controls -->
         <div class="sim-header">
             <div class="sim-header-left">
                 <h2 class="sim-title">Dish</h2>
-                <p class="instructions">
-                    <b>Click</b> to place | <b>Drag</b> to connect | <b>Click</b> neuron to stimulate | <b>Right-click</b> to edit | <b>Dbl-click</b> toggle E/I
-                </p>
+                <p class="instructions">click place · drag connect · click stimulate · right-click edit</p>
             </div>
             <div class="controls-compact">
                 <button id="clearBtn">Clear</button>
-                <button id="exciteBtn" class="active">E</button>
-                <button id="inhibitBtn">I</button>
-                <select id="neuronBehaviorSelect">
+                <button id="placeModeBtn" class="active" title="Toggle place E/I">Place E</button>
+                <select id="neuronBehaviorSelect" title="Cell type for new neurons">
                     <option value="RS">RS</option>
                     <option value="IB">IB</option>
                     <option value="CH">CH</option>
@@ -498,65 +669,97 @@
                     <option value="LTS">LTS</option>
                     <option value="RZ">RZ</option>
                 </select>
+                <select id="presetSelect" title="Teaching presets">
+                    <option value="">Presets…</option>
+                    <option value="balanced">Balanced E/I (16)</option>
+                    <option value="assemblies">Cell assemblies (14)</option>
+                    <option value="ping">PING oscillation (12)</option>
+                    <option value="wta">Winner-take-all (12)</option>
+                    <option value="cpg">CPG half-center (10)</option>
+                    <option value="synfire">Synfire chain (12)</option>
+                    <option value="layers">Feedforward layers (14)</option>
+                    <option value="grid">Local grid (16)</option>
+                    <option value="hub">Hub network (13)</option>
+                    <option value="ei-feedback">E→I feedback (8)</option>
+                    <option value="random">Random</option>
+                </select>
+                <button id="pauseBtn">Pause</button>
+                <button id="stepBtn" disabled>Step</button>
+                <select id="speedSelect" title="Simulation speed">
+                    <option value="0.1">0.1×</option>
+                    <option value="0.25">0.25×</option>
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="5">5×</option>
+                    <option value="10">10×</option>
+                </select>
+                <label class="noise-toggle"><input type="checkbox" id="noiseToggle"> Noise</label>
+                <label class="noise-toggle" title="Silence all inhibitory synapses"><input type="checkbox" id="killInhToggle"> Kill I</label>
             </div>
         </div>
+        <p class="preset-caption" id="presetCaption"></p>
+        <p class="live-verdict" id="liveVerdict">Watch the raster — population story updates here.</p>
 
-        <!-- Main grid: canvas + side panel -->
         <div class="main-grid">
             <div class="canvas-container">
                 <canvas id="neuralCanvas" width="600" height="340"></canvas>
             </div>
-            
+
             <div class="side-panel">
-                <!-- Spike Raster Plot -->
                 <div class="raster-box">
-                    <h4>Spike Raster (3s window)</h4>
-                    <canvas id="rasterCanvas" width="260" height="300"></canvas>
+                    <div class="raster-box-header">
+                        <h4 id="spikeViewTitle">Spike Raster · 3s</h4>
+                        <div class="view-toggle">
+                            <button id="viewRasterBtn" class="active">Raster</button>
+                            <button id="viewHeatmapBtn">Heatmap</button>
+                        </div>
+                    </div>
+                    <div class="heatmap-controls" id="heatmapControls">
+                        <label>bin <input type="number" id="heatBinMs" min="5" max="500" step="5" value="50"> ms</label>
+                        <label>min <input type="number" id="heatVmin" min="0" max="50" step="0.5" value="0"></label>
+                        <label>max <input type="number" id="heatVmax" min="0.5" max="100" step="0.5" value="3"></label>
+                    </div>
+                    <canvas id="spikeViewCanvas" width="260" height="300"></canvas>
                     <div class="raster-legend" id="rasterLegend"></div>
+                    <div class="pop-rate-wrap">
+                        <div class="pop-rate-label">Population rate (Hz)</div>
+                        <canvas id="popRateCanvas" width="260" height="56"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Recording section - below canvas -->
-        <div class="recording-section">
-            <div class="recording-header">
-                <h4>Membrane Potential</h4>
-                <div class="view-toggle">
-                    <button id="viewCombinedBtn" class="active">All</button>
-                    <button id="viewIndividualBtn">Each</button>
-                </div>
+        <div class="voltage-section">
+            <div class="voltage-section-header" id="voltageToggle">
+                <span>Voltage (optional)</span>
+                <span id="voltageToggleHint">> show</span>
             </div>
-            
-            <div class="combined-recording" id="combinedRecording">
-                <canvas id="combinedCanvas" width="800" height="180"></canvas>
-                <div class="combined-legend" id="combinedLegend"></div>
+            <div class="voltage-section-body" id="voltageBody">
+                <canvas id="combinedCanvas" width="800" height="100"></canvas>
             </div>
-            
-            <div class="recordings-container hidden" id="recordingsContainer"></div>
         </div>
 
-        <!-- Collapsible Model Information -->
         <div class="model-info">
             <div class="model-info-header" onclick="this.nextElementSibling.classList.toggle('expanded'); this.querySelector('.model-info-toggle').textContent = this.nextElementSibling.classList.contains('expanded') ? '^ collapse' : '> expand';">
-                <h4>About: Izhikevich Spiking Neuron Model</h4>
+                <h4>About: Izhikevich model & circuits</h4>
                 <span class="model-info-toggle">> expand</span>
             </div>
             <div class="model-info-content">
                 <p>
-                    This simulator implements the <b>Izhikevich model</b> 
-                    (<a href="https://www.izhikevich.org/publications/spikes.htm" target="_blank">Izhikevich, 2003</a>), 
-                    a computationally efficient model that reproduces the spiking and bursting behavior of known types of cortical neurons.
-                    It combines the biological plausibility of Hodgkin-Huxley-type dynamics with the computational efficiency of integrate-and-fire neurons.
+                    Spikes come from the <b>Izhikevich model</b>
+                    (<a href="https://www.izhikevich.org/publications/spikes.htm" target="_blank">Izhikevich, 2003</a>.
+                    Use <b>Presets</b> to see how wiring turns single-cell spike patterns into population activity on the raster.
                 </p>
-                
+
                 <div class="info-columns">
                     <div class="equations">
                         <h5>Model Equations</h5>
                         <div class="eq"><i>v</i>' = 0.04<i>v</i><sup>2</sup> + 5<i>v</i> + 140 - <i>u</i> + <i>I</i></div>
                         <div class="eq"><i>u</i>' = <i>a</i>(<i>bv</i> - <i>u</i>)</div>
-                        <div class="eq">if <i>v</i> >= 30mV: <i>v</i> = <i>c</i>, <i>u</i> = <i>u</i> + <i>d</i></div>
+                        <div class="eq">if <i>v</i> ≥ 30mV: <i>v</i> = <i>c</i>, <i>u</i> = <i>u</i> + <i>d</i></div>
                     </div>
-                    
+
                     <div>
                         <table class="param-table">
                             <tr><th>Type</th><th>a</th><th>b</th><th>c</th><th>d</th></tr>
@@ -569,56 +772,35 @@
                         </table>
                     </div>
                 </div>
-                
-                <h5 style="margin: 15px 0 8px 0; font-size: 12px;">Equation Breakdown</h5>
-                
-                <p><b>First equation:</b> <i>v</i>' = 0.04<i>v</i><sup>2</sup> + 5<i>v</i> + 140 - <i>u</i> + <i>I</i></p>
-                <ul style="margin: 5px 0 10px 20px; font-size: 11px;">
-                    <li><b><i>v</i></b> = membrane potential (mV). This is what we measure in neurons.</li>
-                    <li><b>0.04<i>v</i><sup>2</sup> + 5<i>v</i> + 140</b> = quadratic term that captures the spike-generating currents. The coefficients were fit to match real cortical neurons.</li>
-                    <li><b><i>u</i></b> = recovery variable representing K+ currents and Na+ inactivation. It provides negative feedback.</li>
-                    <li><b><i>I</i></b> = input current (synaptic + tonic). This is how neurons receive external drive.</li>
+
+                <ul style="margin: 10px 0 6px 18px; font-size: 11px;">
+                    <li><b>Balanced E/I</b> — sparse recurrent cortex-like network (default).</li>
+                    <li><b>Cell assemblies</b> — two strongly recurrent groups with weak cross-talk.</li>
+                    <li><b>PING</b> — pyramidal–interneuron gamma-like E↔I looping.</li>
+                    <li><b>Winner-take-all</b> — competing E cells share inhibition.</li>
+                    <li><b>CPG / Synfire / Layers / Grid / Hub</b> — patterned circuits for population spikes.</li>
+                    <li><b>Random</b> — new random wiring each time.</li>
                 </ul>
-                
-                <p><b>Second equation:</b> <i>u</i>' = <i>a</i>(<i>bv</i> - <i>u</i>)</p>
-                <ul style="margin: 5px 0 10px 20px; font-size: 11px;">
-                    <li><b><i>a</i></b> = time scale of recovery. Smaller values = slower recovery. Fast-spiking neurons have larger <i>a</i>.</li>
-                    <li><b><i>b</i></b> = sensitivity of <i>u</i> to subthreshold fluctuations of <i>v</i>. Greater values couple <i>v</i> and <i>u</i> more strongly.</li>
-                    <li><b><i>bv</i> - <i>u</i></b> = the recovery variable <i>u</i> tracks the membrane potential with gain <i>b</i>.</li>
-                </ul>
-                
-                <p><b>Reset condition:</b> if <i>v</i> >= 30mV, then <i>v</i> = <i>c</i>, <i>u</i> = <i>u</i> + <i>d</i></p>
-                <ul style="margin: 5px 0 10px 20px; font-size: 11px;">
-                    <li><b>30mV threshold</b> = when the membrane reaches this potential, a spike is fired.</li>
-                    <li><b><i>c</i></b> = after-spike reset value of <i>v</i>. More negative = deeper hyperpolarization after spike.</li>
-                    <li><b><i>d</i></b> = after-spike increment of <i>u</i>. Larger values = more adaptation (spike frequency adaptation).</li>
-                </ul>
-                
-                <h5 style="margin: 15px 0 8px 0; font-size: 12px;">Neuron Types Explained</h5>
-                <ul style="margin: 5px 0 10px 20px; font-size: 11px;">
-                    <li><b>RS (Regular Spiking)</b> - Most common excitatory cortical neurons. Show spike-frequency adaptation.</li>
-                    <li><b>IB (Intrinsically Bursting)</b> - Layer 5 pyramidal cells. Fire initial burst, then single spikes.</li>
-                    <li><b>CH (Chattering)</b> - Fast rhythmic bursting cells. Fire stereotyped high-frequency bursts.</li>
-                    <li><b>FS (Fast Spiking)</b> - Inhibitory interneurons. Can sustain high firing rates without adaptation.</li>
-                    <li><b>LTS (Low-Threshold Spiking)</b> - Inhibitory cells that can fire from hyperpolarized states.</li>
-                    <li><b>RZ (Resonator)</b> - Exhibit subthreshold oscillations and resonance properties.</li>
-                </ul>
-                
+
+                <p style="font-size: 11px;">
+                    Integration matches <code>net.m</code> (1&nbsp;ms steps, dual 0.5&nbsp;ms half-steps on <i>v</i>).
+                    Synapses use rise/decay kinetics; optional noise mimics thalamic drive.
+                </p>
+
                 <div class="reference">
-                    <b>Reference:</b> Izhikevich, E.M. (2003). "Simple Model of Spiking Neurons." 
+                    <b>Reference:</b> Izhikevich, E.M. (2003). "Simple Model of Spiking Neurons."
                     <i>IEEE Trans. Neural Networks</i>, 14:1569-1572.
                     <a href="https://www.izhikevich.org/publications/spikes.htm" target="_blank">[Paper + MATLAB code]</a>
                 </div>
             </div>
         </div>
 
-        <!-- Neuron settings panel -->
         <div id="neuronPanel" class="neuron-panel">
             <h3>Neuron Settings</h3>
-            
+
             <label>Type: <span id="neuronTypeLabel" class="neuron-type-indicator excitatory">E</span></label>
             <button id="toggleTypeBtn" class="toggle-btn">Toggle E/I</button>
-            
+
             <label>Behavior:
                 <select id="panelBehaviorSelect">
                     <option value="RS">Regular Spiking (RS)</option>
@@ -629,16 +811,13 @@
                     <option value="RZ">Resonator (RZ)</option>
                 </select>
             </label>
-            <p class="param-info" id="behaviorDescription">Typical cortical excitatory</p>
-            
-            <label>Tonic Current: <span class="rate-value" id="rateValue">0</span> pA</label>
+
+            <label>Tonic Current: <span class="rate-value" id="rateValue">0</span></label>
             <input type="range" id="basalRateSlider" min="0" max="20" value="0" step="0.5">
-            <p class="param-info">Constant input current. Higher values cause more spontaneous firing.</p>
-            
-            <label>Synaptic Weight: <span class="rate-value" id="weightValue">1.0</span>x</label>
+
+            <label>Synaptic Weight: <span class="rate-value" id="weightValue">1.0</span>×</label>
             <input type="range" id="weightSlider" min="0.1" max="3" value="1" step="0.1">
-            <p class="param-info">Multiplier for outgoing synaptic strength to connected neurons.</p>
-            
+
             <button id="deleteNeuronBtn" style="background: #ffcccc;">Delete</button>
             <button id="closePanel">Close</button>
         </div>
