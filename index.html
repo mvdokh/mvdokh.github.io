@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,27 +15,49 @@
         :root {
             --bg-color: #ffffff;
             --text-color: #000000;
-            --nav-bg: #c0c0c0;
-            --nav-border: #888;
+            --nav-bg: rgba(242, 242, 246, 0.84);
+            --nav-border: rgba(255, 255, 255, 0.78);
             --link-color: #0000ee;
-            --active-bg: #ffffff;
-            --content-bg: #f8f8f8;
-            --content-border: #000;
-            --pixel-color: rgba(0,0,0,0.03);
-            --pixel-dot: rgba(60,60,60,0.08);
+            --active-bg: rgba(255, 255, 255, 0.92);
+            --content-bg: rgba(255, 255, 255, 0.86);
+            --content-border: rgba(0, 0, 0, 0.22);
+            --glass-sub-bg: rgba(255, 255, 255, 0.78);
+            --glass-header-bg: rgba(240, 240, 245, 0.84);
+            --glass-border: rgba(0, 0, 0, 0.20);
+            --glass-top-rim: rgba(255, 255, 255, 0.90);
+            --glass-side-rim: rgba(255, 255, 255, 0.50);
+            --glass-bottom-rim: rgba(0, 0, 0, 0.08);
+            --glass-tint-top: rgba(255, 255, 255, 0.36);
+            --glass-tint-bottom: rgba(255, 255, 255, 0.08);
+            --glass-spotlight: rgba(255, 255, 255, 0.44);
+            --glass-sweep: rgba(255, 255, 255, 0.55);
+            --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.11), 0 2px 8px rgba(0, 0, 0, 0.05);
+            --pixel-color: rgba(0, 0, 0, 0.03);
+            --pixel-dot: rgba(60, 60, 60, 0.08);
         }
 
         body.dark-mode {
             --bg-color: #1a1a1a;
-            --text-color: #c0c0c0;
-            --nav-bg: #2d2d2d;
-            --nav-border: #444;
+            --text-color: #d8d8dc;
+            --nav-bg: rgba(26, 26, 32, 0.84);
+            --nav-border: rgba(255, 255, 255, 0.20);
             --link-color: #5dade2;
-            --active-bg: #3d3d3d;
-            --content-bg: #252525;
-            --content-border: #444;
-            --pixel-color: rgba(255,255,255,0.02);
-            --pixel-dot: rgba(180,180,180,0.05);
+            --active-bg: rgba(255, 255, 255, 0.18);
+            --content-bg: rgba(20, 20, 25, 0.86);
+            --content-border: rgba(255, 255, 255, 0.20);
+            --glass-sub-bg: rgba(18, 18, 24, 0.80);
+            --glass-header-bg: rgba(34, 34, 42, 0.84);
+            --glass-border: rgba(255, 255, 255, 0.20);
+            --glass-top-rim: rgba(255, 255, 255, 0.36);
+            --glass-side-rim: rgba(255, 255, 255, 0.15);
+            --glass-bottom-rim: rgba(255, 255, 255, 0.06);
+            --glass-tint-top: rgba(255, 255, 255, 0.09);
+            --glass-tint-bottom: rgba(255, 255, 255, 0.02);
+            --glass-spotlight: rgba(255, 255, 255, 0.14);
+            --glass-sweep: rgba(255, 255, 255, 0.22);
+            --glass-shadow: 0 18px 48px rgba(0, 0, 0, 0.50), 0 2px 10px rgba(0, 0, 0, 0.30);
+            --pixel-color: rgba(255, 255, 255, 0.02);
+            --pixel-dot: rgba(180, 180, 180, 0.05);
         }
 
         body {
@@ -45,18 +68,176 @@
             transition: background-color 0.3s, color 0.3s;
         }
 
+        #dither-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+        #dither-guys {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+            pointer-events: none;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        #catch-counter {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 20;
+            padding: 5px 10px;
+            font-family: "Courier New", monospace;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-color);
+            background-color: var(--content-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-top-rim);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+            pointer-events: none;
+            transition: transform 0.16s ease, border-color 0.2s ease;
+        }
+
+        #catch-counter.pop {
+            transform: scale(1.12);
+            border-color: var(--glass-top-rim);
+        }
+
+        #catch-counter .guy-dot {
+            width: 7px;
+            height: 7px;
+            display: inline-block;
+            background: var(--text-color);
+        }
+
+        @keyframes appleGlassIn {
+            0% {
+                opacity: 0;
+                transform: translateY(7px) scale(0.992);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes appleGlassSweep {
+            0% {
+                transform: translateX(-140%) skewX(-22deg);
+                opacity: 0;
+            }
+
+            18% {
+                opacity: 1;
+            }
+
+            82% {
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateX(240%) skewX(-22deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes appleGlassBreathe {
+
+            0%,
+            100% {
+                border-color: var(--glass-border);
+            }
+
+            50% {
+                border-color: var(--glass-top-rim);
+            }
+        }
+
         nav {
+            position: relative;
+            z-index: 2;
             margin-bottom: 20px;
-            background: var(--nav-bg);
+            background-color: var(--nav-bg);
+            background-image: linear-gradient(160deg, var(--glass-tint-top) 0%, transparent 55%, var(--glass-tint-bottom) 100%);
             padding: 10px;
-            border: 2px outset var(--nav-border);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
+            box-shadow:
+                var(--glass-shadow),
+                inset 0 1px 0 var(--glass-top-rim),
+                inset 1px 0 0 var(--glass-side-rim),
+                inset 0 -1px 0 var(--glass-bottom-rim),
+                inset -1px 0 0 var(--glass-side-rim);
+            backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+            -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
             text-align: center;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 5px;
             flex-wrap: wrap;
-            transition: background-color 0.3s, border-color 0.3s;
+            overflow: hidden;
+            transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        nav::before,
+        .content-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(280px circle at var(--gx, 50%) var(--gy, 0%),
+                    var(--glass-spotlight),
+                    transparent 72%);
+            opacity: var(--glass-hover, 0);
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav::after,
+        .content-box::after {
+            content: '';
+            position: absolute;
+            top: -10%;
+            bottom: -10%;
+            left: 0;
+            width: 42%;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.06) 28%,
+                    var(--glass-sweep) 50%,
+                    rgba(255, 255, 255, 0.06) 72%,
+                    transparent 100%);
+            transform: translateX(-140%) skewX(-22deg);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav.glass-shimmer::after,
+        .content-box.glass-shimmer::after {
+            animation: appleGlassSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        nav>* {
+            position: relative;
+            z-index: 2;
         }
 
         .nav-links {
@@ -114,6 +295,8 @@
         }
 
         #content {
+            position: relative;
+            z-index: 2;
             width: 100%;
             max-width: 800px;
             margin: 0 auto;
@@ -126,12 +309,23 @@
         }
 
         .content-box {
-            border: 2px solid var(--content-border);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
             padding: 20px;
-            background: var(--content-bg);
+            background-color: var(--content-bg);
+            background-image: linear-gradient(155deg, var(--glass-tint-top) 0%, transparent 45%, var(--glass-tint-bottom) 100%);
+            box-shadow:
+                var(--glass-shadow),
+                inset 0 1px 0 var(--glass-top-rim),
+                inset 1px 0 0 var(--glass-side-rim),
+                inset 0 -1px 0 var(--glass-bottom-rim),
+                inset -1px 0 0 var(--glass-side-rim);
+            backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+            -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
             position: relative;
             overflow: hidden;
-            transition: background-color 0.3s, border-color 0.3s;
+            animation: appleGlassIn 0.34s cubic-bezier(0.22, 1, 0.36, 1), appleGlassBreathe 9s ease-in-out infinite;
+            transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
         /* Brain page specific overrides */
@@ -139,77 +333,12 @@
             padding: 10px;
         }
 
-
         /* Globe page specific overrides */
         .content-box.globe-page {
             padding: 15px;
         }
 
-        .content-box::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: var(--content-bg);
-            background-image: 
-                /* Main pixel grid */
-                linear-gradient(90deg, var(--pixel-color) 1px, transparent 1px),
-                linear-gradient(var(--pixel-color) 1px, transparent 1px),
-                /* Dithering pattern - checkerboard at different scales */
-                repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 90deg, var(--pixel-color) 90deg 180deg),
-                /* Scattered pixel clusters */
-                radial-gradient(circle at 15% 20%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 85% 15%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 45% 80%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 70% 60%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 25% 55%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 90% 85%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 10% 90%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 55% 30%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 35% 10%, var(--pixel-dot) 1px, transparent 1px),
-                radial-gradient(circle at 80% 40%, var(--pixel-dot) 1px, transparent 1px);
-            background-size: 
-                8px 8px,
-                8px 8px,
-                4px 4px,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%,
-                100% 100%;
-            pointer-events: none;
-            z-index: 1;
-            image-rendering: pixelated;
-            transition: background-color 0.3s;
-        }
-
-        /* Scanline overlay */
-        .content-box::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                rgba(0,0,0,0.015) 2px,
-                rgba(0,0,0,0.015) 4px
-            );
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .content-box > * {
+        .content-box>* {
             position: relative;
             z-index: 2;
         }
@@ -221,7 +350,11 @@
         }
     </style>
 </head>
+
 <body>
+    <canvas id="dither-bg" aria-hidden="true"></canvas>
+    <canvas id="dither-guys" aria-hidden="true"></canvas>
+    <div id="catch-counter" aria-live="polite"><span class="guy-dot"></span><span>caught: <span id="catch-count">0</span></span></div>
     <nav>
         <div class="nav-links">
             <a href="#" onclick="loadTab('intro')" class="active" id="intro-tab">Intro</a>
@@ -244,6 +377,779 @@
         console.log('Script starting...');
         let currentTab = 'intro';
 
+        // ============================================================
+        // Interactive Text-Dither Background (Dither Boy style)
+        // Fine-grain 4x4 Bayer ordered ASCII dithering with a random
+        // di- or trichromatic theme on each visit + activity reactions.
+        // ============================================================
+        (function initDitherBackground() {
+            const canvas = document.getElementById('dither-bg');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) return;
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Classic 4x4 Bayer ordered dithering matrix
+            const BAYER4 = [
+                [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+                [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+                [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+                [15 / 16, 7 / 16, 13 / 16, 5 / 16]
+            ];
+
+            // Pure 7-bit ASCII density ramp for exact uniform monospace advance
+            const GLYPHS = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];
+            const GLYPH_COUNT = GLYPHS.length;
+
+            // Curated di- & trichromatic gradient themes (randomized each visit)
+            const THEMES = [
+                {
+                    name: 'white-orange',
+                    darkBg: '#151210',
+                    dark: [[74, 30, 10], [175, 62, 12], [249, 115, 22], [253, 196, 138], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[255, 232, 208], [253, 196, 138], [249, 115, 22], [218, 76, 12], [154, 48, 10]]
+                },
+                {
+                    name: 'white-green',
+                    darkBg: '#101612',
+                    dark: [[18, 52, 32], [21, 128, 61], [34, 197, 94], [148, 240, 178], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[214, 248, 224], [148, 240, 178], [34, 197, 94], [21, 128, 61], [16, 82, 42]]
+                },
+                {
+                    name: 'white-cobalt',
+                    darkBg: '#10131a',
+                    dark: [[22, 42, 92], [29, 78, 216], [59, 130, 246], [160, 204, 254], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[216, 234, 254], [150, 197, 253], [59, 130, 246], [29, 78, 216], [24, 52, 138]]
+                },
+                {
+                    name: 'white-crimson',
+                    darkBg: '#171012',
+                    dark: [[76, 16, 22], [185, 28, 28], [239, 68, 68], [252, 172, 172], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[254, 222, 222], [252, 168, 168], [239, 68, 68], [185, 28, 28], [127, 24, 24]]
+                },
+                {
+                    name: 'white-violet',
+                    darkBg: '#131019',
+                    dark: [[46, 20, 96], [109, 40, 217], [139, 92, 246], [202, 184, 254], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[234, 226, 254], [196, 181, 253], [139, 92, 246], [109, 40, 217], [70, 26, 146]]
+                },
+                {
+                    name: 'white-cyan',
+                    darkBg: '#0f1618',
+                    dark: [[18, 68, 82], [14, 116, 144], [6, 182, 212], [136, 238, 250], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[207, 248, 254], [124, 232, 246], [6, 182, 212], [14, 116, 144], [18, 82, 102]]
+                },
+                {
+                    name: 'white-amber',
+                    darkBg: '#16140f',
+                    dark: [[74, 48, 10], [180, 112, 12], [245, 178, 18], [253, 228, 142], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[254, 242, 198], [252, 214, 104], [234, 152, 12], [180, 96, 8], [122, 62, 10]]
+                },
+                {
+                    name: 'white-rose',
+                    darkBg: '#171015',
+                    dark: [[78, 18, 48], [190, 24, 93], [244, 63, 134], [252, 178, 210], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[252, 224, 238], [249, 168, 206], [236, 72, 153], [190, 24, 93], [131, 24, 67]]
+                },
+                {
+                    name: 'white-orange-magenta',
+                    darkBg: '#161015',
+                    dark: [[78, 18, 52], [190, 24, 93], [249, 115, 22], [253, 214, 132], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[252, 228, 240], [244, 140, 186], [249, 115, 22], [206, 48, 82], [128, 20, 62]]
+                },
+                {
+                    name: 'white-teal-lime',
+                    darkBg: '#101614',
+                    dark: [[16, 62, 58], [13, 148, 136], [132, 204, 22], [218, 248, 164], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[232, 250, 198], [163, 230, 88], [20, 184, 166], [15, 118, 110], [17, 78, 74]]
+                },
+                {
+                    name: 'white-indigo-cyan',
+                    darkBg: '#10121a',
+                    dark: [[34, 28, 92], [79, 70, 229], [6, 182, 212], [165, 243, 252], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[224, 236, 255], [132, 218, 246], [56, 152, 228], [79, 70, 229], [36, 30, 108]]
+                },
+                {
+                    name: 'white-violet-mint',
+                    darkBg: '#121118',
+                    dark: [[52, 22, 98], [124, 58, 237], [45, 212, 191], [178, 248, 236], [255, 255, 255]],
+                    lightBg: '#ffffff',
+                    light: [[238, 228, 255], [176, 238, 226], [20, 184, 166], [109, 40, 217], [62, 18, 128]]
+                }
+            ];
+
+            // Pick a random di/trichromatic theme on every visit, avoiding immediate repeat
+            let lastIdx = -1;
+            try { lastIdx = parseInt(localStorage.getItem('ditherThemeIdx') || '-1', 10); } catch (_) { }
+            let themeIdx = Math.floor(Math.random() * THEMES.length);
+            if (THEMES.length > 1 && themeIdx === lastIdx) {
+                themeIdx = (themeIdx + 1 + Math.floor(Math.random() * (THEMES.length - 1))) % THEMES.length;
+            }
+            try { localStorage.setItem('ditherThemeIdx', String(themeIdx)); } catch (_) { }
+            const activeTheme = THEMES[themeIdx];
+            window.ditherTheme = activeTheme;
+
+            // Viewport & fine-grain half-size text grid
+            let vw = window.innerWidth;
+            let vh = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const fontSize = 7.5;
+            const cellH = 9;
+            let charW = 4.5;
+            let cols = 0;
+            let rows = 0;
+            let rowBufs = [];
+
+            function resize() {
+                vw = window.innerWidth;
+                vh = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(vw * dpr);
+                canvas.height = Math.floor(vh * dpr);
+                canvas.style.width = vw + 'px';
+                canvas.style.height = vh + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.font = `bold ${fontSize}px "Courier New", monospace`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                charW = Math.max(3.5, ctx.measureText('MMMMMMMMMM').width / 10);
+                cols = Math.ceil(vw / charW) + 1;
+                rows = Math.ceil(vh / cellH) + 1;
+                rowBufs = Array.from({ length: 5 }, () => new Array(cols));
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            // Dynamic activity state
+            let simTime = Math.random() * 40;
+            let activityEnergy = 0.2;
+            let neuralRate = 0;
+            let smoothNeural = 0;
+            let scrollOffset = 0;
+            let scrollVel = 0;
+            let lastScrollY = window.scrollY || 0;
+            let swirlVel = 0;
+            let lastFrame = performance.now();
+            let hidden = false;
+
+            // Random ambient generative pattern engine (5 distinct Dither Boy modes)
+            // 0: Fluid interference | 1: Spiral vortex | 2: Plasma metaballs
+            // 3: Moire ripple emitters | 4: Diamond contour ridges
+            const NUM_PATTERNS = 5;
+            let lastPat = -1;
+            try { lastPat = parseInt(localStorage.getItem('ditherPatternIdx') || '-1', 10); } catch (_) {}
+            let patternA = Math.floor(Math.random() * NUM_PATTERNS);
+            if (NUM_PATTERNS > 1 && patternA === lastPat) {
+                patternA = (patternA + 1 + Math.floor(Math.random() * (NUM_PATTERNS - 1))) % NUM_PATTERNS;
+            }
+            try { localStorage.setItem('ditherPatternIdx', String(patternA)); } catch (_) {}
+            let patternB = patternA;
+            let patternBlend = 0;
+            let patternTimer = 18 + Math.random() * 14; // Auto-morph every 18-32s
+
+            // Spontaneous static / glitch / sweep / spark ambient micro-events
+            let nextStaticEvent = 1.8 + Math.random() * 2.6;
+            const scanBands = [];  // Horizontal CRT static tear bands
+            const sweeps = [];     // Diagonal phosphor light waves
+            const sparks = [];     // Localized crackling static pockets
+
+            function fastHash(x, y, s) {
+                let h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0;
+                h = Math.imul(h ^ (h >>> 13), 1274126177);
+                return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+            }
+
+            // Tight cursor highlight wake (only active when hovering the dither background)
+            const trail = [];
+            const MAX_TRAIL = 6;
+            const CURSOR_R2 = 0.0034; // ~52px radius at 900px viewport height
+            let lastPtrX = vw * 0.5;
+            let lastPtrY = vh * 0.5;
+
+            // Expanding wave ripples (clicks, tab switches, spikes, random drops)
+            const ripples = [];
+            const MAX_RIPPLES = 14;
+
+            function addRipple(x, y, strength = 0.78, maxRadius = 0.52, colorBias = 0.28, speed = 0.52) {
+                if (ripples.length >= MAX_RIPPLES) ripples.shift();
+                ripples.push({
+                    x: x / Math.max(1, vw),
+                    y: y / Math.max(1, vh),
+                    r: 0.008,
+                    maxR: maxRadius,
+                    strength,
+                    colorBias,
+                    speed
+                });
+            }
+
+            function spawnRandomStaticEvent() {
+                const roll = Math.random();
+                if (roll < 0.28) {
+                    // CRT horizontal static glitch scan-band
+                    if (scanBands.length < 3) {
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        const life = 0.35 + Math.random() * 0.55;
+                        scanBands.push({
+                            y: Math.random(),
+                            vy: dir * (0.18 + Math.random() * 0.42),
+                            halfH: 0.018 + Math.random() * 0.042,
+                            shift: (Math.random() < 0.5 ? 1 : -1) * (0.25 + Math.random() * 0.55),
+                            life,
+                            maxLife: life
+                        });
+                    }
+                } else if (roll < 0.54) {
+                    // Diagonal luminous energy sweep across the dither field
+                    if (sweeps.length < 2) {
+                        const angle = (Math.random() * 0.7 + 0.15) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
+                        sweeps.push({
+                            dx: Math.cos(angle),
+                            dy: Math.sin(angle),
+                            pos: -1.35,
+                            speed: 0.85 + Math.random() * 0.55,
+                            width: 0.11 + Math.random() * 0.08,
+                            strength: 0.46 + Math.random() * 0.26
+                        });
+                    }
+                } else if (roll < 0.78) {
+                    // Localized crackling static burst pocket
+                    if (sparks.length < 4) {
+                        const life = 0.45 + Math.random() * 0.7;
+                        sparks.push({
+                            x: 0.06 + Math.random() * 0.88,
+                            y: 0.06 + Math.random() * 0.88,
+                            r2: 0.008 + Math.random() * 0.018,
+                            life,
+                            maxLife: life,
+                            strength: 0.55 + Math.random() * 0.35
+                        });
+                    }
+                } else {
+                    // Spontaneous raindrop ripple on the dither
+                    addRipple(
+                        vw * (0.05 + Math.random() * 0.90),
+                        vh * (0.05 + Math.random() * 0.90),
+                        0.56 + Math.random() * 0.30,
+                        0.36 + Math.random() * 0.34,
+                        Math.random() < 0.5 ? 0.32 : -0.22,
+                        0.42 + Math.random() * 0.26
+                    );
+                }
+            }
+
+            // Public API for interactive tabs (3D brain, neural dish, tab changes)
+            window.ditherActivity = {
+                pulse(x, y, strength = 0.75, colorBias = 0.26, maxRadius = 0.50) {
+                    const px = (typeof x === 'number' && !Number.isNaN(x)) ? x : vw * 0.5;
+                    const py = (typeof y === 'number' && !Number.isNaN(y)) ? y : vh * 0.5;
+                    addRipple(px, py, strength, maxRadius, colorBias, 0.55);
+                    activityEnergy = Math.min(1.5, activityEnergy + strength * 0.26);
+                },
+                spike(x, y, isExcitatory = true) {
+                    if (ripples.length < MAX_RIPPLES) {
+                        addRipple(
+                            x, y,
+                            isExcitatory ? 0.44 : 0.34,
+                            0.30,
+                            isExcitatory ? 0.34 : -0.22,
+                            0.68
+                        );
+                    }
+                    activityEnergy = Math.min(1.4, activityEnergy + 0.05);
+                },
+                setNeuralRate(hz) {
+                    neuralRate = Math.max(0, Math.min(80, hz || 0));
+                },
+                swirl(dx, dy) {
+                    const mag = Math.hypot(dx, dy);
+                    swirlVel = Math.max(-2.5, Math.min(2.5, swirlVel + dx * 0.015));
+                    activityEnergy = Math.min(1.4, activityEnergy + Math.min(0.22, mag * 0.007));
+                },
+                onTabChange() {
+                    addRipple(vw * 0.5, 40, 0.95, 1.05, 0.32, 0.75);
+                    activityEnergy = Math.min(1.5, activityEnergy + 0.38);
+                }
+            };
+
+            // Global site-wide activity listeners
+            window.addEventListener('pointermove', (e) => {
+                const dx = e.clientX - lastPtrX;
+                const dy = e.clientY - lastPtrY;
+                const speed = Math.hypot(dx, dy);
+                lastPtrX = e.clientX;
+                lastPtrY = e.clientY;
+
+                const onDither = !(e.target && e.target.closest && e.target.closest('.content-box, nav'));
+                if (onDither) {
+                    const eBoost = Math.min(1.0, 0.35 + speed * 0.02);
+                    if (trail.length === 0 || Math.hypot(
+                        trail[trail.length - 1].x * vw - e.clientX,
+                        trail[trail.length - 1].y * vh - e.clientY
+                    ) > 10) {
+                        trail.push({
+                            x: e.clientX / Math.max(1, vw),
+                            y: e.clientY / Math.max(1, vh),
+                            energy: eBoost
+                        });
+                        if (trail.length > MAX_TRAIL) trail.shift();
+                    } else {
+                        trail[trail.length - 1].energy = Math.max(trail[trail.length - 1].energy, eBoost);
+                    }
+                    activityEnergy = Math.min(1.3, activityEnergy + Math.min(0.10, speed * 0.0018));
+                }
+            }, { passive: true });
+
+            window.addEventListener('pointerdown', (e) => {
+                const onInteractive = !!(e.target && e.target.closest && e.target.closest('button, a, select, input, canvas'));
+                addRipple(
+                    e.clientX,
+                    e.clientY,
+                    onInteractive ? 0.85 : 0.68,
+                    onInteractive ? 0.65 : 0.42,
+                    0.32,
+                    0.62
+                );
+                activityEnergy = Math.min(1.5, activityEnergy + (onInteractive ? 0.32 : 0.20));
+            }, { passive: true });
+
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY || 0;
+                const dy = y - lastScrollY;
+                lastScrollY = y;
+                scrollVel = Math.max(-4, Math.min(4, scrollVel + dy * 0.012));
+                activityEnergy = Math.min(1.4, activityEnergy + Math.min(0.16, Math.abs(dy) * 0.002));
+            }, { passive: true });
+
+            window.addEventListener('keydown', () => {
+                addRipple(
+                    vw * (0.2 + Math.random() * 0.6),
+                    vh * (0.2 + Math.random() * 0.6),
+                    0.48, 0.38, 0.24, 0.58
+                );
+                activityEnergy = Math.min(1.4, activityEnergy + 0.16);
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', () => {
+                hidden = document.hidden;
+                if (!hidden) lastFrame = performance.now();
+            });
+
+            const hasChar = [false, false, false, false, false];
+            const stopCSS = new Array(5);
+            const orbs = [
+                { x: 0, y: 0, r: 0.78, c: 1.0 },
+                { x: 0, y: 0, r: 0.70, c: 0.62 },
+                { x: 0, y: 0, r: 0.74, c: 1.2 },
+                { x: 0, y: 0, r: 0.66, c: 0.85 }
+            ];
+            const emitters = [
+                { x: 0, y: 0, freq: 3.4, spd: 1.65 },
+                { x: 0, y: 0, freq: 3.0, spd: 1.38 },
+                { x: 0, y: 0, freq: 3.8, spd: 1.9 }
+            ];
+
+            // Scalar scratch outputs to avoid per-cell array allocations
+            let pfOut = 0;
+            let pcOut = 0;
+
+            function evalPattern(mode, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT) {
+                if (mode === 0) {
+                    const warpX = wx + 0.52 * sinWyT + 0.26 * Math.sin(wy * 2.1 + t3 * 0.5) + swirlVel * 0.15 * (ny - 0.5);
+                    const warpY = wy + 0.52 * Math.cos(wx * 1.25 + t * 0.52) - swirlVel * 0.15 * (nx - 0.5);
+                    const w1 = Math.sin(warpX * 1.35 + t * 0.72) * Math.cos(warpY * 1.25 - t * 0.54);
+                    const w2 = Math.sin((warpX * 0.85 - warpY * 1.15) * 1.45 + t2 * 1.1);
+                    const w3 = Math.cos(Math.hypot(warpX * 0.72, warpY * 0.72) * 2.2 - t * 0.92);
+                    const w4 = 0.5 * Math.sin(wx * 2.4 + wy * 1.7 + t * 0.35) * cosWyT;
+                    pfOut = 0.32 + (0.38 * w1 + 0.28 * w2 + 0.24 * w3 + 0.10 * w4) * 0.76;
+                    pcOut = 0.48 + 0.38 * w2 + 0.24 * w3;
+                } else if (mode === 1) {
+                    const r = Math.hypot(wx, wy);
+                    const ang = Math.atan2(wy, wx) + swirlVel * 0.12;
+                    const s1 = Math.sin(r * 2.6 - ang * 3.0 - t * 1.25 + 0.5 * Math.sin(r * 1.4 + t * 0.6));
+                    const s2 = Math.cos(r * 1.6 + ang * 2.0 + t * 0.78);
+                    const s3 = Math.sin(wx * 1.2 - wy * 1.2 + t2);
+                    pfOut = 0.30 + (0.48 * s1 + 0.32 * s2 + 0.20 * s3) * 0.72;
+                    pcOut = 0.50 + 0.38 * s2 + 0.25 * s1;
+                } else if (mode === 2) {
+                    let sum = 0, cSum = 0;
+                    for (let i = 0; i < 4; i++) {
+                        const o = orbs[i];
+                        const d = Math.hypot(wx - o.x, wy - o.y) + 0.30;
+                        const v = o.r / (d * d + 0.11);
+                        sum += v;
+                        cSum += v * o.c;
+                    }
+                    pfOut = Math.min(1.12, sum * 0.36 - 0.10);
+                    pcOut = 0.25 + Math.min(0.85, cSum * 0.36);
+                } else if (mode === 3) {
+                    let sum = 0, cSum = 0;
+                    for (let i = 0; i < 3; i++) {
+                        const em = emitters[i];
+                        const d = Math.hypot(wx - em.x, wy - em.y);
+                        const w = Math.cos(d * em.freq - t * em.spd);
+                        sum += w;
+                        cSum += (i === 1 ? -w : w);
+                    }
+                    pfOut = 0.34 + (sum / 3) * 0.70;
+                    pcOut = 0.48 + (cSum / 3) * 0.48;
+                } else {
+                    const a = Math.sin(wx * 1.45 + wy * 1.35 + t * 0.75);
+                    const b = Math.sin(wx * 1.35 - wy * 1.55 - t * 0.62);
+                    const ridge = 1 - Math.abs(a * b) * 1.48;
+                    const contour = Math.sin((wx * wx - wy * wy) * 0.45 + t * 0.85);
+                    pfOut = 0.28 + ridge * 0.58 + contour * 0.22;
+                    pcOut = 0.50 + 0.36 * a + 0.26 * contour;
+                }
+            }
+
+            function render(now) {
+                requestAnimationFrame(render);
+                if (hidden) return;
+
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+                lastFrame = now;
+
+                const isDark = document.body.classList.contains('dark-mode');
+                const stops = isDark ? activeTheme.dark : activeTheme.light;
+
+                // Smoothly integrate neural firing rate & interaction energy
+                smoothNeural += (neuralRate - smoothNeural) * Math.min(1, dt * 4.5);
+                const neuralNorm = Math.min(1.2, smoothNeural / 22);
+                const totalEnergy = Math.min(1.6, activityEnergy + neuralNorm * 0.72);
+
+                const motionScale = reducedMotion ? 0.18 : 1.0;
+                simTime += dt * (0.40 + totalEnergy * 0.56) * motionScale;
+
+                // Autonomous pattern cross-fading over time
+                if (!reducedMotion) {
+                    if (patternA !== patternB) {
+                        patternBlend += dt * 0.24; // ~4.2s smooth morph
+                        if (patternBlend >= 1) {
+                            patternA = patternB;
+                            patternBlend = 0;
+                        }
+                    } else {
+                        patternTimer -= dt;
+                        if (patternTimer <= 0) {
+                            let nextP = Math.floor(Math.random() * NUM_PATTERNS);
+                            if (nextP === patternA) nextP = (nextP + 1) % NUM_PATTERNS;
+                            patternB = nextP;
+                            patternBlend = 0.001;
+                            patternTimer = 20 + Math.random() * 14;
+                        }
+                    }
+
+                    // Trigger spontaneous static / glitch / sweep / ripple animations
+                    nextStaticEvent -= dt;
+                    if (nextStaticEvent <= 0) {
+                        spawnRandomStaticEvent();
+                        nextStaticEvent = 1.9 + Math.random() * 3.1;
+                    }
+                }
+
+                // Decay momenta
+                activityEnergy = Math.max(0.06, activityEnergy - dt * (0.42 + activityEnergy * 0.45));
+                scrollOffset += scrollVel * dt * 1.4;
+                scrollVel *= Math.pow(0.06, dt);
+                swirlVel *= Math.pow(0.08, dt);
+
+                // Decay tight cursor trail quickly so highlight stays crisp
+                for (let i = trail.length - 1; i >= 0; i--) {
+                    trail[i].energy -= dt * 2.4;
+                    if (trail[i].energy <= 0.01) trail.splice(i, 1);
+                }
+
+                // Advance ripples
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const rp = ripples[i];
+                    rp.r += dt * rp.speed;
+                    rp.strength *= Math.pow(0.16, dt);
+                    if (rp.r > rp.maxR || rp.strength < 0.025) ripples.splice(i, 1);
+                }
+
+                // Advance CRT static scan-bands
+                for (let i = scanBands.length - 1; i >= 0; i--) {
+                    const sb = scanBands[i];
+                    sb.y += sb.vy * dt;
+                    sb.life -= dt;
+                    if (sb.life <= 0 || sb.y < -0.15 || sb.y > 1.15) scanBands.splice(i, 1);
+                }
+
+                // Advance diagonal light sweeps
+                for (let i = sweeps.length - 1; i >= 0; i--) {
+                    const sw = sweeps[i];
+                    sw.pos += sw.speed * dt;
+                    if (sw.pos > 1.55) sweeps.splice(i, 1);
+                }
+
+                // Advance static spark bursts
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const sp = sparks[i];
+                    sp.life -= dt;
+                    if (sp.life <= 0) sparks.splice(i, 1);
+                }
+
+                // Prepare 5 discrete di/trichromatic palette stop colors
+                const baseAlpha = isDark ? 0.90 : 0.78;
+                for (let s = 0; s < 5; s++) {
+                    const [r0, g0, b0] = stops[s];
+                    const lift = s >= 2 ? totalEnergy * (isDark ? 12 : -8) : 0;
+                    const r = Math.max(0, Math.min(255, Math.round(r0 + lift)));
+                    const g = Math.max(0, Math.min(255, Math.round(g0 + lift)));
+                    const b = Math.max(0, Math.min(255, Math.round(b0 + lift)));
+                    const a = s === 0 ? baseAlpha * 0.68 : baseAlpha;
+                    stopCSS[s] = `rgba(${r},${g},${b},${a.toFixed(2)})`;
+                }
+
+                ctx.fillStyle = isDark ? activeTheme.darkBg : activeTheme.lightBg;
+                ctx.fillRect(0, 0, vw, vh);
+
+                const aspect = vw / Math.max(1, vh);
+                const t = simTime;
+                const t2 = t * 0.63;
+                const t3 = t * 1.17;
+                const trailLen = trail.length;
+                const ripLen = ripples.length;
+                const bandLen = scanBands.length;
+                const sweepLen = sweeps.length;
+                const sparkLen = sparks.length;
+                const invCols = 1 / Math.max(1, cols);
+                const invRows = 1 / Math.max(1, rows);
+                const energyBoost = totalEnergy * 0.13;
+                const staticTick = reducedMotion ? 0 : Math.floor(now / 72);
+                const isMorphing = patternA !== patternB;
+                const blendSmooth = patternBlend * patternBlend * (3 - 2 * patternBlend);
+
+                // Update orb & emitter positions once per frame if active
+                if (patternA === 2 || patternB === 2) {
+                    orbs[0].x = Math.sin(t * 0.55) * 1.75 * aspect * 0.65;
+                    orbs[0].y = Math.cos(t * 0.43) * 1.05;
+                    orbs[1].x = Math.cos(t * 0.48 + 1.5) * 1.95 * aspect * 0.65;
+                    orbs[1].y = Math.sin(t * 0.61 + 0.7) * 1.1;
+                    orbs[2].x = Math.sin(t * 0.37 + 3.1) * 1.55 * aspect * 0.65;
+                    orbs[2].y = Math.cos(t * 0.52 + 2.4) * 1.05;
+                    orbs[3].x = Math.cos(t * 0.64 + 4.2) * 1.85 * aspect * 0.65;
+                    orbs[3].y = Math.sin(t * 0.39 + 1.9) * 0.95;
+                }
+                if (patternA === 3 || patternB === 3) {
+                    emitters[0].x = Math.sin(t * 0.35) * 1.65 * aspect * 0.65;
+                    emitters[0].y = Math.cos(t * 0.29) * 0.95;
+                    emitters[1].x = Math.cos(t * 0.31 + 2.1) * 1.75 * aspect * 0.65;
+                    emitters[1].y = Math.sin(t * 0.41 + 1.2) * 1.0;
+                    emitters[2].x = Math.sin(t * 0.27 + 4.0) * 1.45 * aspect * 0.65;
+                    emitters[2].y = Math.cos(t * 0.38 + 3.3) * 0.9;
+                }
+
+                // Row-batched 4x4 Bayer ordered text dithering (~500 fillText calls total!)
+                for (let row = 0; row < rows; row++) {
+                    const ny = (row + 0.5) * invRows;
+                    const wy = (ny - 0.5) * 3.2 + scrollOffset * 0.35;
+                    const bayerRow = BAYER4[row & 3];
+                    const bayerColorRow = BAYER4[(row + 1) & 3];
+                    const py = row * cellH;
+
+                    const sinWyT = Math.sin(wy * 1.45 - t2);
+                    const cosWyT = Math.cos(wy * 1.1 + t * 0.48);
+
+                    // Pre-check CRT horizontal scan-band tear for this row
+                    let rowShiftX = 0;
+                    let rowStaticBoost = 0;
+                    if (bandLen > 0) {
+                        for (let k = 0; k < bandLen; k++) {
+                            const sb = scanBands[k];
+                            const dy = Math.abs(ny - sb.y);
+                            if (dy < sb.halfH) {
+                                const env = (1 - dy / sb.halfH) * Math.min(1, sb.life / (sb.maxLife * 0.35));
+                                rowShiftX += sb.shift * env;
+                                rowStaticBoost += env * 0.62;
+                            }
+                        }
+                    }
+
+                    for (let b = 0; b < 5; b++) {
+                        rowBufs[b].fill(' ');
+                        hasChar[b] = false;
+                    }
+
+                    for (let col = 0; col < cols; col++) {
+                        const nx = (col + 0.5) * invCols;
+                        const wx = (nx - 0.5) * 3.2 * aspect + rowShiftX;
+
+                        // Evaluate active ambient pattern (or smooth morph between two)
+                        evalPattern(patternA, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT);
+                        let field = pfOut;
+                        let colorField = pcOut;
+                        if (isMorphing) {
+                            const fA = field, cA = colorField;
+                            evalPattern(patternB, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT);
+                            field = fA + (pfOut - fA) * blendSmooth;
+                            colorField = cA + (pcOut - cA) * blendSmooth;
+                        }
+
+                        // Subtle living analog static grain + CRT scan-band crackle
+                        const grain = fastHash(col, row, staticTick) - 0.5;
+                        field += grain * (0.075 + rowStaticBoost * 0.65);
+                        if (rowStaticBoost > 0.01) {
+                            colorField += rowStaticBoost * (0.35 + grain * 0.6);
+                        }
+
+                        // Diagonal luminous sweeps
+                        if (sweepLen > 0) {
+                            const cx = (nx - 0.5) * aspect;
+                            const cy = ny - 0.5;
+                            for (let k = 0; k < sweepLen; k++) {
+                                const sw = sweeps[k];
+                                const proj = cx * sw.dx + cy * sw.dy - sw.pos;
+                                if (proj > -sw.width && proj < sw.width) {
+                                    const env = Math.cos((proj / sw.width) * (Math.PI * 0.5));
+                                    const boost = env * env * sw.strength;
+                                    field += boost * 0.62;
+                                    colorField += boost * 0.9;
+                                }
+                            }
+                        }
+
+                        // Localized crackling static spark pockets
+                        if (sparkLen > 0) {
+                            for (let k = 0; k < sparkLen; k++) {
+                                const sp = sparks[k];
+                                const dx = (nx - sp.x) * aspect;
+                                const dy = ny - sp.y;
+                                const d2 = dx * dx + dy * dy;
+                                if (d2 < sp.r2) {
+                                    const env = (1 - d2 / sp.r2) * Math.sin((sp.life / sp.maxLife) * Math.PI);
+                                    const crackle = fastHash(col + 17, row + 31, staticTick);
+                                    if (crackle > 0.32) {
+                                        field += env * sp.strength * crackle * 0.85;
+                                        colorField += env * sp.strength * 0.95;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (neuralNorm > 0.03) {
+                            field += neuralNorm * 0.16 * (0.5 + 0.5 * Math.sin(Math.hypot(wx, wy) * 3.2 - t * 4.2));
+                        }
+
+                        // Tight cursor highlight wake on dither
+                        if (trailLen > 0) {
+                            for (let k = 0; k < trailLen; k++) {
+                                const pt = trail[k];
+                                const dx = (nx - pt.x) * aspect;
+                                const dy = ny - pt.y;
+                                const d2 = dx * dx + dy * dy;
+                                if (d2 < CURSOR_R2) {
+                                    const falloff = 1 - d2 / CURSOR_R2;
+                                    const contrib = falloff * falloff * pt.energy * 0.58;
+                                    field += contrib;
+                                    colorField += contrib * 0.95;
+                                }
+                            }
+                        }
+
+                        // Expanding circular wave ripples
+                        if (ripLen > 0) {
+                            for (let k = 0; k < ripLen; k++) {
+                                const rp = ripples[k];
+                                const dx = (nx - rp.x) * aspect;
+                                const dy = ny - rp.y;
+                                const dist = Math.hypot(dx, dy);
+                                const delta = dist - rp.r;
+                                if (delta > -0.10 && delta < 0.10) {
+                                    const env = Math.cos(delta * Math.PI / 0.20);
+                                    const wave = env * env * Math.cos(delta * 34) * rp.strength;
+                                    field += wave * 0.52;
+                                    colorField += env * env * rp.colorBias * rp.strength;
+                                }
+                            }
+                        }
+
+                        const edgeDist = Math.hypot((nx - 0.5) * 1.25, (ny - 0.5) * 1.15);
+                        field = field + edgeDist * 0.11 + energyBoost - 0.07;
+
+                        // Genuine 4x4 Bayer ordered dithering
+                        const dithered = field + (bayerRow[col & 3] - 0.5) * 0.36;
+                        if (dithered <= 0.16) continue;
+
+                        const normG = Math.max(0, Math.min(0.999, (dithered - 0.16) / 0.78));
+                        const gIdx = Math.min(GLYPH_COUNT - 1, Math.max(1, (normG * GLYPH_COUNT) | 0));
+
+                        // Offset Bayer quantization across the 5 di/trichromatic stops
+                        const cNorm = Math.max(0, Math.min(0.999,
+                            normG * 0.84 + colorField * 0.24 - 0.04 + (bayerColorRow[(col + 2) & 3] - 0.5) * 0.34
+                        ));
+                        const cIdx = (cNorm * 5) | 0;
+
+                        rowBufs[cIdx][col] = GLYPHS[gIdx];
+                        hasChar[cIdx] = true;
+                    }
+
+                    for (let b = 0; b < 5; b++) {
+                        if (!hasChar[b]) continue;
+                        ctx.fillStyle = stopCSS[b];
+                        ctx.fillText(rowBufs[b].join(''), 0, py);
+                    }
+                }
+            }
+
+            requestAnimationFrame(render);
+        })();
+
+        // Apple-glass interactive specular sheen + shimmer sweep
+        (function initAppleGlass() {
+            function triggerShimmer(el) {
+                if (!el) return;
+                el.classList.remove('glass-shimmer');
+                void el.offsetWidth;
+                el.classList.add('glass-shimmer');
+            }
+
+            window.triggerGlassShimmer = function () {
+                triggerShimmer(document.querySelector('nav'));
+                triggerShimmer(document.querySelector('#content .content-box'));
+            };
+
+            let activeGlass = null;
+            window.addEventListener('pointermove', (e) => {
+                const target = e.target && e.target.closest ? e.target.closest('nav, .content-box') : null;
+                if (activeGlass && activeGlass !== target) {
+                    activeGlass.style.setProperty('--glass-hover', '0');
+                }
+                activeGlass = target;
+                if (target) {
+                    const rect = target.getBoundingClientRect();
+                    target.style.setProperty('--gx', `${(e.clientX - rect.left).toFixed(1)}px`);
+                    target.style.setProperty('--gy', `${(e.clientY - rect.top).toFixed(1)}px`);
+                    target.style.setProperty('--glass-hover', '1');
+                }
+            }, { passive: true });
+
+            document.addEventListener('pointerleave', () => {
+                if (activeGlass) {
+                    activeGlass.style.setProperty('--glass-hover', '0');
+                    activeGlass = null;
+                }
+            });
+
+            // Subtle initial sheen on load
+            setTimeout(() => {
+                if (window.triggerGlassShimmer) window.triggerGlassShimmer();
+            }, 180);
+        })();
+
         // Dark mode toggle
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
@@ -251,6 +1157,11 @@
             const toggle = document.getElementById('dark-toggle');
             toggle.textContent = isDark ? 'LIGHT' : 'DARK';
             localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+            if (window.triggerGlassShimmer) window.triggerGlassShimmer();
+            if (window.ditherActivity) {
+                const rect = toggle.getBoundingClientRect();
+                window.ditherActivity.pulse(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.9, 0.35, 1.1);
+            }
         }
 
         // Check for saved dark mode preference (default to dark)
@@ -267,7 +1178,11 @@
                     window.brainSimulatorCleanup();
                     window.brainSimulatorCleanup = null;
                 }
-                
+                if (window.ditherActivity) {
+                    window.ditherActivity.setNeuralRate(0);
+                    if (currentTab !== tabName) window.ditherActivity.onTabChange();
+                }
+
                 // Update active tab styling
                 document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
                 document.getElementById(tabName + '-tab').classList.add('active');
@@ -278,9 +1193,17 @@
                 // Load the HTML file
                 const response = await fetch(`${tabName}.html`);
                 if (!response.ok) throw new Error('Failed to load page');
-                
+
                 const html = await response.text();
                 document.getElementById('content').innerHTML = html;
+                if (window.triggerGlassShimmer) {
+                    requestAnimationFrame(() => window.triggerGlassShimmer());
+                }
+                if (window.ditherGuys) {
+                    requestAnimationFrame(() => {
+                        window.ditherGuys.onTabChange(tabName);
+                    });
+                }
 
 
                 // If it's the brain tab, initialize the brain simulator
@@ -377,7 +1300,7 @@
         function initCanvas() {
             const canvas = document.getElementById('canvas');
             if (!canvas) return;
-            
+
             const ctx = canvas.getContext('2d');
 
             canvas.addEventListener('mousedown', (e) => {
@@ -410,7 +1333,7 @@
         function clearCanvas() {
             const canvas = document.getElementById('canvas');
             if (!canvas) return;
-            
+
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.beginPath();
@@ -431,13 +1354,13 @@
             setTimeout(() => {
                 const canvas = document.getElementById('canvas3d');
                 if (!canvas) return;
-                
+
                 const ctx = canvas.getContext('2d');
                 const width = canvas.width;
                 const height = canvas.height;
                 const centerX = width / 2;
                 const centerY = height / 2;
-                
+
                 // Icosahedron vertices (golden ratio based)
                 const phi = (1 + Math.sqrt(5)) / 2;
                 const vertices = [
@@ -445,20 +1368,20 @@
                     [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
                     [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
                 ];
-                
+
                 // Icosahedron edges
                 const edges = [
-                    [0,11],[0,5],[0,1],[0,7],[0,10],
-                    [1,5],[1,9],[1,7],[1,8],
-                    [2,3],[2,4],[2,6],[2,10],[2,11],
-                    [3,4],[3,6],[3,8],[3,9],
-                    [4,5],[4,9],[4,11],
-                    [5,9],[5,11],
-                    [6,7],[6,8],[6,10],
-                    [7,8],[7,10],
-                    [8,9],[10,11]
+                    [0, 11], [0, 5], [0, 1], [0, 7], [0, 10],
+                    [1, 5], [1, 9], [1, 7], [1, 8],
+                    [2, 3], [2, 4], [2, 6], [2, 10], [2, 11],
+                    [3, 4], [3, 6], [3, 8], [3, 9],
+                    [4, 5], [4, 9], [4, 11],
+                    [5, 9], [5, 11],
+                    [6, 7], [6, 8], [6, 10],
+                    [7, 8], [7, 10],
+                    [8, 9], [10, 11]
                 ];
-                
+
                 // State
                 let rotationX = 0.3;
                 let rotationY = 0.5;
@@ -469,7 +1392,7 @@
                 let lastMouseY = 0;
                 let autoRotate = true;
                 let animationId;
-                
+
                 // Rotation matrices
                 function rotateX(point, angle) {
                     const cos = Math.cos(angle);
@@ -480,7 +1403,7 @@
                         point[1] * sin + point[2] * cos
                     ];
                 }
-                
+
                 function rotateY(point, angle) {
                     const cos = Math.cos(angle);
                     const sin = Math.sin(angle);
@@ -490,7 +1413,7 @@
                         -point[0] * sin + point[2] * cos
                     ];
                 }
-                
+
                 function rotateZ(point, angle) {
                     const cos = Math.cos(angle);
                     const sin = Math.sin(angle);
@@ -500,7 +1423,7 @@
                         point[2]
                     ];
                 }
-                
+
                 // Project 3D to 2D (orthographic projection - no perspective distortion)
                 function project(point) {
                     return [
@@ -509,12 +1432,12 @@
                         point[2]
                     ];
                 }
-                
+
                 function render() {
                     // Clear with dark background
                     ctx.fillStyle = '#0a0a0a';
                     ctx.fillRect(0, 0, width, height);
-                    
+
                     // Draw grid (pixelated look)
                     ctx.strokeStyle = 'rgba(50, 50, 50, 0.5)';
                     ctx.lineWidth = 1;
@@ -530,7 +1453,7 @@
                         ctx.lineTo(width, i);
                         ctx.stroke();
                     }
-                    
+
                     // Transform vertices
                     const transformed = vertices.map(v => {
                         let p = [...v];
@@ -539,25 +1462,25 @@
                         p = rotateZ(p, rotationZ);
                         return project(p);
                     });
-                    
+
                     // Sort edges by average Z for depth
                     const sortedEdges = edges.map(e => ({
                         edge: e,
                         avgZ: (transformed[e[0]][2] + transformed[e[1]][2]) / 2
                     })).sort((a, b) => b.avgZ - a.avgZ);
-                    
+
                     // Draw edges
-                    sortedEdges.forEach(({edge, avgZ}) => {
+                    sortedEdges.forEach(({ edge, avgZ }) => {
                         const [i, j] = edge;
                         const p1 = transformed[i];
                         const p2 = transformed[j];
-                        
+
                         // Color based on depth
                         const depthFactor = Math.max(0.2, Math.min(1, (avgZ - 2) / 4));
                         const r = Math.floor(100 + 155 * depthFactor);
                         const g = Math.floor(200 * depthFactor);
                         const b = Math.floor(255 * depthFactor);
-                        
+
                         ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
                         ctx.lineWidth = 1 + depthFactor;
                         ctx.beginPath();
@@ -565,34 +1488,34 @@
                         ctx.lineTo(Math.floor(p2[0]), Math.floor(p2[1]));
                         ctx.stroke();
                     });
-                    
+
                     // Draw vertices
                     transformed.forEach((p, i) => {
                         const depthFactor = Math.max(0.3, Math.min(1, (p[2] - 2) / 4));
                         const size = 2 + depthFactor * 3;
-                        
+
                         // Glow effect
                         ctx.fillStyle = `rgba(0, 255, 200, ${depthFactor * 0.3})`;
                         ctx.beginPath();
                         ctx.arc(p[0], p[1], size * 2, 0, Math.PI * 2);
                         ctx.fill();
-                        
+
                         // Main vertex
                         ctx.fillStyle = `rgba(150, 255, 220, ${depthFactor})`;
                         ctx.beginPath();
                         ctx.arc(p[0], p[1], size, 0, Math.PI * 2);
                         ctx.fill();
                     });
-                    
+
                     // Auto rotation
                     if (autoRotate && !isDragging) {
                         rotationY += 0.005;
                         rotationX += 0.002;
                     }
-                    
+
                     animationId = requestAnimationFrame(render);
                 }
-                
+
                 // Mouse events
                 canvas.addEventListener('mousedown', (e) => {
                     isDragging = true;
@@ -600,20 +1523,20 @@
                     lastMouseX = e.clientX;
                     lastMouseY = e.clientY;
                 });
-                
+
                 canvas.addEventListener('mousemove', (e) => {
                     if (!isDragging) return;
-                    
+
                     const deltaX = e.clientX - lastMouseX;
                     const deltaY = e.clientY - lastMouseY;
-                    
+
                     rotationY += deltaX * 0.01;
                     rotationX += deltaY * 0.01;
-                    
+
                     lastMouseX = e.clientX;
                     lastMouseY = e.clientY;
                 });
-                
+
                 canvas.addEventListener('mouseup', () => {
                     isDragging = false;
                     // Resume auto-rotate after 3 seconds of no interaction
@@ -621,18 +1544,18 @@
                         if (!isDragging) autoRotate = true;
                     }, 3000);
                 });
-                
+
                 canvas.addEventListener('mouseleave', () => {
                     isDragging = false;
                 });
-                
+
                 // Scroll to zoom
                 canvas.addEventListener('wheel', (e) => {
                     e.preventDefault();
                     scale += e.deltaY > 0 ? -5 : 5;
                     scale = Math.max(30, Math.min(120, scale));
                 }, { passive: false });
-                
+
                 // Touch support
                 canvas.addEventListener('touchstart', (e) => {
                     e.preventDefault();
@@ -641,28 +1564,28 @@
                     lastMouseX = e.touches[0].clientX;
                     lastMouseY = e.touches[0].clientY;
                 }, { passive: false });
-                
+
                 canvas.addEventListener('touchmove', (e) => {
                     e.preventDefault();
                     if (!isDragging) return;
-                    
+
                     const deltaX = e.touches[0].clientX - lastMouseX;
                     const deltaY = e.touches[0].clientY - lastMouseY;
-                    
+
                     rotationY += deltaX * 0.01;
                     rotationX += deltaY * 0.01;
-                    
+
                     lastMouseX = e.touches[0].clientX;
                     lastMouseY = e.touches[0].clientY;
                 }, { passive: false });
-                
+
                 canvas.addEventListener('touchend', () => {
                     isDragging = false;
                     setTimeout(() => {
                         if (!isDragging) autoRotate = true;
                     }, 3000);
                 });
-                
+
                 // Start rendering
                 render();
             }, 50);
@@ -672,7 +1595,7 @@
         function initializeBrainViewer() {
             const container = document.getElementById('brainContainer');
             if (!container) return;
-            
+
             // Load Three.js dynamically
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
@@ -684,14 +1607,14 @@
                 document.head.appendChild(loaderScript);
             };
             document.head.appendChild(script);
-            
+
             function initThreeJS() {
                 const width = container.clientWidth;
                 const height = container.clientHeight;
-                
+
                 // Scene
                 const scene = new THREE.Scene();
-                
+
                 // Camera — orbit around a fixed target (brain stays put)
                 const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
                 const target = new THREE.Vector3(0, 0, 0);
@@ -714,33 +1637,33 @@
                     camera.lookAt(target);
                 }
                 updateCamera();
-                
+
                 // Renderer
                 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
                 renderer.setSize(width, height);
                 renderer.setPixelRatio(window.devicePixelRatio);
                 renderer.setClearColor(0x000000, 0);
                 container.appendChild(renderer.domElement);
-                
+
                 // Lighting
                 const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
                 scene.add(ambientLight);
-                
+
                 const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
                 directionalLight.position.set(5, 10, 7);
                 scene.add(directionalLight);
-                
+
                 const backLight = new THREE.DirectionalLight(0xffffff, 0.3);
                 backLight.position.set(-5, -5, -5);
                 scene.add(backLight);
-                
+
                 // Brain model (fixed orientation; camera orbits)
                 let brain = null;
                 let autoRotate = true;
                 let isDragging = false;
                 let previousMouseX = 0;
                 let previousMouseY = 0;
-                
+
                 // Material - changes based on dark/light mode
                 function getBrainMaterial() {
                     const isDarkMode = document.body.classList.contains('dark-mode');
@@ -751,10 +1674,10 @@
                         flatShading: false
                     });
                 }
-                
+
                 // Load GLB model
                 const loader = new THREE.GLTFLoader();
-                loader.load('brain.glb', 
+                loader.load('brain.glb',
                     (gltf) => {
                         brain = gltf.scene;
                         brain.traverse((child) => {
@@ -765,10 +1688,10 @@
                         brain.rotation.x = -0.3;
                         scene.add(brain);
                     },
-                    (progress) => {},
+                    (progress) => { },
                     (error) => console.error('Error loading brain:', error)
                 );
-                
+
                 // Update material when dark mode changes
                 const observer = new MutationObserver(() => {
                     if (brain) {
@@ -787,7 +1710,7 @@
                     previousMouseX = e.clientX;
                     previousMouseY = e.clientY;
                     if (e.pointerId != null && container.setPointerCapture) {
-                        try { container.setPointerCapture(e.pointerId); } catch (_) {}
+                        try { container.setPointerCapture(e.pointerId); } catch (_) { }
                     }
                 }
 
@@ -802,12 +1725,15 @@
                     updateCamera();
                     previousMouseX = e.clientX;
                     previousMouseY = e.clientY;
+                    if (window.ditherActivity) {
+                        window.ditherActivity.swirl(deltaX, deltaY);
+                    }
                 }
 
                 function onPointerUp(e) {
                     isDragging = false;
                     if (e && e.pointerId != null && container.releasePointerCapture) {
-                        try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+                        try { container.releasePointerCapture(e.pointerId); } catch (_) { }
                     }
                 }
 
@@ -815,28 +1741,32 @@
                 container.addEventListener('pointermove', onPointerMove);
                 container.addEventListener('pointerup', onPointerUp);
                 container.addEventListener('pointercancel', onPointerUp);
-                
+
                 // Zoom (change orbit radius)
                 container.addEventListener('wheel', (e) => {
                     e.preventDefault();
                     spherical.radius += e.deltaY * 0.02;
                     spherical.radius = Math.max(minRadius, Math.min(maxRadius, spherical.radius));
                     updateCamera();
+                    if (window.ditherActivity) {
+                        const rect = container.getBoundingClientRect();
+                        window.ditherActivity.pulse(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.4, e.deltaY > 0 ? -0.18 : 0.25, 0.45);
+                    }
                 }, { passive: false });
-                
+
                 // Animation loop
                 function animate() {
                     requestAnimationFrame(animate);
-                    
+
                     if (brain && autoRotate) {
                         spherical.theta += 0.003;
                         updateCamera();
                     }
-                    
+
                     renderer.render(scene, camera);
                 }
                 animate();
-                
+
                 // Handle resize
                 window.addEventListener('resize', () => {
                     const w = container.clientWidth;
@@ -849,13 +1779,19 @@
         }
 
         // Brain simulator initialization function
-        window.initializeBrainSimulator = function() {
+        window.initializeBrainSimulator = function () {
             setTimeout(() => {
                 const canvas = document.getElementById('neuralCanvas');
                 const ctx = canvas ? canvas.getContext('2d') : null;
                 if (!canvas || !ctx) {
                     setTimeout(() => window.initializeBrainSimulator(), 100);
                     return;
+                }
+
+                // Keep right-click neuron panel at viewport level so backdrop-filter on .content-box doesn't trap position:fixed
+                const neuronPanelEl = document.getElementById('neuronPanel');
+                if (neuronPanelEl && neuronPanelEl.parentElement !== document.body) {
+                    document.body.appendChild(neuronPanelEl);
                 }
 
                 function resizeCanvas() {
@@ -891,6 +1827,12 @@
                 let heatBinMs = 50;  // temporal bin width
                 let heatVmin = 0;   // color scale min (spikes/bin)
                 let heatVmax = 3;   // color scale max (spikes/bin)
+                const MAX_VOLT_TRACE = 3000;
+                let voltWindowMs = 300;
+                let voltVmin = -90;
+                let voltVmax = 35;
+                let voltBarMs = 50;
+                let voltBarMv = 20;
                 let killInhibition = false;
                 let currentPreset = '';
                 let popRateTrace = new Array(150).fill(0);
@@ -1046,7 +1988,7 @@
                         this.synX = 0;
                         this.synG = 0;
                         this.spikeHistory = [];
-                        this.voltageTrace = new Array(300).fill(-65);
+                        this.voltageTrace = new Array(MAX_VOLT_TRACE).fill(-65);
                         this.justSpiked = false;
                         this.label = '';
                     }
@@ -1137,7 +2079,7 @@
                         drawCtx.fillText(this.isExcitatory ? 'E' : 'I', this.x, this.y);
 
                         drawCtx.font = '8px Arial';
-                        drawCtx.fillStyle = document.body.classList.contains('dark-mode') ? '#ccc' : '#555';
+                        drawCtx.fillStyle = document.body.classList.contains('dark-mode') ? '#e0e0e4' : '#222';
                         const tag = this.label || this.behaviorType;
                         drawCtx.fillText(tag, this.x, this.y + radius + 8);
                     }
@@ -1200,7 +2142,10 @@
                     }
                 }
 
+                let lastSpikeRippleTime = 0;
+
                 function stepSimulation(nSteps) {
+                    let spikeEmitted = false;
                     for (let s = 0; s < nSteps; s++) {
                         simTimeMs += 1;
                         deliverPending();
@@ -1214,7 +2159,20 @@
                                 I += neuron.isExcitatory ? 1.5 * gaussianNoise() : 0.8 * gaussianNoise();
                             }
                             neuron.stepOneMs(I);
-                            if (neuron.justSpiked) propagateSpike(neuron);
+                            if (neuron.justSpiked) {
+                                propagateSpike(neuron);
+                                if (!spikeEmitted && window.ditherActivity) {
+                                    const nowMs = performance.now();
+                                    if (nowMs - lastSpikeRippleTime > 120) {
+                                        lastSpikeRippleTime = nowMs;
+                                        spikeEmitted = true;
+                                        const rect = canvas.getBoundingClientRect();
+                                        const sx = rect.left + (neuron.x / Math.max(1, canvas.width)) * rect.width;
+                                        const sy = rect.top + (neuron.y / Math.max(1, canvas.height)) * rect.height;
+                                        window.ditherActivity.spike(sx, sy, neuron.isExcitatory);
+                                    }
+                                }
+                            }
 
                             const vPlot = Math.min(30, neuron.v);
                             neuron.voltageTrace.shift();
@@ -1224,8 +2182,7 @@
                 }
 
                 function drawDish() {
-                    ctx.fillStyle = dishBg();
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
                     const edgeLayout = buildEdgeLayout(connections);
                     connections.forEach(conn => drawConnection(ctx, conn, edgeLayout.get(conn)));
                     neurons.forEach(n => n.draw(ctx));
@@ -1439,7 +2396,7 @@
                     const combCanvas = document.getElementById('combinedCanvas');
                     if (!combCanvas) return;
 
-                    const { width, height, ctx: combCtx } = fitCanvasToDisplay(combCanvas, 100);
+                    const { width, height, ctx: combCtx } = fitCanvasToDisplay(combCanvas, 115);
                     const dark = isDarkMode();
 
                     combCtx.fillStyle = plotBg();
@@ -1447,28 +2404,73 @@
 
                     if (neurons.length === 0) return;
 
-                    combCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)';
-                    combCtx.setLineDash([4, 4]);
-                    const restY = height - ((-65 + 90) / 125) * height;
-                    combCtx.beginPath();
-                    combCtx.moveTo(0, restY);
-                    combCtx.lineTo(width, restY);
-                    combCtx.stroke();
-                    combCtx.setLineDash([]);
+                    const span = Math.max(5, voltVmax - voltVmin);
+                    const winSamples = Math.max(10, Math.min(MAX_VOLT_TRACE, Math.round(voltWindowMs)));
+                    const vToY = (v) => height - ((v - voltVmin) / span) * height;
 
-                    const xScale = width / 300;
+                    // Resting potential reference line (-65 mV) if in range
+                    if (-65 >= voltVmin && -65 <= voltVmax) {
+                        const restY = vToY(-65);
+                        combCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+                        combCtx.setLineDash([4, 4]);
+                        combCtx.beginPath();
+                        combCtx.moveTo(0, restY);
+                        combCtx.lineTo(width, restY);
+                        combCtx.stroke();
+                        combCtx.setLineDash([]);
+
+                        combCtx.fillStyle = dark ? 'rgba(255,255,255,0.38)' : 'rgba(0,0,0,0.42)';
+                        combCtx.font = '8px Courier New';
+                        combCtx.textAlign = 'left';
+                        combCtx.fillText('-65 mV', 4, Math.max(9, restY - 3));
+                    }
+
+                    const xScale = width / Math.max(1, winSamples - 1);
                     neurons.forEach((neuron, idx) => {
+                        const trace = neuron.voltageTrace;
+                        const startIdx = Math.max(0, trace.length - winSamples);
                         combCtx.strokeStyle = neuronColors[idx % neuronColors.length];
                         combCtx.lineWidth = 1.2;
                         combCtx.beginPath();
-                        neuron.voltageTrace.forEach((v, i) => {
+                        for (let i = 0; i < winSamples; i++) {
+                            const v = trace[startIdx + i];
                             const x = i * xScale;
-                            const y = height - ((v + 90) / 125) * height;
+                            const y = vToY(v);
                             if (i === 0) combCtx.moveTo(x, y);
                             else combCtx.lineTo(x, y);
-                        });
+                        }
                         combCtx.stroke();
                     });
+
+                    // Adjustable L-shaped electrophysiology scale bar (bottom-right)
+                    const barW = Math.max(8, Math.min(width * 0.48, (voltBarMs / winSamples) * width));
+                    const barH = Math.max(6, Math.min(height * 0.68, (voltBarMv / span) * height));
+                    const padR = 12;
+                    const padB = 15;
+                    const bx = width - padR;
+                    const by = height - padB;
+
+                    // Subtle rectangular backing so scale bar stays readable over traces
+                    const boxW = Math.max(barW + 14, 56);
+                    const boxH = Math.max(barH + 22, 34);
+                    combCtx.fillStyle = dark ? 'rgba(0,0,0,0.62)' : 'rgba(255,255,255,0.78)';
+                    combCtx.fillRect(bx - boxW + 6, by - boxH + 14, boxW, boxH);
+
+                    combCtx.strokeStyle = dark ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.9)';
+                    combCtx.lineWidth = 1.5;
+                    combCtx.beginPath();
+                    combCtx.moveTo(bx - barW, by);
+                    combCtx.lineTo(bx, by);
+                    combCtx.lineTo(bx, by - barH);
+                    combCtx.stroke();
+
+                    combCtx.fillStyle = dark ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.9)';
+                    combCtx.font = 'bold 9px Courier New';
+                    combCtx.textAlign = 'center';
+                    const msLabelX = Math.min(width - 26, Math.max(26, bx - barW / 2));
+                    combCtx.fillText(`${voltBarMs} ms`, msLabelX, by + 11);
+                    combCtx.textAlign = 'right';
+                    combCtx.fillText(`${voltBarMv} mV`, bx - 5, Math.max(10, by - barH / 2 + 3));
                 }
 
                 function samplePopulationRate() {
@@ -1590,6 +2592,9 @@
 
                 function redrawAll() {
                     const popHz = samplePopulationRate();
+                    if (window.ditherActivity) {
+                        window.ditherActivity.setNeuralRate(paused ? 0 : popHz);
+                    }
                     updateLiveVerdict(popHz);
                     drawDish();
                     updateSpikeView();
@@ -1631,7 +2636,18 @@
 
                 function setCaption(text) {
                     const el = document.getElementById('presetCaption');
-                    if (el) el.textContent = text;
+                    if (!el) return;
+                    el.textContent = '';
+                    if (!text) return;
+                    const sep = text.indexOf(' — ');
+                    if (sep > -1) {
+                        const strong = document.createElement('strong');
+                        strong.textContent = text.slice(0, sep);
+                        el.appendChild(strong);
+                        el.appendChild(document.createTextNode(text.slice(sep)));
+                    } else {
+                        el.textContent = text;
+                    }
                 }
 
                 function addNeuron(x, y, type, isE, tonic, label) {
@@ -1985,7 +3001,10 @@
                     }
 
                     const presetSelect = document.getElementById('presetSelect');
-                    if (presetSelect) presetSelect.value = '';
+                    if (presetSelect) {
+                        presetSelect.value = name;
+                        presetSelect.classList.toggle('has-preset', !!name);
+                    }
                     redrawAll();
                 }
 
@@ -2104,6 +3123,12 @@
                 // Toolbar
                 document.getElementById('clearBtn').addEventListener('click', () => {
                     clearDish();
+                    currentPreset = '';
+                    const presetSelect = document.getElementById('presetSelect');
+                    if (presetSelect) {
+                        presetSelect.value = '';
+                        presetSelect.classList.remove('has-preset');
+                    }
                     redrawAll();
                 });
 
@@ -2134,6 +3159,7 @@
 
                 document.getElementById('speedSelect').addEventListener('change', (e) => {
                     speed = parseFloat(e.target.value) || 1;
+                    accumulator = 0;
                 });
 
                 document.getElementById('noiseToggle').addEventListener('change', (e) => {
@@ -2197,7 +3223,61 @@
                     body.classList.toggle('expanded');
                     hint.textContent = body.classList.contains('expanded') ? '^ hide' : '> show';
                     updateVoltageStrip();
+                    if (window.ditherGuys) window.ditherGuys.refreshLayout();
                 });
+
+                const voltWindowInput = document.getElementById('voltWindowMs');
+                const voltVminInput = document.getElementById('voltVmin');
+                const voltVmaxInput = document.getElementById('voltVmax');
+                const voltBarMsInput = document.getElementById('voltBarMs');
+                const voltBarMvInput = document.getElementById('voltBarMv');
+                if (voltWindowInput) {
+                    voltWindowInput.addEventListener('input', () => {
+                        const val = parseFloat(voltWindowInput.value);
+                        if (!Number.isNaN(val)) {
+                            voltWindowMs = Math.max(50, Math.min(MAX_VOLT_TRACE, val));
+                            updateVoltageStrip();
+                        }
+                    });
+                }
+                if (voltVminInput) {
+                    voltVminInput.addEventListener('input', () => {
+                        const val = parseFloat(voltVminInput.value);
+                        if (!Number.isNaN(val)) {
+                            voltVmin = val;
+                            if (voltVmin >= voltVmax) voltVmax = voltVmin + 5;
+                            updateVoltageStrip();
+                        }
+                    });
+                }
+                if (voltVmaxInput) {
+                    voltVmaxInput.addEventListener('input', () => {
+                        const val = parseFloat(voltVmaxInput.value);
+                        if (!Number.isNaN(val)) {
+                            voltVmax = val;
+                            if (voltVmax <= voltVmin) voltVmax = voltVmin + 5;
+                            updateVoltageStrip();
+                        }
+                    });
+                }
+                if (voltBarMsInput) {
+                    voltBarMsInput.addEventListener('input', () => {
+                        const val = parseFloat(voltBarMsInput.value);
+                        if (!Number.isNaN(val) && val > 0) {
+                            voltBarMs = Math.max(1, Math.min(MAX_VOLT_TRACE, val));
+                            updateVoltageStrip();
+                        }
+                    });
+                }
+                if (voltBarMvInput) {
+                    voltBarMvInput.addEventListener('input', () => {
+                        const val = parseFloat(voltBarMvInput.value);
+                        if (!Number.isNaN(val) && val > 0) {
+                            voltBarMv = Math.max(1, Math.min(200, val));
+                            updateVoltageStrip();
+                        }
+                    });
+                }
 
                 // Panel
                 document.getElementById('toggleTypeBtn').addEventListener('click', () => {
@@ -2251,6 +3331,10 @@
                 window.brainSimulatorCleanup = () => {
                     if (animationId) cancelAnimationFrame(animationId);
                     animationId = null;
+                    if (neuronPanelEl && neuronPanelEl.parentElement === document.body) {
+                        neuronPanelEl.remove();
+                    }
+                    if (window.ditherActivity) window.ditherActivity.setNeuralRate(0);
                     neurons.length = 0;
                     connections.length = 0;
                     pendingDeliveries.length = 0;
@@ -2259,22 +3343,22 @@
         };
 
         // Globe initializer
-        const initializeGlobe = function() {
+        const initializeGlobe = function () {
             setTimeout(() => {
                 const canvas = document.getElementById('globeCanvas');
                 if (!canvas) {
                     console.error('Globe canvas not found');
                     return;
                 }
-                
+
                 // Use full window dimensions
                 let width = window.innerWidth;
                 let height = window.innerHeight;
                 canvas.width = width;
                 canvas.height = height;
-                
+
                 console.log('Globe canvas dimensions:', width, height);
-                
+
                 // Load Three.js dynamically
                 function loadThreeJS(callback) {
                     if (window.THREE && window.THREE.OrbitControls) {
@@ -2307,250 +3391,1324 @@
                     };
                     document.head.appendChild(script);
                 }
-                
+
                 loadThreeJS(() => initGlobeScene());
-                
+
                 function initGlobeScene() {
-                console.log('Initializing globe scene...');
-                // Three.js setup
-                const scene = new THREE.Scene();
-                scene.background = new THREE.Color(0x000011);
-                
-                const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 1000);
-                camera.position.z = 3;
-                
-                const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-                renderer.setSize(canvas.width, canvas.height);
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-                
-                // Orbit controls
-                const controls = new THREE.OrbitControls(camera, renderer.domElement);
-                controls.enableDamping = true;
-                controls.dampingFactor = 0.05;
-                controls.minDistance = 1.5;
-                controls.maxDistance = 10;
-                controls.enablePan = false;
-                
-                // Create Earth - high resolution sphere
-                const geometry = new THREE.SphereGeometry(1, 128, 128);
-                
-                // Load high-res texture from NASA Blue Marble
-                const textureLoader = new THREE.TextureLoader();
-                const earthTexture = textureLoader.load(
-                    'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
-                    (texture) => { 
-                        console.log('Earth texture loaded');
-                        // Enable anisotropic filtering for better quality at angles
-                        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-                        renderer.render(scene, camera); 
-                    },
-                    undefined,
-                    (err) => { console.error('Texture load error:', err); }
-                );
-                
-                const material = new THREE.MeshPhongMaterial({
-                    map: earthTexture,
-                    bumpScale: 0.05,
-                    shininess: 5,
-                });
-                
-                const earth = new THREE.Mesh(geometry, material);
-                scene.add(earth);
-                
-                // Add atmosphere glow
-                const atmosphereGeom = new THREE.SphereGeometry(1.02, 64, 64);
-                const atmosphereMat = new THREE.MeshBasicMaterial({
-                    color: 0x4488ff,
-                    transparent: true,
-                    opacity: 0.1,
-                    side: THREE.BackSide
-                });
-                const atmosphere = new THREE.Mesh(atmosphereGeom, atmosphereMat);
-                scene.add(atmosphere);
-                
-                // Lighting
-                const ambientLight = new THREE.AmbientLight(0x333333);
-                scene.add(ambientLight);
-                
-                const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
-                sunLight.position.set(5, 3, 5);
-                scene.add(sunLight);
-                
-                // Stars background
-                const starsGeometry = new THREE.BufferGeometry();
-                const starPositions = [];
-                for (let i = 0; i < 2000; i++) {
-                    const r = 100;
-                    const theta = Math.random() * Math.PI * 2;
-                    const phi = Math.acos(2 * Math.random() - 1);
-                    starPositions.push(
-                        r * Math.sin(phi) * Math.cos(theta),
-                        r * Math.sin(phi) * Math.sin(theta),
-                        r * Math.cos(phi)
+                    console.log('Initializing globe scene...');
+                    // Three.js setup
+                    const scene = new THREE.Scene();
+                    scene.background = new THREE.Color(0x000011);
+
+                    const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 1000);
+                    camera.position.z = 3;
+
+                    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+                    renderer.setSize(canvas.width, canvas.height);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                    // Orbit controls
+                    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                    controls.enableDamping = true;
+                    controls.dampingFactor = 0.05;
+                    controls.minDistance = 1.5;
+                    controls.maxDistance = 10;
+                    controls.enablePan = false;
+
+                    // Create Earth - high resolution sphere
+                    const geometry = new THREE.SphereGeometry(1, 128, 128);
+
+                    // Load high-res texture from NASA Blue Marble
+                    const textureLoader = new THREE.TextureLoader();
+                    const earthTexture = textureLoader.load(
+                        'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+                        (texture) => {
+                            console.log('Earth texture loaded');
+                            // Enable anisotropic filtering for better quality at angles
+                            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                            renderer.render(scene, camera);
+                        },
+                        undefined,
+                        (err) => { console.error('Texture load error:', err); }
                     );
-                }
-                starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
-                const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5 });
-                const stars = new THREE.Points(starsGeometry, starsMaterial);
-                scene.add(stars);
-                
-                // Predefined pins - add your locations here
-                const pins = [
-                    { title: "Boston, Massachusetts", note: "Home (for now)", lat: 42.3601, lng: -71.0589 },
-                    { title: "Chapel Hill, NC", note: "Birthplace", lat: 35.9132, lng: -79.0558 },
-                    { title: "Hershey, PA", note: "High School", lat: 40.2854, lng: -76.6505 },
-                    { title: "Black Rock City, NV", note: "Burning Man 2x", lat: 40.7864, lng: -119.2065 },
-                    { title: "Landmannalaugar, Iceland", note: "Beautiful painted mountains", lat: 63.9930, lng: -19.0617 },
-                    { title: "Lake Como, Italy", note: "Nice place", lat: 46.0160, lng: 9.2572 },
-                    { title: "San Jose, Costa Rica", note: "Volcanic sand and rainforests with monkeys", lat: 9.9281, lng: -84.0907 },
-                    { title: "Madrid, Spain", note: "Cured meats and fast trains", lat: 40.4168, lng: -3.7038 },
-                    { title: "Rovinj, Croatia", note: "Clear and harmless jelly fish", lat: 45.0812, lng: 13.6387 }
-                ];
-                
-                const pinMeshes = [];
-                const raycaster = new THREE.Raycaster();
-                const mouse = new THREE.Vector2();
-                
-                // Convert lat/lng to 3D position
-                function latLngToVector3(lat, lng, radius = 1.01) {
-                    const phi = (90 - lat) * (Math.PI / 180);
-                    const theta = (lng + 180) * (Math.PI / 180);
-                    return new THREE.Vector3(
-                        -radius * Math.sin(phi) * Math.cos(theta),
-                        radius * Math.cos(phi),
-                        radius * Math.sin(phi) * Math.sin(theta)
-                    );
-                }
-                
-                // Create pin mesh - teardrop/pin shape
-                function createPinMesh(lat, lng, color = 0xff3333) {
-                    const group = new THREE.Group();
-                    
-                    // Pin head (small sphere) - on top, away from globe
-                    const headGeom = new THREE.SphereGeometry(0.012, 12, 12);
-                    const headMat = new THREE.MeshBasicMaterial({ color: color });
-                    const head = new THREE.Mesh(headGeom, headMat);
-                    head.position.y = 0.025;
-                    
-                    // Pin stem (thin cone pointing down into globe)
-                    const stemGeom = new THREE.ConeGeometry(0.004, 0.025, 8);
-                    const stemMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
-                    const stem = new THREE.Mesh(stemGeom, stemMat);
-                    stem.position.y = 0.0125;
-                    
-                    group.add(head);
-                    group.add(stem);
-                    
-                    // Position and orient the pin - pointing outward from globe center
-                    const pos = latLngToVector3(lat, lng, 1.0);
-                    group.position.copy(pos);
-                    group.lookAt(new THREE.Vector3(0, 0, 0));
-                    group.rotateX(-Math.PI / 2);
-                    
-                    return group;
-                }
-                
-                // Create all pins
-                function renderPins() {
-                    pins.forEach((pin, i) => {
-                        const mesh = createPinMesh(pin.lat, pin.lng, 0xff4444);
-                        scene.add(mesh);
-                        pinMeshes.push({ mesh, data: pin });
+
+                    const material = new THREE.MeshPhongMaterial({
+                        map: earthTexture,
+                        bumpScale: 0.05,
+                        shininess: 5,
                     });
-                }
-                
-                // Show pin modal
-                function showPinModal(pin) {
-                    const modal = document.getElementById('pinModal');
-                    if (modal) {
-                        document.getElementById('modalTitle').textContent = pin.title;
-                        document.getElementById('modalNote').textContent = pin.note;
-                        modal.classList.add('visible');
+
+                    const earth = new THREE.Mesh(geometry, material);
+                    scene.add(earth);
+
+                    // Add atmosphere glow
+                    const atmosphereGeom = new THREE.SphereGeometry(1.02, 64, 64);
+                    const atmosphereMat = new THREE.MeshBasicMaterial({
+                        color: 0x4488ff,
+                        transparent: true,
+                        opacity: 0.1,
+                        side: THREE.BackSide
+                    });
+                    const atmosphere = new THREE.Mesh(atmosphereGeom, atmosphereMat);
+                    scene.add(atmosphere);
+
+                    // Lighting
+                    const ambientLight = new THREE.AmbientLight(0x333333);
+                    scene.add(ambientLight);
+
+                    const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+                    sunLight.position.set(5, 3, 5);
+                    scene.add(sunLight);
+
+                    // Stars background
+                    const starsGeometry = new THREE.BufferGeometry();
+                    const starPositions = [];
+                    for (let i = 0; i < 2000; i++) {
+                        const r = 100;
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.acos(2 * Math.random() - 1);
+                        starPositions.push(
+                            r * Math.sin(phi) * Math.cos(theta),
+                            r * Math.sin(phi) * Math.sin(theta),
+                            r * Math.cos(phi)
+                        );
                     }
-                }
-                
-                // Close modal
-                const closeBtn = document.getElementById('closeModal');
-                if (closeBtn) {
-                    closeBtn.addEventListener('click', () => {
-                        document.getElementById('pinModal').classList.remove('visible');
-                    });
-                }
-                
-                // Click handler for pins
-                canvas.addEventListener('click', (event) => {
-                    const rect = canvas.getBoundingClientRect();
-                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-                    
-                    raycaster.setFromCamera(mouse, camera);
-                    
-                    // Check if clicked on a pin
-                    const allPinMeshes = pinMeshes.flatMap(pm => pm.mesh.children);
-                    const pinIntersects = raycaster.intersectObjects(allPinMeshes);
-                    if (pinIntersects.length > 0) {
-                        const clickedMesh = pinIntersects[0].object.parent;
-                        const pinData = pinMeshes.find(pm => pm.mesh === clickedMesh);
-                        if (pinData) {
-                            showPinModal(pinData.data);
+                    starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+                    const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5 });
+                    const stars = new THREE.Points(starsGeometry, starsMaterial);
+                    scene.add(stars);
+
+                    // Predefined pins - add your locations here
+                    const pins = [
+                        { title: "Boston, Massachusetts", note: "Home (for now)", lat: 42.3601, lng: -71.0589 },
+                        { title: "Chapel Hill, NC", note: "Birthplace", lat: 35.9132, lng: -79.0558 },
+                        { title: "Hershey, PA", note: "High School", lat: 40.2854, lng: -76.6505 },
+                        { title: "Black Rock City, NV", note: "Burning Man 2x", lat: 40.7864, lng: -119.2065 },
+                        { title: "Landmannalaugar, Iceland", note: "Beautiful painted mountains", lat: 63.9930, lng: -19.0617 },
+                        { title: "Lake Como, Italy", note: "Nice place", lat: 46.0160, lng: 9.2572 },
+                        { title: "San Jose, Costa Rica", note: "Volcanic sand and rainforests with monkeys", lat: 9.9281, lng: -84.0907 },
+                        { title: "Madrid, Spain", note: "Cured meats and fast trains", lat: 40.4168, lng: -3.7038 },
+                        { title: "Rovinj, Croatia", note: "Clear and harmless jelly fish", lat: 45.0812, lng: 13.6387 }
+                    ];
+
+                    const pinMeshes = [];
+                    const raycaster = new THREE.Raycaster();
+                    const mouse = new THREE.Vector2();
+
+                    // Convert lat/lng to 3D position
+                    function latLngToVector3(lat, lng, radius = 1.01) {
+                        const phi = (90 - lat) * (Math.PI / 180);
+                        const theta = (lng + 180) * (Math.PI / 180);
+                        return new THREE.Vector3(
+                            -radius * Math.sin(phi) * Math.cos(theta),
+                            radius * Math.cos(phi),
+                            radius * Math.sin(phi) * Math.sin(theta)
+                        );
+                    }
+
+                    // Create pin mesh - teardrop/pin shape
+                    function createPinMesh(lat, lng, color = 0xff3333) {
+                        const group = new THREE.Group();
+
+                        // Pin head (small sphere) - on top, away from globe
+                        const headGeom = new THREE.SphereGeometry(0.012, 12, 12);
+                        const headMat = new THREE.MeshBasicMaterial({ color: color });
+                        const head = new THREE.Mesh(headGeom, headMat);
+                        head.position.y = 0.025;
+
+                        // Pin stem (thin cone pointing down into globe)
+                        const stemGeom = new THREE.ConeGeometry(0.004, 0.025, 8);
+                        const stemMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
+                        const stem = new THREE.Mesh(stemGeom, stemMat);
+                        stem.position.y = 0.0125;
+
+                        group.add(head);
+                        group.add(stem);
+
+                        // Position and orient the pin - pointing outward from globe center
+                        const pos = latLngToVector3(lat, lng, 1.0);
+                        group.position.copy(pos);
+                        group.lookAt(new THREE.Vector3(0, 0, 0));
+                        group.rotateX(-Math.PI / 2);
+
+                        return group;
+                    }
+
+                    // Create all pins
+                    function renderPins() {
+                        pins.forEach((pin, i) => {
+                            const mesh = createPinMesh(pin.lat, pin.lng, 0xff4444);
+                            scene.add(mesh);
+                            pinMeshes.push({ mesh, data: pin });
+                        });
+                    }
+
+                    // Show pin modal
+                    function showPinModal(pin) {
+                        const modal = document.getElementById('pinModal');
+                        if (modal) {
+                            document.getElementById('modalTitle').textContent = pin.title;
+                            document.getElementById('modalNote').textContent = pin.note;
+                            modal.classList.add('visible');
                         }
                     }
-                });
-                
-                // Close modal on background click
-                const pinModal = document.getElementById('pinModal');
-                if (pinModal) {
-                    pinModal.addEventListener('click', (e) => {
-                        if (e.target.id === 'pinModal') {
-                            e.target.classList.remove('visible');
+
+                    // Close modal
+                    const closeBtn = document.getElementById('closeModal');
+                    if (closeBtn) {
+                        closeBtn.addEventListener('click', () => {
+                            document.getElementById('pinModal').classList.remove('visible');
+                        });
+                    }
+
+                    // Click handler for pins
+                    canvas.addEventListener('click', (event) => {
+                        const rect = canvas.getBoundingClientRect();
+                        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+                        raycaster.setFromCamera(mouse, camera);
+
+                        // Check if clicked on a pin
+                        const allPinMeshes = pinMeshes.flatMap(pm => pm.mesh.children);
+                        const pinIntersects = raycaster.intersectObjects(allPinMeshes);
+                        if (pinIntersects.length > 0) {
+                            const clickedMesh = pinIntersects[0].object.parent;
+                            const pinData = pinMeshes.find(pm => pm.mesh === clickedMesh);
+                            if (pinData) {
+                                showPinModal(pinData.data);
+                            }
                         }
                     });
-                }
-                
-                // Render pins
-                renderPins();
-                
-                // Handle resize - use full window
-                function onResize() {
-                    const w = window.innerWidth;
-                    const h = window.innerHeight;
-                    canvas.width = w;
-                    canvas.height = h;
-                    camera.aspect = w / h;
-                    camera.updateProjectionMatrix();
-                    renderer.setSize(w, h);
-                }
-                window.addEventListener('resize', onResize);
-                // Call resize immediately to ensure proper sizing
-                onResize();
-                
-                // Animation loop
-                let animationId;
-                function animate() {
-                    animationId = requestAnimationFrame(animate);
-                    controls.update();
-                    renderer.render(scene, camera);
-                }
-                console.log('Starting globe animation');
-                animate();
-                
-                // Cleanup on tab change
-                const originalLoadTab = window.loadTabCleanup || (() => {});
-                window.loadTabCleanup = () => {
-                    if (animationId) cancelAnimationFrame(animationId);
-                    originalLoadTab();
-                };
-                
+
+                    // Close modal on background click
+                    const pinModal = document.getElementById('pinModal');
+                    if (pinModal) {
+                        pinModal.addEventListener('click', (e) => {
+                            if (e.target.id === 'pinModal') {
+                                e.target.classList.remove('visible');
+                            }
+                        });
+                    }
+
+                    // Render pins
+                    renderPins();
+
+                    // Handle resize - use full window
+                    function onResize() {
+                        const w = window.innerWidth;
+                        const h = window.innerHeight;
+                        canvas.width = w;
+                        canvas.height = h;
+                        camera.aspect = w / h;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(w, h);
+                    }
+                    window.addEventListener('resize', onResize);
+                    // Call resize immediately to ensure proper sizing
+                    onResize();
+
+                    // Animation loop
+                    let animationId;
+                    function animate() {
+                        animationId = requestAnimationFrame(animate);
+                        controls.update();
+                        renderer.render(scene, camera);
+                    }
+                    console.log('Starting globe animation');
+                    animate();
+
+                    // Cleanup on tab change
+                    const originalLoadTab = window.loadTabCleanup || (() => { });
+                    window.loadTabCleanup = () => {
+                        if (animationId) cancelAnimationFrame(animationId);
+                        originalLoadTab();
+                    };
+
                 } // end initGlobeScene
             }, 100);
         };
 
+        // ============================================================
+        // Little Dither Guys — expressive pixel-dithered buddies that
+        // stroll, sit, wave, and jump on text & inner boxes strictly
+        // inside the opaque content box (never in the dither bg, Dish,
+        // or plots). Chase them to make them explode + track catches!
+        // ============================================================
+        (function initDitherGuys() {
+            const canvas = document.getElementById('dither-guys');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion) return;
+
+            const SCALE = 2;
+            const GUY_W = 10 * SCALE; // 20px
+            const GUY_H = 12 * SCALE; // 24px
+            const GRAVITY = 860;
+
+            // 4 distinct pixel-dithered buddy heads (rows 0..6, 10 cols each)
+            const HEADS = [
+                [
+                    '....h.....',
+                    '...hhh....',
+                    '..######..',
+                    '.#e####e#.',
+                    '.#o####o#.',
+                    '..#o##o#..',
+                    '..######..'
+                ],
+                [
+                    '..h....h..',
+                    '..hh..hh..',
+                    '..######..',
+                    '.#e####e#.',
+                    '.#o####o#.',
+                    '..#o##o#..',
+                    '..######..'
+                ],
+                [
+                    '..h.hh.h..',
+                    '..hhhhhh..',
+                    '..######..',
+                    '.#ee##ee#.',
+                    '.#oo##oo#.',
+                    '..#o##o#..',
+                    '..######..'
+                ],
+                [
+                    '...h..h...',
+                    '....hh....',
+                    '..######..',
+                    '.#e####e#.',
+                    '.#o####o#.',
+                    '..#o##o#..',
+                    '..######..'
+                ]
+            ];
+
+            // Expressive animated lower bodies (rows 7..11, 10 cols each)
+            const BODIES = {
+                idle0: [
+                    '.#.#oo#.#.',
+                    '...####...',
+                    '...#..#...',
+                    '...#..#...',
+                    '..##..##..'
+                ],
+                idle1: [
+                    '..##oo##..',
+                    '.#.####.#.',
+                    '...#..#...',
+                    '...#..#...',
+                    '..##..##..'
+                ],
+                wave0: [
+                    '#..#oo#.#.',
+                    '.#.####...',
+                    '...#..#...',
+                    '...#..#...',
+                    '..##..##..'
+                ],
+                wave1: [
+                    '.#.#oo#.#.',
+                    '#..####...',
+                    '...#..#...',
+                    '...#..#...',
+                    '..##..##..'
+                ],
+                sit0: [
+                    '..##oo##..',
+                    '...####...',
+                    '..######..',
+                    '.##....##.',
+                    '..........'
+                ],
+                sit1: [
+                    '..##oo##..',
+                    '...####...',
+                    '..######..',
+                    '..##..##..',
+                    '....##....'
+                ],
+                crouch: [
+                    '..........',
+                    '.#.#oo#.#.',
+                    '..######..',
+                    '..#....#..',
+                    '.##....##.'
+                ],
+                walk0: [
+                    '..##oo##..',
+                    '.#.####.#.',
+                    '..#....#..',
+                    '.#......#.',
+                    '##......##'
+                ],
+                walk1: [
+                    '.#.#oo#.#.',
+                    '..######..',
+                    '...#..#...',
+                    '..#....#..',
+                    '..##..##..'
+                ],
+                walk2: [
+                    '...#oo#...',
+                    '..######..',
+                    '....##....',
+                    '...#..#...',
+                    '...##.#...'
+                ],
+                walk3: [
+                    '.#.#oo#.#.',
+                    '...####...',
+                    '..#...#...',
+                    '.#.....#..',
+                    '##.....##.'
+                ],
+                walk4: [
+                    '..##oo##..',
+                    '..######..',
+                    '...#..#...',
+                    '..#...#...',
+                    '..##.##...'
+                ],
+                walk5: [
+                    '...#oo#...',
+                    '.#.####.#.',
+                    '...####...',
+                    '...#..#...',
+                    '..##..##..'
+                ],
+                jump: [
+                    '#..#oo#..#',
+                    '.#.####.#.',
+                    '...#..#...',
+                    '..##..##..',
+                    '..........'
+                ],
+                fall: [
+                    '##.#oo#.##',
+                    '...####...',
+                    '..#....#..',
+                    '..#....#..',
+                    '..#....#..'
+                ]
+            };
+
+            const WALK_FRAMES = ['walk0', 'walk1', 'walk2', 'walk3', 'walk4', 'walk5'];
+
+            const EXCLUDE_SEL = [
+                '.canvas-container',
+                '#neuralCanvas',
+                '.side-panel',
+                '.raster-box',
+                '#spikeViewCanvas',
+                '#popRateCanvas',
+                '.voltage-section-body.expanded',
+                '#combinedCanvas',
+                '#brainContainer',
+                '.media-section',
+                'iframe',
+                '#neuronPanel.visible'
+            ].join(', ');
+
+            const counterBox = document.getElementById('catch-counter');
+            const counterNum = document.getElementById('catch-count');
+            let caughtCount = 0;
+
+            function bumpCounter() {
+                caughtCount++;
+                if (counterNum) counterNum.textContent = String(caughtCount);
+                if (counterBox) {
+                    counterBox.classList.remove('pop');
+                    void counterBox.offsetWidth;
+                    counterBox.classList.add('pop');
+                    setTimeout(() => counterBox.classList.remove('pop'), 180);
+                }
+            }
+
+            let vw = window.innerWidth;
+            let vh = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let boxBounds = null; // Strictly confines guys inside the opaque .content-box
+            let platforms = [];
+            let exclusions = [];
+            let lastLayoutScan = 0;
+            let lastScrollY = window.scrollY || 0;
+            let hidden = false;
+
+            // Cursor state
+            let ptrPresent = false;
+            let mx = -9999, my = -9999;
+            let prevMx = -9999, prevMy = -9999;
+            let mvx = 0, mvy = 0;
+            let lastPtrTime = performance.now();
+
+            // Dither dust, explosion sparks & shockwave squares
+            const particles = [];
+            const bursts = [];
+            const MAX_PARTICLES = 140;
+            const DUST_CHARS = ['.', ':', '*', '+', '#', '%'];
+
+            function spawnDust(x, y, count, speed, isAccent) {
+                for (let i = 0; i < count; i++) {
+                    if (particles.length >= MAX_PARTICLES) particles.shift();
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = speed * (0.35 + Math.random() * 0.85);
+                    const life = 0.28 + Math.random() * 0.36;
+                    particles.push({
+                        x, y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 35 * Math.random(),
+                        life, maxLife: life,
+                        ch: DUST_CHARS[(Math.random() * DUST_CHARS.length) | 0],
+                        isPixel: Math.random() < 0.45,
+                        size: Math.random() < 0.5 ? 2 : 3,
+                        isAccent: isAccent || Math.random() < 0.45
+                    });
+                }
+            }
+
+            function spawnExplosion(x, y) {
+                spawnDust(x, y, 22, 175, true);
+                bursts.push({ x, y, r: 4, maxR: 34, life: 0.28, maxLife: 0.28 });
+                if (window.ditherActivity) {
+                    window.ditherActivity.pulse(x, y, 0.72, 0.38, 0.36);
+                }
+            }
+
+            function resize() {
+                vw = window.innerWidth;
+                vh = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(vw * dpr);
+                canvas.height = Math.floor(vh * dpr);
+                canvas.style.width = vw + 'px';
+                canvas.style.height = vh + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.imageSmoothingEnabled = false;
+                scanLayout();
+            }
+
+            function isInsideExclusion(x, y, pad = 0) {
+                const gx1 = x - GUY_W * 0.48 - pad;
+                const gx2 = x + GUY_W * 0.48 + pad;
+                const gy1 = y - GUY_H - pad;
+                const gy2 = y + pad;
+                for (let i = 0; i < exclusions.length; i++) {
+                    const ex = exclusions[i];
+                    if (gx2 > ex.left && gx1 < ex.right && gy2 > ex.top && gy1 < ex.bottom) {
+                        return ex;
+                    }
+                }
+                return null;
+            }
+
+            function isOutsideBox(x, y) {
+                if (!boxBounds) return true;
+                return (
+                    x < boxBounds.left + 10 ||
+                    x > boxBounds.right - 10 ||
+                    y < boxBounds.top + GUY_H + 2 ||
+                    y > boxBounds.bottom - 1
+                );
+            }
+
+            // Subtract exclusion intervals & clamp strictly inside the opaque .content-box
+            function addClippedPlatform(x1, x2, y, kind) {
+                if (!boxBounds) return;
+                const minY = Math.max(24, boxBounds.top + GUY_H + 2);
+                const maxY = Math.min(vh - 4, boxBounds.bottom - 2);
+                if (y < minY || y > maxY) return;
+
+                const lo = Math.max(boxBounds.left + 12, x1);
+                const hi = Math.min(boxBounds.right - 12, x2);
+                if (hi - lo < 34) return;
+
+                let segs = [[lo, hi]];
+                for (let i = 0; i < exclusions.length; i++) {
+                    const ex = exclusions[i];
+                    if (y > ex.top && (y - GUY_H) < ex.bottom) {
+                        const next = [];
+                        for (let s = 0; s < segs.length; s++) {
+                            const [a, b] = segs[s];
+                            if (b <= ex.left || a >= ex.right) {
+                                next.push([a, b]);
+                            } else {
+                                if (ex.left - a > 34) next.push([a, ex.left]);
+                                if (b - ex.right > 34) next.push([ex.right, b]);
+                            }
+                        }
+                        segs = next;
+                        if (segs.length === 0) return;
+                    }
+                }
+                for (let s = 0; s < segs.length; s++) {
+                    const [a, b] = segs[s];
+                    if (b - a >= 34) {
+                        platforms.push({ x1: a, x2: b, y, kind });
+                    }
+                }
+            }
+
+            function addTextLinePlatforms(el) {
+                if (!el) return;
+                const style = window.getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden') return;
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+                const range = document.createRange();
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (!node.nodeValue || !node.nodeValue.trim()) continue;
+                    range.selectNodeContents(node);
+                    const rects = range.getClientRects();
+                    for (let i = 0; i < rects.length; i++) {
+                        const r = rects[i];
+                        if (r.width >= 36 && r.height >= 8) {
+                            addClippedPlatform(r.left, r.right, r.top + 1, 'text');
+                        }
+                    }
+                }
+            }
+
+            function scanLayout() {
+                exclusions = [];
+                platforms = [];
+                boxBounds = null;
+
+                const contentBox = document.querySelector('#content .content-box');
+                if (!contentBox || contentBox.classList.contains('globe-page')) {
+                    guys.length = 0;
+                    return;
+                }
+
+                const br = contentBox.getBoundingClientRect();
+                if (br.width < 60 || br.height < 60) return;
+                boxBounds = {
+                    left: br.left,
+                    right: br.right,
+                    top: br.top,
+                    bottom: br.bottom,
+                    width: br.width,
+                    height: br.height
+                };
+
+                // 1. Strict exclusion zones (Dish, Raster, Heatmap, Pop rate, Voltage, 3D brain, Video)
+                document.querySelectorAll(EXCLUDE_SEL).forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    if (r.width > 4 && r.height > 4) {
+                        exclusions.push({
+                            left: r.left - 12,
+                            right: r.right + 12,
+                            top: r.top - 12,
+                            bottom: r.bottom + 12
+                        });
+                    }
+                });
+
+                // 2. Interior floor of the opaque content box
+                addClippedPlatform(br.left + 12, br.right - 12, br.bottom - 3, 'box');
+
+                // 3. Text lines strictly inside the opaque content box
+                const textSelectors = [
+                    'h1', 'h2', 'h3.theme',
+                    '.info .intro-title', '.intro-box p', '.info p', '.last-edited',
+                    '.quote p', '.quote .attribution',
+                    '.instructions', '.preset-caption', '.live-verdict',
+                    '.model-info-header', '.model-info-content.expanded p'
+                ].join(', ');
+
+                contentBox.querySelectorAll(textSelectors).forEach(el => {
+                    if (el.closest(EXCLUDE_SEL)) return;
+                    addTextLinePlatforms(el);
+                });
+
+                // 4. Inner box tops (photo, intro box, quotes, drawing, model info)
+                const innerBoxes = '.photo, .intro-box, .quote, .drawing img, .model-info';
+                contentBox.querySelectorAll(innerBoxes).forEach(el => {
+                    if (el.closest(EXCLUDE_SEL)) return;
+                    const r = el.getBoundingClientRect();
+                    if (r.width >= 40 && r.height >= 12) {
+                        addClippedPlatform(r.left + 4, r.right - 4, r.top, 'box');
+                    }
+                });
+
+                // Merge nearly identical platforms
+                platforms.sort((a, b) => a.y - b.y || a.x1 - b.x1);
+                const merged = [];
+                for (let i = 0; i < platforms.length; i++) {
+                    const p = platforms[i];
+                    const prev = merged[merged.length - 1];
+                    if (prev && Math.abs(prev.y - p.y) < 5 && p.x1 <= prev.x2 + 12) {
+                        prev.x2 = Math.max(prev.x2, p.x2);
+                    } else {
+                        merged.push(p);
+                    }
+                }
+                platforms = merged;
+
+                const onBrain = !!document.querySelector('#content .brain-page');
+                const desiredCount = onBrain ? 2 : 4;
+                while (guys.length < desiredCount && platforms.length > 0) {
+                    guys.push(createGuy(guys.length));
+                }
+                while (guys.length > desiredCount) {
+                    guys.pop();
+                }
+
+                // Keep every live guy inside boxBounds & out of exclusions
+                for (let i = 0; i < guys.length; i++) {
+                    const g = guys[i];
+                    if (g.deadTimer > 0) continue;
+                    if (isOutsideBox(g.x, g.y) || isInsideExclusion(g.x, g.y, 2)) {
+                        placeGuyOnSafePlatform(g, false);
+                    }
+                }
+            }
+
+            function pointToSegDist(px, py, x1, y1, x2, y2) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len2 = dx * dx + dy * dy;
+                if (len2 < 0.001) return Math.hypot(px - x1, py - y1);
+                let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+                t = Math.max(0, Math.min(1, t));
+                return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+            }
+
+            function pickSafePlatform(avoidX, avoidY, minDist = 140) {
+                if (platforms.length === 0) return null;
+                let best = null;
+                let bestScore = -1;
+                const candidates = [];
+                for (let i = 0; i < platforms.length; i++) {
+                    const p = platforms[i];
+                    if (p.y < 28 || p.y > vh - 8) continue;
+                    for (let f = 0.2; f <= 0.85; f += 0.3) {
+                        const tx = p.x1 + (p.x2 - p.x1) * f;
+                        if (isOutsideBox(tx, p.y) || isInsideExclusion(tx, p.y, 4)) continue;
+                        const d = ptrPresent ? Math.hypot(tx - avoidX, (p.y - 11) - avoidY) : 999;
+                        if (d >= minDist) candidates.push({ x: tx, y: p.y, plat: p, d });
+                        if (d > bestScore) {
+                            bestScore = d;
+                            best = { x: tx, y: p.y, plat: p, d };
+                        }
+                    }
+                }
+                if (candidates.length > 0) {
+                    const textOnly = candidates.filter(c => c.plat.kind === 'text');
+                    const pool = (textOnly.length > 0 && Math.random() < 0.78) ? textOnly : candidates;
+                    return pool[(Math.random() * pool.length) | 0];
+                }
+                return best;
+            }
+
+            function placeGuyOnSafePlatform(guy, withEffect) {
+                const spot = pickSafePlatform(mx, my, 170);
+                if (!spot) return;
+                guy.x = spot.x;
+                guy.y = spot.y;
+                guy.dir = Math.random() < 0.5 ? -1 : 1;
+                guy.vx = guy.dir * (34 + Math.random() * 18);
+                guy.vy = 0;
+                guy.onGround = true;
+                guy.plat = spot.plat;
+                guy.sx = withEffect ? 1.3 : 1;
+                guy.sy = withEffect ? 0.72 : 1;
+                guy.tilt = 0;
+                guy.spin = 0;
+                guy.pose = 'walk';
+                guy.poseTimer = 0;
+                guy.crouchTimer = 0;
+                guy.pendingJump = null;
+                guy.panicTimer = 0;
+                guy.deadTimer = 0;
+                guy.spawnGrace = 0.35;
+                guy.spawnFlash = withEffect ? 0.25 : 0;
+                if (withEffect) {
+                    spawnDust(guy.x, guy.y - 10, 9, 75, true);
+                }
+            }
+
+            function createGuy(idx) {
+                const g = {
+                    variant: idx % HEADS.length,
+                    x: 100, y: 100,
+                    vx: 40, vy: 0,
+                    dir: idx % 2 === 0 ? 1 : -1,
+                    onGround: true,
+                    plat: null,
+                    animT: Math.random() * 10,
+                    pose: 'walk', // 'walk' | 'idle' | 'wave' | 'sit' | 'crouch'
+                    poseTimer: 0,
+                    decisionTimer: 1.0 + Math.random() * 2.2,
+                    crouchTimer: 0,
+                    pendingJump: null,
+                    blinkTimer: 1.5 + Math.random() * 3.5,
+                    blinkDur: 0,
+                    panicTimer: 0,
+                    deadTimer: 0,
+                    spawnGrace: 0.35,
+                    spawnFlash: 0,
+                    sx: 1, sy: 1,
+                    tilt: 0,
+                    spin: 0
+                };
+                placeGuyOnSafePlatform(g, false);
+                return g;
+            }
+
+            const guys = [];
+
+            function computeJumpToPlatform(guy, fleeMode) {
+                if (platforms.length === 0) return null;
+                const choices = [];
+                for (let i = 0; i < platforms.length; i++) {
+                    const p = platforms[i];
+                    if (p === guy.plat && !fleeMode) continue;
+                    const dy = p.y - guy.y;
+                    if (dy < -180 || dy > 200) continue;
+                    const targetX = Math.max(p.x1 + 14, Math.min(p.x2 - 14, guy.x + (fleeMode ? guy.dir * 120 : (Math.random() - 0.5) * 200)));
+                    const dx = targetX - guy.x;
+                    if (Math.abs(dx) > 250 || Math.hypot(dx, dy) < 24) continue;
+                    if (isOutsideBox(targetX, p.y) || isInsideExclusion(targetX, p.y, 4)) continue;
+
+                    const midX = (guy.x + targetX) * 0.5;
+                    const midY = Math.min(guy.y, p.y) - 36;
+                    if (isOutsideBox(midX, midY) || isInsideExclusion(midX, midY, 4)) continue;
+
+                    if (fleeMode && ptrPresent) {
+                        const dCur = Math.hypot(guy.x - mx, (guy.y - 11) - my);
+                        const dTarget = Math.hypot(targetX - mx, (p.y - 11) - my);
+                        if (dTarget < dCur + 24) continue;
+                    }
+                    choices.push({ p, targetX, dx, dy });
+                }
+                if (choices.length === 0) return null;
+                const pick = fleeMode
+                    ? choices.sort((a, b) => Math.hypot(b.targetX - mx, b.p.y - my) - Math.hypot(a.targetX - mx, a.p.y - my))[0]
+                    : choices[(Math.random() * choices.length) | 0];
+
+                const flightT = Math.max(0.32, Math.min(0.68, Math.hypot(pick.dx, pick.dy) / (fleeMode ? 330 : 210)));
+                const vx = Math.max(-280, Math.min(280, pick.dx / flightT));
+                const vy = Math.max(-460, Math.min(-185, (pick.dy - 0.5 * GRAVITY * flightT * flightT) / flightT));
+                return { vx, vy, doFlip: Math.abs(pick.dx) > 95 && Math.random() < 0.45 };
+            }
+
+            function launchJump(g, jump) {
+                g.vx = jump.vx;
+                g.vy = jump.vy;
+                g.dir = jump.vx >= 0 ? 1 : -1;
+                g.onGround = false;
+                g.plat = null;
+                g.pose = 'walk';
+                g.poseTimer = 0;
+                g.sx = 0.80;
+                g.sy = 1.24;
+                g.spin = jump.doFlip ? (g.dir * Math.PI * 2) : 0;
+                spawnDust(g.x, g.y, 5, 58, false);
+            }
+
+            function checkCatchAndFlee(g, dt) {
+                if (!ptrPresent || g.deadTimer > 0) return;
+                const gx = g.x;
+                const gy = g.y - GUY_H * 0.5;
+                const dNow = Math.hypot(gx - mx, gy - my);
+                const dSeg = pointToSegDist(gx, gy, prevMx, prevMy, mx, my);
+
+                // Caught! Cursor touched the little guy -> explode + increment counter!
+                if (g.spawnGrace <= 0 && (dNow < 16 || dSeg < 14)) {
+                    spawnExplosion(gx, gy);
+                    bumpCounter();
+                    g.deadTimer = 1.25 + Math.random() * 1.15;
+                    g.panicTimer = 0;
+                    return;
+                }
+
+                // Playful agile flee when cursor gets close (fast enough to be fun, still catchable!)
+                if (dNow < 118) {
+                    const wasCalm = g.panicTimer <= 0;
+                    g.panicTimer = 0.65;
+                    g.pose = 'walk';
+                    g.poseTimer = 0;
+                    g.crouchTimer = 0;
+                    g.pendingJump = null;
+
+                    const awayDir = gx >= mx ? 1 : -1;
+                    g.dir = awayDir;
+                    if (g.onGround) {
+                        const fleeSpeed = 148;
+                        g.vx += (awayDir * fleeSpeed - g.vx) * Math.min(1, dt * 10);
+                        // Hop away if just startled or near an edge/wall
+                        const nearEdge = g.plat && ((awayDir < 0 && g.x < g.plat.x1 + 22) || (awayDir > 0 && g.x > g.plat.x2 - 22));
+                        if ((wasCalm && dNow < 76) || nearEdge) {
+                            const j = computeJumpToPlatform(g, true);
+                            if (j) {
+                                launchJump(g, j);
+                            } else {
+                                launchJump(g, { vx: awayDir * 155, vy: -295, doFlip: false });
+                            }
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                const now = performance.now();
+                const dt = Math.max(0.004, (now - lastPtrTime) / 1000);
+                lastPtrTime = now;
+                if (!ptrPresent) {
+                    prevMx = e.clientX;
+                    prevMy = e.clientY;
+                } else {
+                    prevMx = mx;
+                    prevMy = my;
+                }
+                mx = e.clientX;
+                my = e.clientY;
+                mvx = mvx * 0.5 + Math.max(-2200, Math.min(2200, (mx - prevMx) / dt)) * 0.5;
+                mvy = mvy * 0.5 + Math.max(-2200, Math.min(2200, (my - prevMy) / dt)) * 0.5;
+                ptrPresent = true;
+
+                for (let i = 0; i < guys.length; i++) {
+                    checkCatchAndFlee(guys[i], 0.016);
+                }
+            }, { passive: true });
+
+            document.addEventListener('pointerleave', () => {
+                ptrPresent = false;
+                mx = -9999;
+                my = -9999;
+                mvx = 0;
+                mvy = 0;
+            });
+
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY || 0;
+                const dy = y - lastScrollY;
+                lastScrollY = y;
+                for (let i = 0; i < guys.length; i++) guys[i].y -= dy;
+                for (let i = 0; i < particles.length; i++) particles[i].y -= dy;
+                for (let i = 0; i < bursts.length; i++) bursts[i].y -= dy;
+                scanLayout();
+            }, { passive: true });
+
+            window.addEventListener('resize', resize);
+            document.addEventListener('visibilitychange', () => {
+                hidden = document.hidden;
+                if (!hidden) lastFrame = performance.now();
+            });
+
+            window.ditherGuys = {
+                refreshLayout() {
+                    scanLayout();
+                },
+                onTabChange() {
+                    setTimeout(() => {
+                        scanLayout();
+                        for (let i = 0; i < guys.length; i++) {
+                            placeGuyOnSafePlatform(guys[i], true);
+                        }
+                    }, 90);
+                }
+            };
+
+            function drawGuy(g, isDark, accentCSS, fgCSS, eyeCSS) {
+                if (g.deadTimer > 0) return;
+                if (g.spawnFlash > 0 && Math.floor(g.spawnFlash * 42) % 2 === 1) return;
+
+                const head = HEADS[g.variant];
+                let body;
+                let bobY = 0;
+                if (g.crouchTimer > 0) {
+                    body = BODIES.crouch;
+                } else if (!g.onGround) {
+                    body = g.vy < 40 ? BODIES.jump : BODIES.fall;
+                } else if (g.pose === 'sit') {
+                    body = Math.floor(g.animT * 3.5) % 2 === 0 ? BODIES.sit0 : BODIES.sit1;
+                    bobY = 2;
+                } else if (g.pose === 'wave') {
+                    body = Math.floor(g.animT * 7) % 2 === 0 ? BODIES.wave0 : BODIES.wave1;
+                    bobY = Math.sin(g.animT * 7) * 0.8;
+                } else if (g.pose === 'idle' || Math.abs(g.vx) < 8) {
+                    body = Math.floor(g.animT * 2.8) % 2 === 0 ? BODIES.idle0 : BODIES.idle1;
+                    bobY = Math.sin(g.animT * 4.5) * 0.9;
+                } else {
+                    const fps = g.panicTimer > 0 ? 18 : 9;
+                    const idx = Math.floor(g.animT * fps) % WALK_FRAMES.length;
+                    body = BODIES[WALK_FRAMES[idx]];
+                    bobY = -Math.abs(Math.sin(g.animT * fps * 0.52)) * 2.2;
+                }
+
+                // Grounded contact shadow directly at feet
+                if (g.onGround) {
+                    ctx.fillStyle = isDark ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.18)';
+                    const sw = Math.round((GUY_W - 6) * g.sx);
+                    ctx.fillRect(Math.round(g.x - sw * 0.5), Math.round(g.y) - 1, sw, 2);
+                }
+
+                const blinking = g.blinkDur > 0 && g.panicTimer <= 0;
+                const flip = g.dir < 0;
+                // Subtle headgear secondary-motion sway
+                const hatShift = g.onGround ? (Math.abs(g.vx) > 20 ? -g.dir * (Math.sin(g.animT * 10) > 0 ? 1 : 0) : 0) : 0;
+
+                ctx.save();
+                // Pivot from feet for juicy squash/stretch & natural waddle tilt
+                ctx.translate(Math.round(g.x), Math.round(g.y + bobY));
+                if (Math.abs(g.spin) > 0.01) {
+                    ctx.translate(0, -GUY_H * 0.5);
+                    ctx.rotate(g.spin);
+                    ctx.translate(0, GUY_H * 0.5);
+                } else {
+                    ctx.rotate(g.tilt);
+                }
+                ctx.scale(g.sx, g.sy);
+
+                const ox = -GUY_W * 0.5;
+                const oy = -GUY_H;
+
+                for (let r = 0; r < 12; r++) {
+                    const rowStr = r < 7 ? head[r] : body[r - 7];
+                    const rowOffset = r < 2 ? hatShift : 0;
+                    for (let c = 0; c < 10; c++) {
+                        const ch = rowStr[flip ? 9 - c : c];
+                        if (ch === '.') continue;
+                        if (ch === 'e') {
+                            ctx.fillStyle = blinking ? fgCSS : eyeCSS;
+                        } else if (ch === 'o') {
+                            ctx.fillStyle = ((r + c) & 1) === 0 ? accentCSS : fgCSS;
+                        } else if (ch === 'h') {
+                            ctx.fillStyle = accentCSS;
+                        } else {
+                            ctx.fillStyle = fgCSS;
+                        }
+                        ctx.fillRect(ox + (c + rowOffset) * SCALE, oy + r * SCALE, SCALE, SCALE);
+                    }
+                }
+
+                // Tiny pixel "!" above head when fleeing
+                if (g.panicTimer > 0) {
+                    ctx.fillStyle = accentCSS;
+                    ctx.fillRect(-1, oy - 9, 2, 5);
+                    ctx.fillRect(-1, oy - 3, 2, 2);
+                }
+
+                ctx.restore();
+            }
+
+            let lastFrame = performance.now();
+            function tick(now) {
+                requestAnimationFrame(tick);
+                if (hidden) return;
+
+                const dt = Math.min(0.04, Math.max(0.001, (now - lastFrame) / 1000));
+                lastFrame = now;
+
+                if (now - lastLayoutScan > 450) {
+                    lastLayoutScan = now;
+                    scanLayout();
+                }
+
+                mvx *= Math.pow(0.01, dt);
+                mvy *= Math.pow(0.01, dt);
+
+                for (let i = 0; i < guys.length; i++) {
+                    const g = guys[i];
+                    g.animT += dt;
+
+                    // Handle respawn after explosion
+                    if (g.deadTimer > 0) {
+                        g.deadTimer -= dt;
+                        if (g.deadTimer <= 0 && boxBounds && platforms.length > 0) {
+                            placeGuyOnSafePlatform(g, true);
+                        }
+                        continue;
+                    }
+
+                    if (g.panicTimer > 0) g.panicTimer = Math.max(0, g.panicTimer - dt);
+                    if (g.spawnGrace > 0) g.spawnGrace = Math.max(0, g.spawnGrace - dt);
+                    if (g.spawnFlash > 0) g.spawnFlash = Math.max(0, g.spawnFlash - dt);
+
+                    // Spring squash & stretch smoothly back to (1, 1)
+                    const spring = Math.min(1, dt * 13);
+                    g.sx += (1 - g.sx) * spring;
+                    g.sy += (1 - g.sy) * spring;
+
+                    // Natural eye blinking
+                    g.blinkTimer -= dt;
+                    if (g.blinkTimer <= 0) {
+                        g.blinkDur = 0.13;
+                        g.blinkTimer = 2.0 + Math.random() * 3.8;
+                    }
+                    if (g.blinkDur > 0) g.blinkDur = Math.max(0, g.blinkDur - dt);
+
+                    // Cursor catch & flee logic
+                    checkCatchAndFlee(g, dt);
+                    if (g.deadTimer > 0) continue;
+
+                    // Jump anticipation crouch -> launch
+                    if (g.crouchTimer > 0) {
+                        g.crouchTimer -= dt;
+                        g.vx *= Math.pow(0.001, dt);
+                        g.sx = 1.24;
+                        g.sy = 0.78;
+                        if (g.crouchTimer <= 0) {
+                            const jump = g.pendingJump || { vx: g.dir * 55, vy: -245, doFlip: false };
+                            g.pendingJump = null;
+                            launchJump(g, jump);
+                        }
+                        continue;
+                    }
+
+                    // Expressive autonomous decisions when calm on ground
+                    if (g.onGround && g.panicTimer <= 0) {
+                        if (g.poseTimer > 0) {
+                            g.poseTimer -= dt;
+                            g.vx *= Math.pow(0.001, dt);
+                            if (g.poseTimer <= 0) {
+                                g.pose = 'walk';
+                                g.dir = Math.random() < 0.5 ? -1 : 1;
+                                g.vx = g.dir * (34 + Math.random() * 20);
+                            }
+                        } else {
+                            g.decisionTimer -= dt;
+                            if (g.decisionTimer <= 0) {
+                                g.decisionTimer = 1.2 + Math.random() * 2.4;
+                                const roll = Math.random();
+                                if (roll < 0.34) {
+                                    // Anticipate crouch -> jump to another text line or box edge
+                                    const j = computeJumpToPlatform(g, false);
+                                    if (j) {
+                                        g.crouchTimer = 0.13;
+                                        g.pendingJump = j;
+                                    }
+                                } else if (roll < 0.52) {
+                                    // Sit down on the text and kick feet!
+                                    g.pose = 'sit';
+                                    g.poseTimer = 1.4 + Math.random() * 1.8;
+                                    g.vx = 0;
+                                } else if (roll < 0.68) {
+                                    // Stop and wave!
+                                    g.pose = 'wave';
+                                    g.poseTimer = 1.0 + Math.random() * 1.1;
+                                    g.vx = 0;
+                                } else if (roll < 0.80) {
+                                    // Cute little happy bounce-hop
+                                    g.crouchTimer = 0.10;
+                                    g.pendingJump = { vx: g.dir * (35 + Math.random() * 25), vy: -215 - Math.random() * 55, doFlip: false };
+                                } else if (roll < 0.90) {
+                                    g.pose = 'idle';
+                                    g.poseTimer = 0.8 + Math.random() * 1.1;
+                                    g.vx = 0;
+                                } else {
+                                    g.dir = -g.dir;
+                                    g.vx = g.dir * (34 + Math.random() * 20);
+                                }
+                            }
+                        }
+                    }
+
+                    // Smooth expressive lean & mid-air somersault
+                    if (g.onGround) {
+                        g.spin = 0;
+                        const targetTilt = Math.abs(g.vx) > 10
+                            ? (g.panicTimer > 0 ? g.dir * 0.14 : Math.sin(g.animT * 9.5) * 0.085)
+                            : (g.pose === 'wave' ? Math.sin(g.animT * 7) * 0.06 : 0);
+                        g.tilt += (targetTilt - g.tilt) * Math.min(1, dt * 14);
+                    } else {
+                        const targetTilt = Math.max(-0.24, Math.min(0.24, g.vx * 0.0009));
+                        g.tilt += (targetTilt - g.tilt) * Math.min(1, dt * 10);
+                        if (Math.abs(g.spin) > 0.05) {
+                            g.spin *= Math.pow(0.015, dt);
+                        } else {
+                            g.spin = 0;
+                        }
+                    }
+
+                    // Physics integration
+                    const prevX = g.x;
+                    const prevY = g.y;
+
+                    if (g.onGround) {
+                        g.x += g.vx * dt;
+                        // Ease back to chill walk speed after fleeing
+                        if (g.panicTimer <= 0 && Math.abs(g.vx) > 56) {
+                            g.vx *= Math.pow(0.08, dt);
+                        }
+                        if (!g.plat || g.x < g.plat.x1 + 4 || g.x > g.plat.x2 - 4 || Math.abs(g.y - g.plat.y) > 8) {
+                            const j = computeJumpToPlatform(g, g.panicTimer > 0);
+                            if (j && Math.random() < (g.panicTimer > 0 ? 0.85 : 0.45)) {
+                                launchJump(g, j);
+                            } else if (g.plat) {
+                                g.x = Math.max(g.plat.x1 + 6, Math.min(g.plat.x2 - 6, g.x));
+                                g.dir = -g.dir;
+                                g.vx = g.dir * (g.panicTimer > 0 ? 135 : (34 + Math.random() * 18));
+                            } else {
+                                g.onGround = false;
+                            }
+                        }
+                    } else {
+                        g.vy += GRAVITY * dt;
+                        g.x += g.vx * dt;
+                        g.y += g.vy * dt;
+
+                        // Land on any valid platform crossed downward
+                        if (g.vy > 0) {
+                            for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+                                const p = platforms[pIdx];
+                                if (prevY <= p.y + 4 && g.y >= p.y && g.x >= p.x1 && g.x <= p.x2) {
+                                    if (!isInsideExclusion(g.x, p.y, 2)) {
+                                        g.y = p.y;
+                                        g.vy = 0;
+                                        g.onGround = true;
+                                        g.plat = p;
+                                        g.sx = 1.28;
+                                        g.sy = 0.74;
+                                        g.spin = 0;
+                                        if (Math.abs(g.vx) < 25) {
+                                            g.vx = g.dir * (34 + Math.random() * 18);
+                                        }
+                                        spawnDust(g.x, g.y, 4, 48, false);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Hard containment strictly inside the opaque .content-box (NEVER enter dither bg!)
+                    if (boxBounds) {
+                        const minX = boxBounds.left + 12;
+                        const maxX = boxBounds.right - 12;
+                        const minY = boxBounds.top + GUY_H + 2;
+                        const maxY = boxBounds.bottom - 2;
+                        if (g.x < minX) { g.x = minX; g.vx = Math.abs(g.vx) * 0.75; g.dir = 1; }
+                        if (g.x > maxX) { g.x = maxX; g.vx = -Math.abs(g.vx) * 0.75; g.dir = -1; }
+                        if (g.y < minY) { g.y = minY; g.vy = Math.abs(g.vy) * 0.25; }
+                        if (g.y > maxY) {
+                            g.y = maxY;
+                            g.vy = 0;
+                            g.onGround = true;
+                            g.sx = 1.24;
+                            g.sy = 0.78;
+                            g.plat = platforms.find(p => Math.abs(p.y - maxY) < 6 && g.x >= p.x1 && g.x <= p.x2) || null;
+                        }
+                    }
+
+                    // Hard exclusion barrier (NEVER enter the Dish or any plot!)
+                    const hitEx = isInsideExclusion(g.x, g.y, 0);
+                    if (hitEx) {
+                        if (prevY <= hitEx.top) {
+                            g.y = hitEx.top;
+                            g.vy = -220;
+                            g.onGround = false;
+                            g.plat = null;
+                        } else if (prevX <= hitEx.left) {
+                            g.x = hitEx.left - GUY_W * 0.5;
+                            g.vx = -Math.abs(g.vx || 80);
+                            g.dir = -1;
+                        } else if (prevX >= hitEx.right) {
+                            g.x = hitEx.right + GUY_W * 0.5;
+                            g.vx = Math.abs(g.vx || 80);
+                            g.dir = 1;
+                        } else {
+                            placeGuyOnSafePlatform(g, false);
+                        }
+                        if (isInsideExclusion(g.x, g.y, 0) || isOutsideBox(g.x, g.y)) {
+                            placeGuyOnSafePlatform(g, false);
+                        }
+                    }
+
+                    // Running dust specks
+                    if (g.onGround && Math.abs(g.vx) > 60 && Math.random() < (g.panicTimer > 0 ? 0.38 : 0.10)) {
+                        spawnDust(g.x - g.dir * 6, g.y - 1, 1, 28, g.panicTimer > 0);
+                    }
+                }
+
+                // Update particles & explosion bursts
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.vy += 240 * dt;
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.life -= dt;
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = bursts.length - 1; i >= 0; i--) {
+                    const b = bursts[i];
+                    b.r += (b.maxR - b.r) * Math.min(1, dt * 14);
+                    b.life -= dt;
+                    if (b.life <= 0) bursts.splice(i, 1);
+                }
+
+                // Render strictly clipped to the opaque .content-box
+                ctx.clearRect(0, 0, vw, vh);
+                if (!boxBounds) return;
+
+                const isDark = document.body.classList.contains('dark-mode');
+                const theme = window.ditherTheme;
+                const accentTrip = theme ? (isDark ? theme.dark[2] : theme.light[3]) : [249, 115, 22];
+                const accentCSS = `rgb(${accentTrip[0]},${accentTrip[1]},${accentTrip[2]})`;
+                const fgCSS = isDark ? '#f4f4f6' : '#141418';
+                const eyeCSS = isDark ? '#111114' : '#ffffff';
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(boxBounds.left, boxBounds.top, boxBounds.width, boxBounds.height);
+                ctx.clip();
+
+                // Square explosion shockwaves
+                for (let i = 0; i < bursts.length; i++) {
+                    const b = bursts[i];
+                    const a = Math.max(0, b.life / b.maxLife);
+                    ctx.globalAlpha = a * 0.85;
+                    ctx.strokeStyle = accentCSS;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(Math.round(b.x - b.r), Math.round(b.y - b.r), Math.round(b.r * 2), Math.round(b.r * 2));
+                }
+
+                // Dither particles (mix of crisp pixels & ASCII specks)
+                ctx.font = 'bold 8px "Courier New", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i < particles.length; i++) {
+                    const pt = particles[i];
+                    const a = Math.max(0, pt.life / pt.maxLife);
+                    ctx.globalAlpha = a * 0.92;
+                    ctx.fillStyle = pt.isAccent ? accentCSS : fgCSS;
+                    if (pt.isPixel) {
+                        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+                    } else {
+                        ctx.fillText(pt.ch, Math.round(pt.x), Math.round(pt.y));
+                    }
+                }
+                ctx.globalAlpha = 1;
+
+                // All little dither guys
+                for (let i = 0; i < guys.length; i++) {
+                    drawGuy(guys[i], isDark, accentCSS, fgCSS, eyeCSS);
+                }
+
+                ctx.restore();
+
+                prevMx = mx;
+                prevMy = my;
+            }
+
+            resize();
+            requestAnimationFrame(tick);
+        })();
+
         // Load intro tab by default
         console.log('Setting up DOMContentLoaded listener...');
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             console.log('DOMContentLoaded fired!');
             loadTab('intro');
         });
     </script>
 </body>
+
 </html>

@@ -35,10 +35,20 @@
 
         .preset-caption {
             font-size: 11px;
-            color: #666;
+            color: #555;
             margin: 0 0 2px 0;
             min-height: 1.2em;
             font-style: italic;
+        }
+
+        .preset-caption strong {
+            font-style: normal;
+            font-weight: bold;
+            color: #111;
+        }
+
+        body.dark-mode .preset-caption strong {
+            color: #f0f0f0;
         }
 
         .live-verdict {
@@ -62,6 +72,10 @@
         }
 
         .controls-compact button {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0;
             padding: 4px 9px;
             background: #c0c0c0;
             border: 2px outset #888;
@@ -85,11 +99,24 @@
         }
 
         .controls-compact select {
-            padding: 3px 5px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0;
+            padding: 4px 20px 4px 7px;
             font-family: "Courier New", monospace;
             font-size: 11px;
             border: 2px inset #888;
-            background: #fff;
+            background-color: #fff;
+            color: #000;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23222'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+        }
+
+        .controls-compact select#presetSelect.has-preset {
+            font-weight: bold;
         }
 
         .controls-compact label.noise-toggle {
@@ -117,8 +144,10 @@
         }
 
         .canvas-container {
-            background: #ffffff;
-            border: 2px solid #000;
+            background: rgba(255, 255, 255, 0.42);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
+            box-shadow: inset 0 1px 0 var(--glass-top-rim);
             position: relative;
         }
 
@@ -127,7 +156,7 @@
             width: 100%;
             height: 340px;
             cursor: crosshair;
-            background: #ffffff;
+            background: transparent;
         }
 
         .side-panel {
@@ -137,8 +166,9 @@
         }
 
         .raster-box {
-            background: #ffffff;
-            border: 2px solid #000;
+            background: var(--glass-sub-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 var(--glass-top-rim);
             padding: 8px;
             color: #222;
             flex: 1;
@@ -167,6 +197,10 @@
         }
 
         .view-toggle button {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0;
             padding: 2px 7px;
             background: #ddd;
             border: 1px solid #888;
@@ -204,23 +238,50 @@
             margin: 0;
         }
 
-        .heatmap-controls input[type="number"] {
-            width: 48px;
+        .heatmap-controls input[type="number"],
+        .voltage-controls input[type="number"] {
+            -webkit-appearance: none;
+            appearance: none;
+            border-radius: 0;
+            width: 52px;
             padding: 2px 4px;
             font-family: "Courier New", monospace;
             font-size: 10px;
             border: 1px solid #888;
             background: #fff;
+            color: #111;
         }
 
-        body.dark-mode .heatmap-controls {
+        body.dark-mode .heatmap-controls,
+        body.dark-mode .voltage-controls {
             color: #aaa;
         }
 
-        body.dark-mode .heatmap-controls input[type="number"] {
+        body.dark-mode .heatmap-controls input[type="number"],
+        body.dark-mode .voltage-controls input[type="number"] {
             background: #2a2a2a;
             color: #ddd;
             border-color: #555;
+        }
+
+        .voltage-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            align-items: center;
+            padding: 5px 10px;
+            font-size: 10px;
+            color: #555;
+            border-bottom: 1px solid var(--glass-border);
+            background: var(--glass-header-bg);
+        }
+
+        .voltage-controls label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: bold;
+            margin: 0;
         }
 
         #spikeViewCanvas {
@@ -288,8 +349,9 @@
 
         .voltage-section {
             margin-top: 8px;
-            border: 1px solid #ccc;
-            background: #fafafa;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-sub-bg);
+            box-shadow: inset 0 1px 0 var(--glass-top-rim);
         }
 
         .voltage-section-header {
@@ -301,7 +363,7 @@
             font-size: 11px;
             font-weight: bold;
             color: #444;
-            background: #f0f0f0;
+            background: var(--glass-header-bg);
             user-select: none;
         }
 
@@ -320,14 +382,15 @@
 
         #combinedCanvas {
             width: 100%;
-            height: 100px;
+            height: 115px;
             background: #ffffff;
             display: block;
         }
 
         .model-info {
-            background: #f5f5f5;
-            border: 1px solid #ccc;
+            background: var(--glass-sub-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 var(--glass-top-rim);
             font-size: 11px;
             line-height: 1.5;
             margin-top: 12px;
@@ -338,9 +401,9 @@
             justify-content: space-between;
             align-items: center;
             padding: 8px 12px;
-            background: #e8e8e8;
+            background: var(--glass-header-bg);
             cursor: pointer;
-            border-bottom: 1px solid #ccc;
+            border-bottom: 1px solid var(--glass-border);
         }
 
         .model-info-header:hover {
@@ -443,14 +506,14 @@
         }
 
         body.dark-mode .model-info {
-            background: #2a2a2a;
-            border-color: #555;
+            background: var(--glass-sub-bg);
+            border-color: var(--glass-border);
             color: #c8c8c8;
         }
 
         body.dark-mode .model-info-header {
-            background: #333;
-            border-bottom-color: #555;
+            background: var(--glass-header-bg);
+            border-bottom-color: var(--glass-border);
         }
 
         body.dark-mode .model-info-header:hover {
@@ -503,17 +566,17 @@
         }
 
         body.dark-mode .canvas-container {
-            background: #0a0a0a;
-            border-color: #444;
+            background: rgba(8, 8, 12, 0.50);
+            border-color: var(--glass-border);
         }
 
         body.dark-mode #neuralCanvas {
-            background: #0a0a0a;
+            background: transparent;
         }
 
         body.dark-mode .raster-box {
-            background: #1a1a1a;
-            border-color: #444;
+            background: var(--glass-sub-bg);
+            border-color: var(--glass-border);
             color: #fff;
         }
 
@@ -541,12 +604,12 @@
         }
 
         body.dark-mode .voltage-section {
-            background: #1a1a1a;
-            border-color: #444;
+            background: var(--glass-sub-bg);
+            border-color: var(--glass-border);
         }
 
         body.dark-mode .voltage-section-header {
-            background: #2a2a2a;
+            background: var(--glass-header-bg);
             color: #ccc;
         }
 
@@ -563,21 +626,26 @@
         }
 
         body.dark-mode .controls-compact select {
-            background: #2a2a2a;
+            background-color: #2a2a2a;
             color: #ddd;
             border-color: #555;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23ddd'/%3E%3C/svg%3E");
         }
 
         .neuron-panel {
             position: fixed;
-            background: #c0c0c0;
-            border: 2px solid #000;
+            background: var(--content-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 0;
+            backdrop-filter: blur(18px) saturate(185%);
+            -webkit-backdrop-filter: blur(18px) saturate(185%);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-top-rim);
             padding: 10px;
             display: none;
             z-index: 10000;
             font-size: 11px;
             width: 220px;
-            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+            color: var(--text-color);
         }
 
         .neuron-panel.visible {
@@ -603,13 +671,34 @@
         }
 
         .neuron-panel select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0;
             width: 100%;
-            padding: 3px;
+            padding: 3px 20px 3px 5px;
             font-family: "Courier New", monospace;
             font-size: 10px;
+            border: 1px solid #888;
+            background-color: #fff;
+            color: #000;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23222'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+        }
+
+        body.dark-mode .neuron-panel select {
+            background-color: #2a2a2a;
+            color: #ddd;
+            border-color: #555;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23ddd'/%3E%3C/svg%3E");
         }
 
         .neuron-panel button {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0;
             margin-top: 6px;
             padding: 4px 8px;
             background: #fff;
@@ -630,7 +719,7 @@
 
         .rate-value {
             font-weight: normal;
-            color: #000;
+            color: var(--text-color);
         }
 
         .neuron-type-indicator {
@@ -669,9 +758,9 @@
                     <option value="LTS">LTS</option>
                     <option value="RZ">RZ</option>
                 </select>
-                <select id="presetSelect" title="Teaching presets">
+                <select id="presetSelect" class="has-preset" title="Teaching presets">
                     <option value="">Presets…</option>
-                    <option value="balanced">Balanced E/I (16)</option>
+                    <option value="balanced" selected>Balanced E/I (16)</option>
                     <option value="assemblies">Cell assemblies (14)</option>
                     <option value="ping">PING oscillation (12)</option>
                     <option value="wta">Winner-take-all (12)</option>
@@ -686,6 +775,10 @@
                 <button id="pauseBtn">Pause</button>
                 <button id="stepBtn" disabled>Step</button>
                 <select id="speedSelect" title="Simulation speed">
+                    <option value="0.001">0.001×</option>
+                    <option value="0.005">0.005×</option>
+                    <option value="0.01">0.01×</option>
+                    <option value="0.05">0.05×</option>
                     <option value="0.1">0.1×</option>
                     <option value="0.25">0.25×</option>
                     <option value="0.5">0.5×</option>
@@ -732,10 +825,17 @@
 
         <div class="voltage-section">
             <div class="voltage-section-header" id="voltageToggle">
-                <span>Voltage (optional)</span>
+                <span>Voltage</span>
                 <span id="voltageToggleHint">> show</span>
             </div>
             <div class="voltage-section-body" id="voltageBody">
+                <div class="voltage-controls">
+                    <label>window <input type="number" id="voltWindowMs" min="50" max="3000" step="50" value="300"> ms</label>
+                    <label>min <input type="number" id="voltVmin" min="-150" max="20" step="5" value="-90"> mV</label>
+                    <label>max <input type="number" id="voltVmax" min="-40" max="100" step="5" value="35"> mV</label>
+                    <label>scale <input type="number" id="voltBarMs" min="5" max="1000" step="5" value="50"> ms</label>
+                    <label>× <input type="number" id="voltBarMv" min="5" max="100" step="5" value="20"> mV</label>
+                </div>
                 <canvas id="combinedCanvas" width="800" height="100"></canvas>
             </div>
         </div>
