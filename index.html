@@ -501,6 +501,12 @@
             const activeTheme = THEMES[themeIdx];
             window.ditherTheme = activeTheme;
 
+            // Expose subtle dither hue/tint CSS variables for the portrait photo
+            const tintMain = activeTheme.dark[2];
+            const tintDeep = activeTheme.dark[1];
+            document.documentElement.style.setProperty('--dither-tint-rgb', `${tintMain[0]}, ${tintMain[1]}, ${tintMain[2]}`);
+            document.documentElement.style.setProperty('--dither-tint-deep-rgb', `${tintDeep[0]}, ${tintDeep[1]}, ${tintDeep[2]}`);
+
             // Viewport & fine-grain half-size text grid
             let vw = window.innerWidth;
             let vh = window.innerHeight;
@@ -598,55 +604,55 @@
             function spawnRandomStaticEvent() {
                 const roll = Math.random();
                 if (roll < 0.28) {
-                    // CRT horizontal static glitch scan-band
+                    // Mirrored pair of horizontal CRT static scan-bands (top & bottom symmetric)
                     if (scanBands.length < 3) {
                         const dir = Math.random() < 0.5 ? 1 : -1;
                         const life = 0.35 + Math.random() * 0.55;
                         scanBands.push({
-                            y: Math.random(),
-                            vy: dir * (0.18 + Math.random() * 0.42),
-                            halfH: 0.018 + Math.random() * 0.042,
-                            shift: (Math.random() < 0.5 ? 1 : -1) * (0.25 + Math.random() * 0.55),
+                            y: Math.random() * 0.48,
+                            vy: dir * (0.16 + Math.random() * 0.36),
+                            halfH: 0.018 + Math.random() * 0.038,
+                            shift: (Math.random() < 0.5 ? 1 : -1) * (0.20 + Math.random() * 0.42),
                             life,
                             maxLife: life
                         });
                     }
                 } else if (roll < 0.54) {
-                    // Diagonal luminous energy sweep across the dither field
+                    // 4-way symmetric expanding diamond/chevron light wave sweep
                     if (sweeps.length < 2) {
-                        const angle = (Math.random() * 0.7 + 0.15) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
+                        const angle = 0.22 + Math.random() * 1.13; // First-quadrant normal
                         sweeps.push({
                             dx: Math.cos(angle),
                             dy: Math.sin(angle),
-                            pos: -1.35,
-                            speed: 0.85 + Math.random() * 0.55,
-                            width: 0.11 + Math.random() * 0.08,
-                            strength: 0.46 + Math.random() * 0.26
+                            pos: -0.15,
+                            speed: 0.72 + Math.random() * 0.48,
+                            width: 0.11 + Math.random() * 0.07,
+                            strength: 0.48 + Math.random() * 0.24
                         });
                     }
                 } else if (roll < 0.78) {
-                    // Localized crackling static burst pocket
+                    // 4-way mirrored crackling static spark pockets (stored in half-quadrant [0..0.5])
                     if (sparks.length < 4) {
                         const life = 0.45 + Math.random() * 0.7;
                         sparks.push({
-                            x: 0.06 + Math.random() * 0.88,
-                            y: 0.06 + Math.random() * 0.88,
-                            r2: 0.008 + Math.random() * 0.018,
+                            ax: 0.06 + Math.random() * 0.40,
+                            ay: 0.06 + Math.random() * 0.40,
+                            r2: 0.007 + Math.random() * 0.014,
                             life,
                             maxLife: life,
                             strength: 0.55 + Math.random() * 0.35
                         });
                     }
                 } else {
-                    // Spontaneous raindrop ripple on the dither
-                    addRipple(
-                        vw * (0.05 + Math.random() * 0.90),
-                        vh * (0.05 + Math.random() * 0.90),
-                        0.56 + Math.random() * 0.30,
-                        0.36 + Math.random() * 0.34,
-                        Math.random() < 0.5 ? 0.32 : -0.22,
-                        0.42 + Math.random() * 0.26
-                    );
+                    // Symmetric mirrored pair of spontaneous raindrop ripples
+                    const rx = 0.08 + Math.random() * 0.38;
+                    const ry = 0.10 + Math.random() * 0.80;
+                    const str = 0.54 + Math.random() * 0.28;
+                    const maxR = 0.34 + Math.random() * 0.30;
+                    const bias = Math.random() < 0.5 ? 0.32 : -0.22;
+                    const spd = 0.42 + Math.random() * 0.24;
+                    addRipple(vw * rx, vh * ry, str, maxR, bias, spd);
+                    addRipple(vw * (1 - rx), vh * ry, str, maxR, bias, spd);
                 }
             }
 
@@ -765,51 +771,61 @@
             let pfOut = 0;
             let pcOut = 0;
 
-            function evalPattern(mode, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT) {
+            // 5 symmetric generative patterns (4-way mirror & kaleidoscope symmetry on ax=|wx|, ay=|wy|)
+            function evalPattern(mode, ax, ay, t, t2, t3, sinAyT, cosAyT) {
                 if (mode === 0) {
-                    const warpX = wx + 0.52 * sinWyT + 0.26 * Math.sin(wy * 2.1 + t3 * 0.5) + swirlVel * 0.15 * (ny - 0.5);
-                    const warpY = wy + 0.52 * Math.cos(wx * 1.25 + t * 0.52) - swirlVel * 0.15 * (nx - 0.5);
-                    const w1 = Math.sin(warpX * 1.35 + t * 0.72) * Math.cos(warpY * 1.25 - t * 0.54);
-                    const w2 = Math.sin((warpX * 0.85 - warpY * 1.15) * 1.45 + t2 * 1.1);
-                    const w3 = Math.cos(Math.hypot(warpX * 0.72, warpY * 0.72) * 2.2 - t * 0.92);
-                    const w4 = 0.5 * Math.sin(wx * 2.4 + wy * 1.7 + t * 0.35) * cosWyT;
-                    pfOut = 0.32 + (0.38 * w1 + 0.28 * w2 + 0.24 * w3 + 0.10 * w4) * 0.76;
+                    // Symmetric cathedral liquid interference
+                    const warpX = ax + 0.44 * sinAyT + 0.22 * Math.sin(ay * 2.2 + t3 * 0.5);
+                    const warpY = ay + 0.44 * Math.cos(ax * 1.35 + t * 0.52);
+                    const w1 = Math.cos(warpX * 1.40 - t * 0.72) * Math.cos(warpY * 1.30 - t * 0.54);
+                    const w2 = Math.cos((warpX + warpY) * 1.32 - t2 * 1.15);
+                    const w3 = Math.cos(Math.hypot(warpX * 0.75, warpY * 0.75) * 2.35 - t * 0.92);
+                    const w4 = 0.5 * Math.cos(ax * 2.3 - t * 0.38) * cosAyT;
+                    pfOut = 0.33 + (0.38 * w1 + 0.28 * w2 + 0.24 * w3 + 0.10 * w4) * 0.76;
                     pcOut = 0.48 + 0.38 * w2 + 0.24 * w3;
                 } else if (mode === 1) {
-                    const r = Math.hypot(wx, wy);
-                    const ang = Math.atan2(wy, wx) + swirlVel * 0.12;
-                    const s1 = Math.sin(r * 2.6 - ang * 3.0 - t * 1.25 + 0.5 * Math.sin(r * 1.4 + t * 0.6));
-                    const s2 = Math.cos(r * 1.6 + ang * 2.0 + t * 0.78);
-                    const s3 = Math.sin(wx * 1.2 - wy * 1.2 + t2);
-                    pfOut = 0.30 + (0.48 * s1 + 0.32 * s2 + 0.20 * s3) * 0.72;
+                    // 8-fold kaleidoscope mandala / rose vortex
+                    const r = Math.hypot(ax, ay);
+                    const ang = Math.atan2(ay, ax); // [0, pi/2] -> cos(4*ang), cos(8*ang) mirror cleanly!
+                    const twist = Math.sin(t * 0.52 + swirlVel * 0.2) * 1.1;
+                    const s1 = Math.sin(r * 2.65 - t * 1.18 + 0.58 * Math.cos(ang * 4.0 + twist));
+                    const s2 = Math.cos(r * 1.65 + 0.65 * Math.cos(ang * 8.0) - t * 0.74);
+                    const s3 = Math.cos(ax * 1.45 - t2) * Math.cos(ay * 1.45 - t2);
+                    pfOut = 0.31 + (0.48 * s1 + 0.32 * s2 + 0.20 * s3) * 0.72;
                     pcOut = 0.50 + 0.38 * s2 + 0.25 * s1;
                 } else if (mode === 2) {
-                    let sum = 0, cSum = 0;
-                    for (let i = 0; i < 4; i++) {
+                    // 4-way mirrored orbiting plasma metaballs + breathing core
+                    let sum = 0.58 / (ax * ax + ay * ay + 0.36);
+                    let cSum = sum * 1.05;
+                    for (let i = 0; i < 3; i++) {
                         const o = orbs[i];
-                        const d = Math.hypot(wx - o.x, wy - o.y) + 0.30;
+                        const d = Math.hypot(ax - o.x, ay - o.y) + 0.28;
                         const v = o.r / (d * d + 0.11);
                         sum += v;
                         cSum += v * o.c;
                     }
-                    pfOut = Math.min(1.12, sum * 0.36 - 0.10);
-                    pcOut = 0.25 + Math.min(0.85, cSum * 0.36);
+                    pfOut = Math.min(1.12, sum * 0.34 - 0.10);
+                    pcOut = 0.25 + Math.min(0.85, cSum * 0.35);
                 } else if (mode === 3) {
-                    let sum = 0, cSum = 0;
-                    for (let i = 0; i < 3; i++) {
+                    // 4-way symmetric moire ripple interferometer
+                    const d0 = Math.hypot(ax, ay);
+                    let sum = Math.cos(d0 * 3.1 - t * 1.55);
+                    let cSum = sum;
+                    for (let i = 0; i < 2; i++) {
                         const em = emitters[i];
-                        const d = Math.hypot(wx - em.x, wy - em.y);
+                        const d = Math.hypot(ax - em.x, ay - em.y);
                         const w = Math.cos(d * em.freq - t * em.spd);
                         sum += w;
-                        cSum += (i === 1 ? -w : w);
+                        cSum += (i === 0 ? -w : w);
                     }
                     pfOut = 0.34 + (sum / 3) * 0.70;
                     pcOut = 0.48 + (cSum / 3) * 0.48;
                 } else {
-                    const a = Math.sin(wx * 1.45 + wy * 1.35 + t * 0.75);
-                    const b = Math.sin(wx * 1.35 - wy * 1.55 - t * 0.62);
+                    // 4-way symmetric diamond cathedral contours
+                    const a = Math.cos(ax * 1.52 + ay * 1.42 - t * 0.75);
+                    const b = Math.cos(ax * 1.52 - ay * 1.42 - t * 0.62);
                     const ridge = 1 - Math.abs(a * b) * 1.48;
-                    const contour = Math.sin((wx * wx - wy * wy) * 0.45 + t * 0.85);
+                    const contour = Math.cos((ax * ax + ay * ay) * 0.50 - t * 0.85);
                     pfOut = 0.28 + ridge * 0.58 + contour * 0.22;
                     pcOut = 0.50 + 0.36 * a + 0.26 * contour;
                 }
@@ -880,19 +896,19 @@
                     if (rp.r > rp.maxR || rp.strength < 0.025) ripples.splice(i, 1);
                 }
 
-                // Advance CRT static scan-bands
+                // Advance symmetric mirrored CRT scan-bands (stay in [0, 0.5])
                 for (let i = scanBands.length - 1; i >= 0; i--) {
                     const sb = scanBands[i];
                     sb.y += sb.vy * dt;
                     sb.life -= dt;
-                    if (sb.life <= 0 || sb.y < -0.15 || sb.y > 1.15) scanBands.splice(i, 1);
+                    if (sb.life <= 0 || sb.y < -0.10 || sb.y > 0.60) scanBands.splice(i, 1);
                 }
 
-                // Advance diagonal light sweeps
+                // Advance symmetric diamond light sweeps
                 for (let i = sweeps.length - 1; i >= 0; i--) {
                     const sw = sweeps[i];
                     sw.pos += sw.speed * dt;
-                    if (sw.pos > 1.55) sweeps.splice(i, 1);
+                    if (sw.pos > 1.45) sweeps.splice(i, 1);
                 }
 
                 // Advance static spark bursts
@@ -933,44 +949,45 @@
                 const isMorphing = patternA !== patternB;
                 const blendSmooth = patternBlend * patternBlend * (3 - 2 * patternBlend);
 
-                // Update orb & emitter positions once per frame if active
+                // Update symmetric first-quadrant orb & emitter positions once per frame if active
                 if (patternA === 2 || patternB === 2) {
-                    orbs[0].x = Math.sin(t * 0.55) * 1.75 * aspect * 0.65;
-                    orbs[0].y = Math.cos(t * 0.43) * 1.05;
-                    orbs[1].x = Math.cos(t * 0.48 + 1.5) * 1.95 * aspect * 0.65;
-                    orbs[1].y = Math.sin(t * 0.61 + 0.7) * 1.1;
-                    orbs[2].x = Math.sin(t * 0.37 + 3.1) * 1.55 * aspect * 0.65;
-                    orbs[2].y = Math.cos(t * 0.52 + 2.4) * 1.05;
-                    orbs[3].x = Math.cos(t * 0.64 + 4.2) * 1.85 * aspect * 0.65;
-                    orbs[3].y = Math.sin(t * 0.39 + 1.9) * 0.95;
+                    orbs[0].x = (0.52 + 0.45 * Math.sin(t * 0.55)) * 1.55 * aspect * 0.65;
+                    orbs[0].y = (0.48 + 0.44 * Math.cos(t * 0.43)) * 1.05;
+                    orbs[1].x = (0.50 + 0.46 * Math.cos(t * 0.48 + 1.5)) * 1.65 * aspect * 0.65;
+                    orbs[1].y = (0.50 + 0.42 * Math.sin(t * 0.61 + 0.7)) * 1.10;
+                    orbs[2].x = (0.44 + 0.40 * Math.sin(t * 0.37 + 3.1)) * 1.45 * aspect * 0.65;
+                    orbs[2].y = (0.46 + 0.42 * Math.cos(t * 0.52 + 2.4)) * 1.00;
                 }
                 if (patternA === 3 || patternB === 3) {
-                    emitters[0].x = Math.sin(t * 0.35) * 1.65 * aspect * 0.65;
-                    emitters[0].y = Math.cos(t * 0.29) * 0.95;
-                    emitters[1].x = Math.cos(t * 0.31 + 2.1) * 1.75 * aspect * 0.65;
-                    emitters[1].y = Math.sin(t * 0.41 + 1.2) * 1.0;
-                    emitters[2].x = Math.sin(t * 0.27 + 4.0) * 1.45 * aspect * 0.65;
-                    emitters[2].y = Math.cos(t * 0.38 + 3.3) * 0.9;
+                    emitters[0].x = (0.52 + 0.42 * Math.sin(t * 0.36)) * 1.60 * aspect * 0.65;
+                    emitters[0].y = (0.48 + 0.42 * Math.cos(t * 0.31)) * 0.98;
+                    emitters[1].x = (0.46 + 0.44 * Math.cos(t * 0.33 + 2.1)) * 1.50 * aspect * 0.65;
+                    emitters[1].y = (0.50 + 0.40 * Math.sin(t * 0.41 + 1.2)) * 0.95;
                 }
 
-                // Row-batched 4x4 Bayer ordered text dithering (~500 fillText calls total!)
+                const halfCols = cols >> 1;
+                const halfRows = rows >> 1;
+
+                // Row-batched 4x4 symmetric Bayer ordered text dithering (~500 fillText calls total!)
                 for (let row = 0; row < rows; row++) {
                     const ny = (row + 0.5) * invRows;
-                    const wy = (ny - 0.5) * 3.2 + scrollOffset * 0.35;
-                    const bayerRow = BAYER4[row & 3];
-                    const bayerColorRow = BAYER4[(row + 1) & 3];
+                    const symNy = Math.abs(ny - 0.5);
+                    const ay = symNy * 3.2 + Math.sin(scrollOffset * 0.25) * 0.45;
+                    const mRow = row < halfRows ? row : (rows - 1 - row);
+                    const bayerRow = BAYER4[mRow & 3];
+                    const bayerColorRow = BAYER4[(mRow + 1) & 3];
                     const py = row * cellH;
 
-                    const sinWyT = Math.sin(wy * 1.45 - t2);
-                    const cosWyT = Math.cos(wy * 1.1 + t * 0.48);
+                    const sinAyT = Math.sin(ay * 1.55 - t2);
+                    const cosAyT = Math.cos(ay * 1.25 + t * 0.48);
 
-                    // Pre-check CRT horizontal scan-band tear for this row
+                    // Pre-check mirrored pair of CRT horizontal scan-band tears (symmetric top & bottom)
                     let rowShiftX = 0;
                     let rowStaticBoost = 0;
                     if (bandLen > 0) {
                         for (let k = 0; k < bandLen; k++) {
                             const sb = scanBands[k];
-                            const dy = Math.abs(ny - sb.y);
+                            const dy = Math.abs(symNy - sb.y);
                             if (dy < sb.halfH) {
                                 const env = (1 - dy / sb.halfH) * Math.min(1, sb.life / (sb.maxLife * 0.35));
                                 rowShiftX += sb.shift * env;
@@ -986,33 +1003,35 @@
 
                     for (let col = 0; col < cols; col++) {
                         const nx = (col + 0.5) * invCols;
-                        const wx = (nx - 0.5) * 3.2 * aspect + rowShiftX;
+                        const symNx = Math.abs(nx - 0.5);
+                        const ax = Math.max(0, symNx * 3.2 * aspect + rowShiftX);
+                        const mCol = col < halfCols ? col : (cols - 1 - col);
 
-                        // Evaluate active ambient pattern (or smooth morph between two)
-                        evalPattern(patternA, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT);
+                        // Evaluate active 4-way symmetric ambient pattern (or smooth morph between two)
+                        evalPattern(patternA, ax, ay, t, t2, t3, sinAyT, cosAyT);
                         let field = pfOut;
                         let colorField = pcOut;
                         if (isMorphing) {
                             const fA = field, cA = colorField;
-                            evalPattern(patternB, wx, wy, nx, ny, t, t2, t3, sinWyT, cosWyT);
+                            evalPattern(patternB, ax, ay, t, t2, t3, sinAyT, cosAyT);
                             field = fA + (pfOut - fA) * blendSmooth;
                             colorField = cA + (pcOut - cA) * blendSmooth;
                         }
 
-                        // Subtle living analog static grain + CRT scan-band crackle
-                        const grain = fastHash(col, row, staticTick) - 0.5;
+                        // Symmetric analog static grain + CRT scan-band crackle
+                        const grain = fastHash(mCol, mRow, staticTick) - 0.5;
                         field += grain * (0.075 + rowStaticBoost * 0.65);
                         if (rowStaticBoost > 0.01) {
                             colorField += rowStaticBoost * (0.35 + grain * 0.6);
                         }
 
-                        // Diagonal luminous sweeps
+                        // 4-way symmetric diamond/chevron luminous sweeps
                         if (sweepLen > 0) {
-                            const cx = (nx - 0.5) * aspect;
-                            const cy = ny - 0.5;
+                            const acx = symNx * aspect;
+                            const acy = symNy;
                             for (let k = 0; k < sweepLen; k++) {
                                 const sw = sweeps[k];
-                                const proj = cx * sw.dx + cy * sw.dy - sw.pos;
+                                const proj = acx * sw.dx + acy * sw.dy - sw.pos;
                                 if (proj > -sw.width && proj < sw.width) {
                                     const env = Math.cos((proj / sw.width) * (Math.PI * 0.5));
                                     const boost = env * env * sw.strength;
@@ -1022,16 +1041,16 @@
                             }
                         }
 
-                        // Localized crackling static spark pockets
+                        // 4-way mirrored crackling static spark pockets
                         if (sparkLen > 0) {
                             for (let k = 0; k < sparkLen; k++) {
                                 const sp = sparks[k];
-                                const dx = (nx - sp.x) * aspect;
-                                const dy = ny - sp.y;
+                                const dx = (symNx - sp.ax) * aspect;
+                                const dy = symNy - sp.ay;
                                 const d2 = dx * dx + dy * dy;
                                 if (d2 < sp.r2) {
                                     const env = (1 - d2 / sp.r2) * Math.sin((sp.life / sp.maxLife) * Math.PI);
-                                    const crackle = fastHash(col + 17, row + 31, staticTick);
+                                    const crackle = fastHash(mCol + 17, mRow + 31, staticTick);
                                     if (crackle > 0.32) {
                                         field += env * sp.strength * crackle * 0.85;
                                         colorField += env * sp.strength * 0.95;
@@ -1041,10 +1060,10 @@
                         }
 
                         if (neuralNorm > 0.03) {
-                            field += neuralNorm * 0.16 * (0.5 + 0.5 * Math.sin(Math.hypot(wx, wy) * 3.2 - t * 4.2));
+                            field += neuralNorm * 0.16 * (0.5 + 0.5 * Math.sin(Math.hypot(ax, ay) * 3.2 - t * 4.2));
                         }
 
-                        // Tight cursor highlight wake on dither
+                        // Tight cursor highlight wake on dither (exact cursor position)
                         if (trailLen > 0) {
                             for (let k = 0; k < trailLen; k++) {
                                 const pt = trail[k];
@@ -1077,19 +1096,19 @@
                             }
                         }
 
-                        const edgeDist = Math.hypot((nx - 0.5) * 1.25, (ny - 0.5) * 1.15);
+                        const edgeDist = Math.hypot(symNx * 1.25, symNy * 1.15);
                         field = field + edgeDist * 0.11 + energyBoost - 0.07;
 
-                        // Genuine 4x4 Bayer ordered dithering
-                        const dithered = field + (bayerRow[col & 3] - 0.5) * 0.36;
+                        // Symmetric 4x4 Bayer ordered dithering
+                        const dithered = field + (bayerRow[mCol & 3] - 0.5) * 0.36;
                         if (dithered <= 0.16) continue;
 
                         const normG = Math.max(0, Math.min(0.999, (dithered - 0.16) / 0.78));
                         const gIdx = Math.min(GLYPH_COUNT - 1, Math.max(1, (normG * GLYPH_COUNT) | 0));
 
-                        // Offset Bayer quantization across the 5 di/trichromatic stops
+                        // Symmetric offset Bayer quantization across the 5 di/trichromatic stops
                         const cNorm = Math.max(0, Math.min(0.999,
-                            normG * 0.84 + colorField * 0.24 - 0.04 + (bayerColorRow[(col + 2) & 3] - 0.5) * 0.34
+                            normG * 0.84 + colorField * 0.24 - 0.04 + (bayerColorRow[(mCol + 2) & 3] - 0.5) * 0.34
                         ));
                         const cIdx = (cNorm * 5) | 0;
 
@@ -1190,8 +1209,8 @@
                 // Show loading
                 document.getElementById('content').innerHTML = '<div class="content-box"><div class="loading">Loading...</div></div>';
 
-                // Load the HTML file
-                const response = await fetch(`${tabName}.html`);
+                // Load the HTML file (bypass browser cache so tab updates always show immediately)
+                const response = await fetch(`${tabName}.html?v=${Date.now()}`, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Failed to load page');
 
                 const html = await response.text();
@@ -1815,6 +1834,10 @@
                 let dragStart = null;
                 let dragEnd = null;
                 let selectedNeuron = null;
+                let inspectedNeuron = null;
+                let hoveredRasterIdx = -1;
+                let inspVoltWindowMs = 300;
+                let lastLegendKey = '';
 
                 // Shared sim clock (all views sync to this)
                 let simTimeMs = 0;
@@ -1837,6 +1860,7 @@
                 let currentPreset = '';
                 let popRateTrace = new Array(150).fill(0);
                 const TIME_WINDOW = 3000;
+                const STATS_WINDOW = 10000;
                 const TAU_RISE = 2;   // ms
                 const TAU_DECAY = 6;  // ms
                 const RISE_FACTOR = Math.exp(-1 / TAU_RISE);
@@ -1988,7 +2012,9 @@
                         this.synX = 0;
                         this.synG = 0;
                         this.spikeHistory = [];
+                        this.statsSpikes = [];
                         this.voltageTrace = new Array(MAX_VOLT_TRACE).fill(-65);
+                        this.lastInput = 0;
                         this.justSpiked = false;
                         this.label = '';
                     }
@@ -2018,6 +2044,11 @@
                         while (this.spikeHistory.length && this.spikeHistory[0] < cutoff) {
                             this.spikeHistory.shift();
                         }
+                        this.statsSpikes.push(t);
+                        const statsCutoff = t - STATS_WINDOW;
+                        while (this.statsSpikes.length > 800 || (this.statsSpikes.length && this.statsSpikes[0] < statsCutoff)) {
+                            this.statsSpikes.shift();
+                        }
                     }
 
                     getFiringRate() {
@@ -2032,9 +2063,21 @@
                             this.justSpiked = true;
                             this.recordSpike(simTimeMs);
                         }
-                        this.v += 0.5 * (0.04 * this.v * this.v + 5 * this.v + 140 - this.u + I);
-                        this.v += 0.5 * (0.04 * this.v * this.v + 5 * this.v + 140 - this.u + I);
+                        const Ic = Math.max(-120, Math.min(120, I));
+                        for (let k = 0; k < 2; k++) {
+                            this.v += 0.5 * (0.04 * this.v * this.v + 5 * this.v + 140 - this.u + Ic);
+                            if (this.v < -100) {
+                                this.v = -100;
+                            } else if (this.v >= 30) {
+                                this.v = 30;
+                                break;
+                            }
+                        }
                         this.u += this.a * (this.b * this.v - this.u);
+                        if (!Number.isFinite(this.v) || !Number.isFinite(this.u)) {
+                            this.v = -65;
+                            this.u = this.b * this.v;
+                        }
                     }
 
                     updateSynapses() {
@@ -2158,6 +2201,7 @@
                                 // Soft thalamic drive (scaled down from net.m for small dishes)
                                 I += neuron.isExcitatory ? 1.5 * gaussianNoise() : 0.8 * gaussianNoise();
                             }
+                            neuron.lastInput = I;
                             neuron.stepOneMs(I);
                             if (neuron.justSpiked) {
                                 propagateSpike(neuron);
@@ -2186,6 +2230,22 @@
                     const edgeLayout = buildEdgeLayout(connections);
                     connections.forEach(conn => drawConnection(ctx, conn, edgeLayout.get(conn)));
                     neurons.forEach(n => n.draw(ctx));
+
+                    // Highlight inspected neuron in the Dish with a crisp square reticle in its raster color
+                    if (inspectedNeuron) {
+                        const iIdx = neurons.indexOf(inspectedNeuron);
+                        if (iIdx > -1) {
+                            const col = neuronColors[iIdx % neuronColors.length];
+                            const r = 20;
+                            ctx.save();
+                            ctx.strokeStyle = col;
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([4, 3]);
+                            ctx.strokeRect(inspectedNeuron.x - r, inspectedNeuron.y - r, r * 2, r * 2);
+                            ctx.setLineDash([]);
+                            ctx.restore();
+                        }
+                    }
 
                     if (isDragging && dragStart && dragEnd) {
                         const isExcit = dragStart.isExcitatory;
@@ -2223,6 +2283,61 @@
                     return { width: cssW, height: cssH, ctx: ctx2d };
                 }
 
+                function getRasterRowAtY(y, height) {
+                    if (neurons.length === 0) return -1;
+                    if (spikeViewMode === 'heatmap') {
+                        const plotH = Math.max(1, height - 14);
+                        if (y < 0 || y >= plotH) return -1;
+                        const idx = Math.floor((y / plotH) * neurons.length);
+                        return (idx >= 0 && idx < neurons.length) ? idx : -1;
+                    } else {
+                        const rowHeight = Math.min(22, (height - 18) / neurons.length);
+                        const startY = 8;
+                        if (y < startY) return -1;
+                        const idx = Math.floor((y - startY) / rowHeight);
+                        return (idx >= 0 && idx < neurons.length) ? idx : -1;
+                    }
+                }
+
+                function setInspectedNeuron(neuron) {
+                    inspectedNeuron = neuron || null;
+                    lastLegendKey = '';
+                    syncInspectorUi();
+                    redrawAll();
+                    if (window.ditherGuys) window.ditherGuys.refreshLayout();
+                }
+
+                function syncInspectorUi() {
+                    const box = document.getElementById('neuronInspector');
+                    if (!box) return;
+                    const idx = inspectedNeuron ? neurons.indexOf(inspectedNeuron) : -1;
+                    if (idx === -1) {
+                        inspectedNeuron = null;
+                        box.classList.remove('active');
+                        const titleEl = document.getElementById('inspTitle');
+                        const metaEl = document.getElementById('inspMeta');
+                        if (titleEl) titleEl.textContent = 'Neuron Inspector';
+                        if (metaEl) metaEl.textContent = '';
+                        return;
+                    }
+                    box.classList.add('active');
+                    const n = inspectedNeuron;
+                    const color = neuronColors[idx % neuronColors.length];
+                    const swatch = document.getElementById('inspSwatch');
+                    const titleEl = document.getElementById('inspTitle');
+                    const badge = document.getElementById('inspTypeBadge');
+                    const metaEl = document.getElementById('inspMeta');
+                    if (swatch) swatch.style.background = color;
+                    if (titleEl) titleEl.textContent = n.label || `N${idx + 1}`;
+                    if (badge) {
+                        badge.textContent = `${n.isExcitatory ? 'E' : 'I'} · ${n.behaviorType}`;
+                        badge.className = 'insp-badge ' + (n.isExcitatory ? 'excitatory' : 'inhibitory');
+                    }
+                    if (metaEl) {
+                        metaEl.textContent = `tonic ${n.tonicInput.toFixed(1)} · w ${n.synapticWeight.toFixed(1)}×`;
+                    }
+                }
+
                 function updateSpikeView() {
                     const spikeCanvas = document.getElementById('spikeViewCanvas');
                     const legend = document.getElementById('rasterLegend');
@@ -2246,7 +2361,10 @@
                         sctx.font = '11px Courier New';
                         sctx.textAlign = 'center';
                         sctx.fillText('No neurons', width / 2, height / 2);
-                        legend.innerHTML = '';
+                        if (lastLegendKey !== '') {
+                            legend.innerHTML = '';
+                            lastLegendKey = '';
+                        }
                         return;
                     }
 
@@ -2256,19 +2374,26 @@
                         drawRaster(sctx, width, height, dark);
                     }
 
-                    legend.innerHTML = neurons.map((neuron, idx) => {
-                        const color = neuronColors[idx % neuronColors.length];
-                        const tag = neuron.label || `N${idx + 1}`;
-                        return `<span class="raster-legend-item">
-                            <span class="raster-legend-color" style="background:${color}"></span>
-                            ${tag}
-                        </span>`;
-                    }).join('');
+                    const inspIdx = inspectedNeuron ? neurons.indexOf(inspectedNeuron) : -1;
+                    const legendKey = neurons.map((n, i) => `${n.id}:${n.label || i}`).join('|') + '#' + inspIdx;
+                    if (legendKey !== lastLegendKey) {
+                        lastLegendKey = legendKey;
+                        legend.innerHTML = neurons.map((neuron, idx) => {
+                            const color = neuronColors[idx % neuronColors.length];
+                            const tag = neuron.label || `N${idx + 1}`;
+                            const selCls = idx === inspIdx ? ' selected' : '';
+                            return `<span class="raster-legend-item${selCls}" data-idx="${idx}" title="Inspect ${tag}">
+                                <span class="raster-legend-color" style="background:${color}"></span>
+                                ${tag}
+                            </span>`;
+                        }).join('');
+                    }
                 }
 
                 function drawRaster(sctx, width, height, dark) {
                     const rowHeight = Math.min(22, (height - 18) / neurons.length);
                     const startY = 8;
+                    const inspIdx = inspectedNeuron ? neurons.indexOf(inspectedNeuron) : -1;
 
                     sctx.strokeStyle = dark ? '#333' : '#ccc';
                     sctx.beginPath();
@@ -2284,7 +2409,18 @@
 
                     neurons.forEach((neuron, idx) => {
                         const color = neuronColors[idx % neuronColors.length];
-                        const y = startY + idx * rowHeight + rowHeight / 2;
+                        const rowTop = startY + idx * rowHeight;
+                        const y = rowTop + rowHeight / 2;
+
+                        if (idx === inspIdx) {
+                            sctx.fillStyle = dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.08)';
+                            sctx.fillRect(0, rowTop, width, rowHeight);
+                            sctx.fillStyle = color;
+                            sctx.fillRect(0, rowTop, 3, rowHeight);
+                        } else if (idx === hoveredRasterIdx) {
+                            sctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.045)';
+                            sctx.fillRect(0, rowTop, width, rowHeight);
+                        }
 
                         sctx.strokeStyle = dark ? '#222' : '#e5e5e5';
                         sctx.lineWidth = 1;
@@ -2294,7 +2430,7 @@
                         sctx.stroke();
 
                         sctx.strokeStyle = color;
-                        sctx.lineWidth = 2;
+                        sctx.lineWidth = idx === inspIdx ? 2.4 : 2;
                         neuron.spikeHistory.forEach(t => {
                             const age = simTimeMs - t;
                             if (age >= 0 && age < TIME_WINDOW) {
@@ -2305,6 +2441,18 @@
                                 sctx.stroke();
                             }
                         });
+
+                        // Subtle row tag on hovered or selected row
+                        if (idx === inspIdx || idx === hoveredRasterIdx) {
+                            const tag = neuron.label || `N${idx + 1}`;
+                            sctx.font = 'bold 8px Courier New';
+                            const tw = sctx.measureText(tag).width + 6;
+                            sctx.fillStyle = dark ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.86)';
+                            sctx.fillRect(4, rowTop + 1, tw, Math.max(9, rowHeight - 2));
+                            sctx.fillStyle = idx === inspIdx ? color : (dark ? '#ddd' : '#222');
+                            sctx.textAlign = 'left';
+                            sctx.fillText(tag, 7, y + 3);
+                        }
                     });
                 }
 
@@ -2381,12 +2529,479 @@
                     sctx.imageSmoothingEnabled = false;
                     sctx.drawImage(heatOffscreen, 0, 0, nBins, n, 0, 0, width, plotH);
 
+                    const rowH = plotH / n;
+                    const inspIdx = inspectedNeuron ? neurons.indexOf(inspectedNeuron) : -1;
+                    if (hoveredRasterIdx >= 0 && hoveredRasterIdx < n && hoveredRasterIdx !== inspIdx) {
+                        sctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                        sctx.lineWidth = 1;
+                        sctx.strokeRect(0.5, hoveredRasterIdx * rowH + 0.5, width - 1, Math.max(1, rowH - 1));
+                    }
+                    if (inspIdx >= 0) {
+                        const col = neuronColors[inspIdx % neuronColors.length];
+                        sctx.strokeStyle = '#ffffff';
+                        sctx.lineWidth = 1.5;
+                        sctx.strokeRect(1, inspIdx * rowH + 0.75, width - 2, Math.max(1, rowH - 1.5));
+                        sctx.fillStyle = col;
+                        sctx.fillRect(0, inspIdx * rowH, 3, rowH);
+                    }
+
                     sctx.fillStyle = dark ? '#aaa' : '#444';
                     sctx.font = '8px Courier New';
                     sctx.textAlign = 'left';
                     sctx.fillText('-3s', 2, height - 3);
                     sctx.textAlign = 'right';
                     sctx.fillText('now', width - 2, height - 3);
+                }
+
+                function drawInspectorStandby() {
+                    const dark = isDarkMode();
+                    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                    setTxt('inspMetricRate', '—');
+                    setTxt('inspMetricIsi', '—');
+                    setTxt('inspMetricCv', '—');
+                    setTxt('inspMetricSpikes', '—');
+                    setTxt('inspMetricVolt', '—');
+                    setTxt('inspMetricCurr', '—');
+                    setTxt('inspVoltSub', 'off');
+                    setTxt('inspIsiSub', 'off');
+                    setTxt('inspInstSub', 'off');
+                    setTxt('inspAcgSub', 'off');
+
+                    const drawBlank = (id, cssH, msg) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        const { width, height, ctx: c } = fitCanvasToDisplay(el, cssH);
+                        c.fillStyle = plotBg();
+                        c.fillRect(0, 0, width, height);
+                        c.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+                        c.lineWidth = 1;
+                        c.setLineDash([4, 4]);
+                        c.beginPath();
+                        c.moveTo(0, height * 0.5);
+                        c.lineTo(width, height * 0.5);
+                        c.stroke();
+                        c.setLineDash([]);
+                        c.fillStyle = dark ? '#666' : '#888';
+                        c.font = '10px Courier New';
+                        c.textAlign = 'center';
+                        c.fillText(msg, width / 2, height / 2 + 3);
+                    };
+
+                    drawBlank('inspVoltCanvas', 112, 'OFF · click any row in the raster to inspect waveform');
+                    drawBlank('inspIsiCanvas', 96, 'off');
+                    drawBlank('inspInstRateCanvas', 96, 'off');
+                    drawBlank('inspAcgCanvas', 96, 'off');
+                }
+
+                function updateNeuronInspector() {
+                    const box = document.getElementById('neuronInspector');
+                    if (!box) return;
+                    if (!inspectedNeuron) {
+                        drawInspectorStandby();
+                        return;
+                    }
+                    const idx = neurons.indexOf(inspectedNeuron);
+                    if (idx === -1) {
+                        syncInspectorUi();
+                        drawInspectorStandby();
+                        return;
+                    }
+                    if (!box.classList.contains('active')) return;
+
+                    const n = inspectedNeuron;
+                    const color = neuronColors[idx % neuronColors.length];
+                    const dark = isDarkMode();
+
+                    // Keep header meta fresh (e.g. if user edited tonic/type via right-click panel)
+                    const badge = document.getElementById('inspTypeBadge');
+                    const metaEl = document.getElementById('inspMeta');
+                    if (badge) {
+                        badge.textContent = `${n.isExcitatory ? 'E' : 'I'} · ${n.behaviorType}`;
+                        badge.className = 'insp-badge ' + (n.isExcitatory ? 'excitatory' : 'inhibitory');
+                    }
+                    if (metaEl) {
+                        metaEl.textContent = `tonic ${n.tonicInput.toFixed(1)} · w ${n.synapticWeight.toFixed(1)}×`;
+                    }
+
+                    // Compute spike-train statistics over recent 10s (statsSpikes) & 3s (spikeHistory)
+                    const sp = n.statsSpikes;
+                    const recent3s = n.spikeHistory.filter(t => t > simTimeMs - TIME_WINDOW);
+                    const win3sSec = Math.min(TIME_WINDOW, Math.max(100, simTimeMs)) / 1000;
+                    const rateHz = recent3s.length / win3sSec;
+
+                    const isis = [];
+                    for (let i = 1; i < sp.length; i++) {
+                        const dt = sp[i] - sp[i - 1];
+                        if (dt > 0) isis.push(dt);
+                    }
+                    let meanIsi = null, medIsi = null, cvIsi = null;
+                    if (isis.length > 0) {
+                        meanIsi = isis.reduce((a, b) => a + b, 0) / isis.length;
+                        const sorted = isis.slice().sort((a, b) => a - b);
+                        const mid = sorted.length >> 1;
+                        medIsi = sorted.length % 2 ? sorted[mid] : 0.5 * (sorted[mid - 1] + sorted[mid]);
+                        if (isis.length >= 2 && meanIsi > 0) {
+                            const sd = Math.sqrt(isis.reduce((a, b) => a + (b - meanIsi) ** 2, 0) / isis.length);
+                            cvIsi = sd / meanIsi;
+                        }
+                    }
+
+                    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                    setTxt('inspMetricRate', `${rateHz.toFixed(1)} Hz`);
+                    setTxt('inspMetricIsi', meanIsi !== null ? `${meanIsi.toFixed(1)} ms` : '—');
+                    setTxt('inspMetricCv', cvIsi !== null ? cvIsi.toFixed(2) : '—');
+                    setTxt('inspMetricSpikes', String(recent3s.length));
+                    setTxt('inspMetricVolt', `${n.v.toFixed(1)} mV`);
+                    setTxt('inspMetricCurr', n.lastInput.toFixed(1));
+
+                    // --- 1. Single-neuron Membrane Waveform ---
+                    const vCanvas = document.getElementById('inspVoltCanvas');
+                    if (vCanvas) {
+                        const { width, height, ctx: vc } = fitCanvasToDisplay(vCanvas, 112);
+                        vc.fillStyle = plotBg();
+                        vc.fillRect(0, 0, width, height);
+
+                        const vMin = -105;
+                        const vMax = 38;
+                        const span = vMax - vMin;
+                        const winSamples = Math.max(50, Math.min(MAX_VOLT_TRACE, Math.round(inspVoltWindowMs)));
+                        const vToY = (v) => height - ((v - vMin) / span) * height;
+
+                        // -65 mV resting & +30 mV spike threshold reference lines
+                        [[-65, '-65 mV'], [30, '+30 mV']].forEach(([mv, lbl]) => {
+                            const ry = vToY(mv);
+                            vc.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+                            vc.lineWidth = 1;
+                            vc.setLineDash([4, 4]);
+                            vc.beginPath();
+                            vc.moveTo(0, ry);
+                            vc.lineTo(width, ry);
+                            vc.stroke();
+                            vc.setLineDash([]);
+                            vc.fillStyle = dark ? 'rgba(255,255,255,0.42)' : 'rgba(0,0,0,0.45)';
+                            vc.font = '8px Courier New';
+                            vc.textAlign = 'left';
+                            vc.fillText(lbl, 4, mv > 0 ? ry + 9 : Math.max(9, ry - 3));
+                        });
+
+                        const trace = n.voltageTrace;
+                        const startIdx = Math.max(0, trace.length - winSamples);
+                        const xScale = width / Math.max(1, winSamples - 1);
+                        let minSeen = Infinity, maxSeen = -Infinity;
+                        vc.strokeStyle = color;
+                        vc.lineWidth = 1.6;
+                        vc.beginPath();
+                        for (let i = 0; i < winSamples; i++) {
+                            const v = trace[startIdx + i];
+                            if (v < minSeen) minSeen = v;
+                            if (v > maxSeen) maxSeen = v;
+                            const x = i * xScale;
+                            const y = vToY(v);
+                            if (i === 0) vc.moveTo(x, y);
+                            else vc.lineTo(x, y);
+                        }
+                        vc.stroke();
+
+                        // Crisp spike ticks along top edge
+                        vc.strokeStyle = color;
+                        vc.lineWidth = 1.5;
+                        for (let i = n.spikeHistory.length - 1; i >= 0; i--) {
+                            const age = simTimeMs - n.spikeHistory[i];
+                            if (age > winSamples) break;
+                            if (age >= 0) {
+                                const sx = width - (age / winSamples) * width;
+                                vc.beginPath();
+                                vc.moveTo(sx, 0);
+                                vc.lineTo(sx, 6);
+                                vc.stroke();
+                            }
+                        }
+
+                        // Auto-sized L-shaped electrophysiology scale bar (bottom-right)
+                        const niceMs = winSamples <= 100 ? 20 : winSamples <= 400 ? 50 : winSamples <= 1000 ? 100 : 250;
+                        const niceMv = 40;
+                        const barW = Math.max(12, Math.min(width * 0.35, (niceMs / winSamples) * width));
+                        const barH = Math.max(10, Math.min(height * 0.55, (niceMv / span) * height));
+                        const bx = width - 10;
+                        const by = height - 14;
+                        const boxW = Math.max(barW + 14, 54);
+                        const boxH = Math.max(barH + 20, 32);
+                        vc.fillStyle = dark ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.82)';
+                        vc.fillRect(bx - boxW + 6, by - boxH + 13, boxW, boxH);
+                        vc.strokeStyle = dark ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.88)';
+                        vc.lineWidth = 1.4;
+                        vc.beginPath();
+                        vc.moveTo(bx - barW, by);
+                        vc.lineTo(bx, by);
+                        vc.lineTo(bx, by - barH);
+                        vc.stroke();
+                        vc.fillStyle = dark ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.88)';
+                        vc.font = 'bold 8px Courier New';
+                        vc.textAlign = 'center';
+                        vc.fillText(`${niceMs} ms`, Math.min(width - 24, Math.max(24, bx - barW / 2)), by + 10);
+                        vc.textAlign = 'right';
+                        vc.fillText(`${niceMv} mV`, bx - 4, Math.max(10, by - barH / 2 + 3));
+
+                        setTxt('inspVoltSub', `range ${minSeen.toFixed(0)}..${maxSeen.toFixed(0)} mV · window ${winSamples} ms`);
+                    }
+
+                    // --- 2. Interspike Interval (ISI) Histogram ---
+                    const isiCanvas = document.getElementById('inspIsiCanvas');
+                    if (isiCanvas) {
+                        const { width, height, ctx: ic } = fitCanvasToDisplay(isiCanvas, 96);
+                        ic.fillStyle = plotBg();
+                        ic.fillRect(0, 0, width, height);
+
+                        const padL = 4, padR = 4, padT = 12, padB = 14;
+                        const plotW = Math.max(1, width - padL - padR);
+                        const plotH = Math.max(1, height - padT - padB);
+
+                        if (isis.length === 0) {
+                            ic.fillStyle = dark ? '#666' : '#888';
+                            ic.font = '9px Courier New';
+                            ic.textAlign = 'center';
+                            ic.fillText('waiting for ≥2 spikes…', width / 2, height / 2 + 3);
+                            setTxt('inspIsiSub', 'n=0');
+                        } else {
+                            const sorted = isis.slice().sort((a, b) => a - b);
+                            const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+                            const maxIsi = Math.max(20, Math.ceil((p95 * 1.15) / 10) * 10);
+                            const nBins = 18;
+                            const binW = maxIsi / nBins;
+                            const counts = new Array(nBins).fill(0);
+                            for (let i = 0; i < isis.length; i++) {
+                                if (isis[i] <= maxIsi) {
+                                    const b = Math.min(nBins - 1, Math.floor(isis[i] / binW));
+                                    counts[b]++;
+                                }
+                            }
+                            const maxC = Math.max(1, ...counts);
+                            const barPx = plotW / nBins;
+
+                            // Baseline
+                            ic.strokeStyle = dark ? '#333' : '#ccc';
+                            ic.lineWidth = 1;
+                            ic.beginPath();
+                            ic.moveTo(padL, padT + plotH);
+                            ic.lineTo(padL + plotW, padT + plotH);
+                            ic.stroke();
+
+                            // Bars
+                            ic.fillStyle = color;
+                            for (let b = 0; b < nBins; b++) {
+                                if (counts[b] === 0) continue;
+                                const h = (counts[b] / maxC) * plotH;
+                                const x = padL + b * barPx;
+                                ic.fillRect(x + 0.5, padT + plotH - h, Math.max(1, barPx - 1), h);
+                            }
+
+                            // Mean ISI marker
+                            if (meanIsi !== null && meanIsi <= maxIsi) {
+                                const mx = padL + (meanIsi / maxIsi) * plotW;
+                                ic.strokeStyle = dark ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.8)';
+                                ic.lineWidth = 1;
+                                ic.setLineDash([3, 2]);
+                                ic.beginPath();
+                                ic.moveTo(mx, padT);
+                                ic.lineTo(mx, padT + plotH);
+                                ic.stroke();
+                                ic.setLineDash([]);
+                            }
+
+                            ic.fillStyle = dark ? '#aaa' : '#555';
+                            ic.font = '8px Courier New';
+                            ic.textAlign = 'left';
+                            ic.fillText('0', padL, height - 3);
+                            ic.textAlign = 'center';
+                            ic.fillText(`${Math.round(maxIsi / 2)} ms`, padL + plotW / 2, height - 3);
+                            ic.textAlign = 'right';
+                            ic.fillText(`${maxIsi} ms`, width - padR, height - 3);
+                            ic.fillText(`max ${maxC}`, width - padR, 9);
+
+                            setTxt('inspIsiSub', `med ${medIsi.toFixed(0)} ms · n=${isis.length}`);
+                        }
+                    }
+
+                    // --- 3. Instantaneous Firing Rate (1000 / ISI over last 3s) ---
+                    const instCanvas = document.getElementById('inspInstRateCanvas');
+                    if (instCanvas) {
+                        const { width, height, ctx: rc } = fitCanvasToDisplay(instCanvas, 96);
+                        rc.fillStyle = plotBg();
+                        rc.fillRect(0, 0, width, height);
+
+                        const padL = 4, padR = 4, padT = 12, padB = 14;
+                        const plotW = Math.max(1, width - padL - padR);
+                        const plotH = Math.max(1, height - padT - padB);
+                        const winStart = simTimeMs - TIME_WINDOW;
+
+                        const pts = [];
+                        for (let i = 1; i < sp.length; i++) {
+                            if (sp[i] < winStart) continue;
+                            const dt = sp[i] - sp[i - 1];
+                            if (dt > 0) {
+                                pts.push({ t: sp[i], hz: Math.min(500, 1000 / dt) });
+                            }
+                        }
+
+                        // Axis & midline
+                        rc.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+                        rc.lineWidth = 1;
+                        rc.beginPath();
+                        rc.moveTo(padL, padT + plotH * 0.5);
+                        rc.lineTo(padL + plotW, padT + plotH * 0.5);
+                        rc.moveTo(padL, padT + plotH);
+                        rc.lineTo(padL + plotW, padT + plotH);
+                        rc.stroke();
+
+                        if (pts.length === 0) {
+                            rc.fillStyle = dark ? '#666' : '#888';
+                            rc.font = '9px Courier New';
+                            rc.textAlign = 'center';
+                            rc.fillText('0 Hz (no recent ISI)', width / 2, height / 2 + 3);
+                            setTxt('inspInstSub', '0 Hz');
+                        } else {
+                            const maxHz = Math.max(20, Math.ceil(Math.max(...pts.map(p => p.hz)) / 10) * 10);
+                            const tToX = (t) => padL + ((t - winStart) / TIME_WINDOW) * plotW;
+                            const hToY = (h) => padT + plotH - (Math.min(maxHz, h) / maxHz) * plotH;
+
+                            // Draw instantaneous rate trace, dropping to 0 across long silent gaps (>150 ms)
+                            rc.strokeStyle = color;
+                            rc.lineWidth = 1.5;
+                            rc.beginPath();
+                            for (let i = 0; i < pts.length; i++) {
+                                const x = tToX(pts[i].t);
+                                const y = hToY(pts[i].hz);
+                                if (i === 0) {
+                                    rc.moveTo(x, y);
+                                } else {
+                                    const gap = pts[i].t - pts[i - 1].t;
+                                    if (gap > 160) {
+                                        rc.lineTo(tToX(pts[i - 1].t + 40), padT + plotH);
+                                        rc.lineTo(x, padT + plotH);
+                                        rc.lineTo(x, y);
+                                    } else {
+                                        rc.lineTo(x, y);
+                                    }
+                                }
+                            }
+                            const lastPt = pts[pts.length - 1];
+                            const tailAge = simTimeMs - lastPt.t;
+                            const latestHz = tailAge > 160 ? 0 : lastPt.hz;
+                            if (tailAge > 160) {
+                                rc.lineTo(Math.min(padL + plotW, tToX(lastPt.t + 40)), padT + plotH);
+                                rc.lineTo(padL + plotW, padT + plotH);
+                            } else {
+                                rc.lineTo(padL + plotW, hToY(lastPt.hz));
+                            }
+                            rc.stroke();
+
+                            // Crisp spike markers when sparse enough to read cleanly
+                            if (pts.length <= 120) {
+                                rc.fillStyle = color;
+                                for (let i = 0; i < pts.length; i++) {
+                                    rc.fillRect(tToX(pts[i].t) - 1, hToY(pts[i].hz) - 1, 2.5, 2.5);
+                                }
+                            }
+
+                            rc.fillStyle = dark ? '#aaa' : '#555';
+                            rc.font = '8px Courier New';
+                            rc.textAlign = 'left';
+                            rc.fillText('-3s', padL, height - 3);
+                            rc.textAlign = 'right';
+                            rc.fillText('now', width - padR, height - 3);
+                            rc.fillText(`${maxHz} Hz`, width - padR, 9);
+
+                            setTxt('inspInstSub', `now ${latestHz.toFixed(0)} Hz`);
+                        }
+                    }
+
+                    // --- 4. Spike Autocorrelogram (ACG, ±150 ms, 5 ms bins) ---
+                    const acgCanvas = document.getElementById('inspAcgCanvas');
+                    if (acgCanvas) {
+                        const { width, height, ctx: ac } = fitCanvasToDisplay(acgCanvas, 96);
+                        ac.fillStyle = plotBg();
+                        ac.fillRect(0, 0, width, height);
+
+                        const padL = 4, padR = 4, padT = 12, padB = 14;
+                        const plotW = Math.max(1, width - padL - padR);
+                        const plotH = Math.max(1, height - padT - padB);
+                        const halfLag = 150;
+                        const binMs = 5;
+                        const halfBins = halfLag / binMs; // 30 bins per side -> 60 total
+                        const totalBins = halfBins * 2;
+                        const counts = new Array(totalBins).fill(0);
+
+                        let pairs = 0;
+                        for (let i = 0; i < sp.length; i++) {
+                            const ti = sp[i];
+                            for (let j = i + 1; j < sp.length; j++) {
+                                const dt = sp[j] - ti;
+                                if (dt >= halfLag) break;
+                                if (dt > 0) {
+                                    const bOff = Math.floor(dt / binMs);
+                                    counts[halfBins + bOff]++;
+                                    counts[halfBins - 1 - bOff]++;
+                                    pairs++;
+                                }
+                            }
+                        }
+
+                        if (pairs === 0) {
+                            ac.fillStyle = dark ? '#666' : '#888';
+                            ac.font = '9px Courier New';
+                            ac.textAlign = 'center';
+                            ac.fillText('need pairs within ±150 ms', width / 2, height / 2 + 3);
+                            setTxt('inspAcgSub', 'bin 5 ms');
+                        } else {
+                            const maxC = Math.max(1, ...counts);
+                            const barPx = plotW / totalBins;
+
+                            // Baseline & 0 ms center line
+                            ac.strokeStyle = dark ? '#333' : '#ccc';
+                            ac.lineWidth = 1;
+                            ac.beginPath();
+                            ac.moveTo(padL, padT + plotH);
+                            ac.lineTo(padL + plotW, padT + plotH);
+                            ac.stroke();
+
+                            const cx0 = padL + plotW / 2;
+                            ac.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.2)';
+                            ac.setLineDash([2, 2]);
+                            ac.beginPath();
+                            ac.moveTo(cx0, padT);
+                            ac.lineTo(cx0, padT + plotH);
+                            ac.stroke();
+                            ac.setLineDash([]);
+
+                            ac.fillStyle = color;
+                            for (let b = 0; b < totalBins; b++) {
+                                if (counts[b] === 0) continue;
+                                const h = (counts[b] / maxC) * plotH;
+                                ac.fillRect(padL + b * barPx, padT + plotH - h, Math.max(1, barPx - 0.5), h);
+                            }
+
+                            // Peak positive lag readout
+                            let peakBin = 0, peakVal = 0;
+                            for (let b = 0; b < halfBins; b++) {
+                                if (counts[halfBins + b] > peakVal) {
+                                    peakVal = counts[halfBins + b];
+                                    peakBin = b;
+                                }
+                            }
+                            const peakLagMs = (peakBin + 0.5) * binMs;
+
+                            ac.fillStyle = dark ? '#aaa' : '#555';
+                            ac.font = '8px Courier New';
+                            ac.textAlign = 'left';
+                            ac.fillText('-150', padL, height - 3);
+                            ac.textAlign = 'center';
+                            ac.fillText('0 ms', cx0, height - 3);
+                            ac.textAlign = 'right';
+                            ac.fillText('+150', width - padR, height - 3);
+
+                            setTxt('inspAcgSub', `peak ±${peakLagMs.toFixed(0)} ms`);
+                        }
+                    }
                 }
 
                 function updateVoltageStrip() {
@@ -2522,32 +3137,63 @@
 
                     let story = `Pop ${popHz.toFixed(1)} Hz · E ${meanE.toFixed(1)} / I ${meanI.toFixed(1)} Hz`;
                     if (currentPreset === 'wta' && topE) {
+                        const silenced = exc.filter(r => r.hz < 1).length;
                         story = topE.hz > 2
-                            ? `Winner: ${topE.n.label || 'E'} @ ${topE.hz.toFixed(0)} Hz${killNote}`
+                            ? `Winner: ${topE.n.label || 'E'} @ ${topE.hz.toFixed(0)} Hz${silenced ? ` · ${silenced}/${exc.length} E suppressed` : ''}${killNote}`
                             : `No clear winner yet${killNote}`;
                     } else if (currentPreset === 'assemblies') {
-                        const aHz = rates.filter(r => (r.n.label || '').startsWith('A')).reduce((s, r) => s + r.hz, 0);
-                        const bHz = rates.filter(r => (r.n.label || '').startsWith('B')).reduce((s, r) => s + r.hz, 0);
-                        story = aHz === bHz
+                        const aWin = 250;
+                        const aCut = simTimeMs - aWin;
+                        const grpHz = (prefix) => {
+                            const grp = neurons.filter(n => (n.label || '').startsWith(prefix));
+                            if (!grp.length) return 0;
+                            const total = grp.reduce((sum, n) => {
+                                let s = 0;
+                                for (let i = n.spikeHistory.length - 1; i >= 0; i--) {
+                                    if (n.spikeHistory[i] <= aCut) break;
+                                    s++;
+                                }
+                                return sum + s / (aWin / 1000);
+                            }, 0);
+                            return total / grp.length;
+                        };
+                        const aHz = grpHz('A');
+                        const bHz = grpHz('B');
+                        story = Math.abs(aHz - bHz) < 1
                             ? `Assemblies tied${killNote}`
                             : `${aHz > bHz ? 'Assembly A' : 'Assembly B'} leading (${Math.max(aHz, bHz).toFixed(0)} vs ${Math.min(aHz, bHz).toFixed(0)} Hz)${killNote}`;
                     } else if (currentPreset === 'ping') {
                         story = `PING loop · pop ${popHz.toFixed(1)} Hz — look for rhythmic stripes${killNote}`;
                     } else if (currentPreset === 'synfire') {
-                        const layers = [1, 2, 3, 4].map(L =>
-                            rates.filter(r => (r.n.label || '').startsWith(`L${L}`)).reduce((s, r) => s + r.hz, 0)
-                        );
-                        const active = layers.map((hz, i) => ({ i: i + 1, hz })).sort((a, b) => b.hz - a.hz)[0];
-                        story = active && active.hz > 1
-                            ? `Synfire activity peaking in L${active.i}${killNote}`
-                            : `Waiting for packet…${killNote}`;
+                        const layers = [1, 2, 3, 4].map(L => {
+                            const grp = rates.filter(r => (r.n.label || '').startsWith(`L${L}`));
+                            return grp.length ? grp.reduce((s, r) => s + r.hz, 0) / grp.length : 0;
+                        });
+                        const reached = layers.filter(hz => hz > 1).length;
+                        story = reached === 4
+                            ? `Synfire packet propagating L1→L4 (~${layers[0].toFixed(0)} Hz)${killNote}`
+                            : reached > 0
+                                ? `Synfire wave reaching L${reached}${killNote}`
+                                : `Waiting for packet…${killNote}`;
                     } else if (currentPreset === 'balanced') {
                         story = killInhibition
                             ? `I off — E runaway risk · pop ${popHz.toFixed(1)} Hz`
                             : `Balanced irregular spiking · pop ${popHz.toFixed(1)} Hz (E ${meanE.toFixed(1)} / I ${meanI.toFixed(1)})`;
                     } else if (currentPreset === 'cpg') {
-                        const aHz = rates.filter(r => (r.n.label || '').startsWith('A')).reduce((s, r) => s + r.hz, 0);
-                        const bHz = rates.filter(r => (r.n.label || '').startsWith('B')).reduce((s, r) => s + r.hz, 0);
+                        const cpgWin = 180;
+                        const cpgCut = simTimeMs - cpgWin;
+                        const halfHz = (prefix) => neurons
+                            .filter(n => (n.label || '').startsWith(prefix))
+                            .reduce((sum, n) => {
+                                let s = 0;
+                                for (let i = n.spikeHistory.length - 1; i >= 0; i--) {
+                                    if (n.spikeHistory[i] <= cpgCut) break;
+                                    s++;
+                                }
+                                return sum + s / (cpgWin / 1000);
+                            }, 0);
+                        const aHz = halfHz('A');
+                        const bHz = halfHz('B');
                         story = `Half-centers A ${aHz.toFixed(0)} vs B ${bHz.toFixed(0)} Hz${killNote}`;
                     } else if (topE && topE.hz > 1) {
                         story = `Most active: ${topE.n.label || 'cell'} @ ${topE.hz.toFixed(0)} Hz · pop ${popHz.toFixed(1)}${killNote}`;
@@ -2599,6 +3245,7 @@
                     drawDish();
                     updateSpikeView();
                     drawPopRate();
+                    updateNeuronInspector();
                     updateVoltageStrip();
                 }
 
@@ -2627,6 +3274,11 @@
                     pendingDeliveries.length = 0;
                     simTimeMs = 0;
                     accumulator = 0;
+                    inspectedNeuron = null;
+                    hoveredRasterIdx = -1;
+                    lastLegendKey = '';
+                    syncInspectorUi();
+                    if (window.ditherGuys) window.ditherGuys.refreshLayout();
                     const panel = document.getElementById('neuronPanel');
                     if (panel) panel.classList.remove('visible');
                     selectedNeuron = null;
@@ -2719,54 +3371,81 @@
                         setCaption('Balanced E/I (16) — cortex-like recurrent circuit + noise → irregular population spikes');
                     } else if (name === 'assemblies') {
                         const A = [], B = [];
+                        // Group A1–A5 then B1–B5 so each assembly forms a contiguous band on the raster
                         for (let i = 0; i < 5; i++) {
-                            A.push(addNeuron(cx - 130, cy - 90 + i * 42, 'RS', true, 5 + (i === 0 ? 2 : 0), `A${i + 1}`));
-                            B.push(addNeuron(cx + 130, cy - 90 + i * 42, 'RS', true, 5 + (i === 2 ? 1.5 : 0), `B${i + 1}`));
+                            A.push(addNeuron(cx - 140, cy - 90 + i * 42, 'RS', true, 14.5 + (i === 0 ? 0.3 : 0), `A${i + 1}`));
                         }
-                        const iA = addNeuron(cx - 50, cy, 'FS', false, 2, 'Ia');
-                        const iB = addNeuron(cx + 50, cy, 'FS', false, 2, 'Ib');
-                        const bridge = addNeuron(cx, cy + 100, 'RS', true, 3, 'X');
-                        // Strong within-assembly recurrence
-                        for (let i = 0; i < A.length; i++) {
-                            for (let j = 0; j < A.length; j++) {
-                                if (i !== j) connections.push(new Connection(A[i], A[j], 0.7));
+                        for (let i = 0; i < 5; i++) {
+                            B.push(addNeuron(cx + 140, cy - 90 + i * 42, 'RS', true, 14.5 + (i === 2 ? 0.3 : 0), `B${i + 1}`));
+                        }
+                        // Slow adaptation lets each ignited assembly reverberate at ~70 Hz before stochastically switching
+                        [...A, ...B].forEach(n => {
+                            n.a = 0.0001;
+                            n.b = 0.25;
+                            n.c = -65;
+                            n.d = 0.065;
+                            n.u = n.b * n.v;
+                        });
+                        const iA = addNeuron(cx - 52, cy, 'FS', false, 0.5, 'Ia');
+                        const iB = addNeuron(cx + 52, cy, 'FS', false, 0.5, 'Ib');
+                        const x1 = addNeuron(cx, cy - 82, 'RS', true, 1.5, 'X1');
+                        const x2 = addNeuron(cx, cy + 82, 'RS', true, 1.5, 'X2');
+                        // Within-assembly recurrence + competitive cross-inhibition
+                        for (let i = 0; i < 5; i++) {
+                            for (let j = 0; j < 5; j++) {
+                                if (i !== j) {
+                                    connections.push(new Connection(A[i], A[j], 0.04));
+                                    connections.push(new Connection(B[i], B[j], 0.04));
+                                }
                             }
-                            connections.push(new Connection(A[i], iA, 0.9));
-                            connections.push(new Connection(iA, A[i], 1.2));
+                            connections.push(new Connection(A[i], iB, 0.7));
+                            connections.push(new Connection(iB, B[i], 3.4));
+                            connections.push(new Connection(B[i], iA, 0.7));
+                            connections.push(new Connection(iA, A[i], 3.4));
                         }
-                        for (let i = 0; i < B.length; i++) {
-                            for (let j = 0; j < B.length; j++) {
-                                if (i !== j) connections.push(new Connection(B[i], B[j], 0.7));
-                            }
-                            connections.push(new Connection(B[i], iB, 0.9));
-                            connections.push(new Connection(iB, B[i], 1.2));
-                        }
-                        // Weak cross-talk via bridge
-                        connections.push(new Connection(A[0], bridge, 0.6));
-                        connections.push(new Connection(bridge, B[0], 0.7));
-                        connections.push(new Connection(B[2], bridge, 0.5));
-                        connections.push(new Connection(bridge, A[2], 0.5));
-                        connections.push(new Connection(iA, iB, 0.4));
-                        connections.push(new Connection(iB, iA, 0.4));
+                        connections.push(new Connection(iA, iB, 1.0));
+                        connections.push(new Connection(iB, iA, 1.0));
+                        // Weak cross-talk via bridge relays
+                        connections.push(new Connection(A[0], x1, 0.14));
+                        connections.push(new Connection(x1, B[0], 0.14));
+                        connections.push(new Connection(B[2], x2, 0.14));
+                        connections.push(new Connection(x2, A[2], 0.14));
+                        // Ignite Assembly A initially while holding B quiet
+                        A.forEach(a => {
+                            a.v = -52;
+                            a.synX = 6;
+                        });
+                        B.forEach(b => {
+                            b.v = -75;
+                            b.u = b.b * b.v;
+                            b.synG = -25;
+                        });
+                        noiseOn = true;
+                        if (noiseToggle) noiseToggle.checked = true;
                         setCaption('Assemblies (14) — two recurrent groups; watch which assembly lights the raster');
                     } else if (name === 'ping') {
                         const pyr = [], intn = [];
                         for (let i = 0; i < 8; i++) {
                             const ang = (i / 8) * Math.PI * 2;
-                            pyr.push(addNeuron(cx + Math.cos(ang) * 130, cy + Math.sin(ang) * 95, 'RS', true, 6, `P${i + 1}`));
+                            pyr.push(addNeuron(cx + Math.cos(ang) * 130, cy + Math.sin(ang) * 95, 'RS', true, 11 + (i % 3) * 0.3, `P${i + 1}`));
                         }
                         for (let i = 0; i < 4; i++) {
                             const ang = (i / 4) * Math.PI * 2 + 0.4;
-                            intn.push(addNeuron(cx + Math.cos(ang) * 50, cy + Math.sin(ang) * 40, 'FS', false, 1, `I${i + 1}`));
+                            intn.push(addNeuron(cx + Math.cos(ang) * 50, cy + Math.sin(ang) * 40, 'FS', false, 0.5, `I${i + 1}`));
                         }
+                        // Global P→I convergence and I→P inhibitory reset create sharp synchronous PING stripes
                         pyr.forEach((p, i) => {
-                            connections.push(new Connection(p, intn[i % intn.length], 1.1));
-                            connections.push(new Connection(intn[i % intn.length], p, 1.4));
-                            connections.push(new Connection(p, pyr[(i + 1) % pyr.length], 0.45));
+                            intn.forEach(ii => {
+                                connections.push(new Connection(p, ii, 0.5));
+                                connections.push(new Connection(ii, p, 0.85));
+                            });
+                            connections.push(new Connection(p, pyr[(i + 1) % pyr.length], 0.25));
                         });
                         intn.forEach((a, i) => {
-                            connections.push(new Connection(a, intn[(i + 1) % intn.length], 0.6));
+                            connections.push(new Connection(a, intn[(i + 1) % intn.length], 0.35));
                         });
+                        noiseOn = true;
+                        if (noiseToggle) noiseToggle.checked = true;
                         setCaption('PING (12) — E drives I, I resets E → rhythmic population pulses on the raster');
                     } else if (name === 'ei-feedback') {
                         const ePool = [];
@@ -2790,61 +3469,96 @@
                         const ring = [];
                         for (let i = 0; i < 9; i++) {
                             const ang = -Math.PI / 2 + (i / 9) * Math.PI * 2;
+                            const pw = Math.floor(i / 3);
+                            // 3 competing 3-cell pathways; Pathway 2 (E4–E6) has strongest drive and silences the other two
+                            const drive = (pw === 1 ? 16 : (pw === 2 ? 7.0 : 6.5)) + (i % 3) * 0.2;
                             ring.push(addNeuron(
                                 cx + Math.cos(ang) * 135,
                                 cy + Math.sin(ang) * 100,
-                                'RS', true, 8.5 + i * 0.25, `E${i + 1}`
+                                'RS', true, drive, `E${i + 1}`
                             ));
                         }
-                        const i1 = addNeuron(cx - 35, cy + 10, 'FS', false, 1.5, 'I1');
-                        const i2 = addNeuron(cx + 35, cy + 10, 'FS', false, 1.5, 'I2');
-                        const i3 = addNeuron(cx, cy + 45, 'LTS', false, 1.2, 'I3');
-                        ring.forEach((e, idx) => {
-                            const targets = [i1, i2, i3];
-                            connections.push(new Connection(e, targets[idx % 3], 1.0));
-                            connections.push(new Connection(targets[idx % 3], e, 1.55));
-                            connections.push(new Connection(e, targets[(idx + 1) % 3], 0.35));
+                        const inh = [0, 1, 2].map(pw => {
+                            const midAng = -Math.PI / 2 + ((pw * 3 + 1) / 9) * Math.PI * 2;
+                            return addNeuron(
+                                cx + Math.cos(midAng) * 48,
+                                cy + Math.sin(midAng) * 38,
+                                'FS', false, 0.5, `I${pw + 1}`
+                            );
                         });
-                        [[i1, i2], [i2, i3], [i3, i1]].forEach(([a, b]) => {
-                            connections.push(new Connection(a, b, 0.55));
-                            connections.push(new Connection(b, a, 0.55));
-                        });
+                        // Lateral inhibition: each pathway drives the rival pathways' I cells, crushing weaker competitors
+                        for (let pw = 0; pw < 3; pw++) {
+                            const group = [ring[pw * 3], ring[pw * 3 + 1], ring[pw * 3 + 2]];
+                            group.forEach(e => {
+                                connections.push(new Connection(inh[pw], e, 3.5));
+                                for (let other = 0; other < 3; other++) {
+                                    if (other !== pw) connections.push(new Connection(e, inh[other], 1.0));
+                                }
+                            });
+                        }
                         setCaption('Winner-take-all (12) — 9 E compete through 3 shared I; one pathway dominates');
                     } else if (name === 'cpg') {
                         const A = [
-                            addNeuron(cx - 150, cy - 60, 'CH', true, 7, 'A1'),
-                            addNeuron(cx - 150, cy, 'CH', true, 6.5, 'A2'),
-                            addNeuron(cx - 150, cy + 60, 'RS', true, 6, 'A3')
+                            addNeuron(cx - 150, cy - 60, 'IB', true, 18, 'A1'),
+                            addNeuron(cx - 150, cy, 'IB', true, 17.8, 'A2'),
+                            addNeuron(cx - 150, cy + 60, 'IB', true, 17.6, 'A3')
                         ];
                         const B = [
-                            addNeuron(cx + 150, cy - 60, 'CH', true, 7, 'B1'),
-                            addNeuron(cx + 150, cy, 'CH', true, 6.5, 'B2'),
-                            addNeuron(cx + 150, cy + 60, 'RS', true, 6, 'B3')
+                            addNeuron(cx + 150, cy - 60, 'IB', true, 18, 'B1'),
+                            addNeuron(cx + 150, cy, 'IB', true, 17.8, 'B2'),
+                            addNeuron(cx + 150, cy + 60, 'IB', true, 17.6, 'B3')
                         ];
-                        const ia1 = addNeuron(cx - 45, cy - 35, 'FS', false, 1.5, 'Ia1');
-                        const ia2 = addNeuron(cx - 45, cy + 35, 'FS', false, 1.2, 'Ia2');
-                        const ib1 = addNeuron(cx + 45, cy - 35, 'FS', false, 1.5, 'Ib1');
-                        const ib2 = addNeuron(cx + 45, cy + 35, 'FS', false, 1.2, 'Ib2');
+                        // Slow spike-frequency adaptation & post-inhibitory rebound for clean alternating bursts
+                        [...A, ...B].forEach(n => {
+                            n.a = 0.0011;
+                            n.b = 0.25;
+                            n.c = -65;
+                            n.d = 0.15;
+                            n.u = n.b * n.v;
+                        });
+                        const ia1 = addNeuron(cx - 45, cy - 35, 'FS', false, 0.5, 'Ia1');
+                        const ia2 = addNeuron(cx - 45, cy + 35, 'FS', false, 0.5, 'Ia2');
+                        const ib1 = addNeuron(cx + 45, cy - 35, 'FS', false, 0.5, 'Ib1');
+                        const ib2 = addNeuron(cx + 45, cy + 35, 'FS', false, 0.5, 'Ib2');
                         A.forEach(a => {
-                            connections.push(new Connection(a, ib1, 1.1));
-                            connections.push(new Connection(a, ib2, 0.7));
-                            connections.push(new Connection(ia1, a, 1.5));
-                            connections.push(new Connection(ia2, a, 1.0));
+                            connections.push(new Connection(a, ib1, 0.65));
+                            connections.push(new Connection(a, ib2, 0.49));
+                            connections.push(new Connection(ia1, a, 3.5));
+                            connections.push(new Connection(ia2, a, 2.6));
                         });
                         B.forEach(b => {
-                            connections.push(new Connection(b, ia1, 1.1));
-                            connections.push(new Connection(b, ia2, 0.7));
-                            connections.push(new Connection(ib1, b, 1.5));
-                            connections.push(new Connection(ib2, b, 1.0));
+                            connections.push(new Connection(b, ia1, 0.65));
+                            connections.push(new Connection(b, ia2, 0.49));
+                            connections.push(new Connection(ib1, b, 3.5));
+                            connections.push(new Connection(ib2, b, 2.6));
                         });
+                        // Reciprocal cross-inhibition between interneuron pools
+                        connections.push(new Connection(ia1, ib1, 1.0));
+                        connections.push(new Connection(ia1, ib2, 0.7));
+                        connections.push(new Connection(ia2, ib1, 0.7));
+                        connections.push(new Connection(ia2, ib2, 1.0));
+                        connections.push(new Connection(ib1, ia1, 1.0));
+                        connections.push(new Connection(ib1, ia2, 0.7));
+                        connections.push(new Connection(ib2, ia1, 0.7));
+                        connections.push(new Connection(ib2, ia2, 1.0));
                         for (let i = 0; i < 3; i++) {
                             for (let j = 0; j < 3; j++) {
                                 if (i !== j) {
-                                    connections.push(new Connection(A[i], A[j], 0.45));
-                                    connections.push(new Connection(B[i], B[j], 0.45));
+                                    connections.push(new Connection(A[i], A[j], 0.14));
+                                    connections.push(new Connection(B[i], B[j], 0.14));
                                 }
                             }
                         }
+                        // Break initial symmetry so half-center A bursts first while B is held silent
+                        A.forEach((a, i) => {
+                            a.v = -50 + i * 2;
+                            a.synX = 8;
+                        });
+                        B.forEach(b => {
+                            b.v = -75;
+                            b.u = b.b * b.v;
+                            b.synG = -25;
+                        });
                         setCaption('CPG (10) — two half-centers alternate bursts via crossed inhibition');
                     } else if (name === 'synfire') {
                         const layers = [[], [], [], []];
@@ -2853,14 +3567,14 @@
                                 layers[L].push(addNeuron(
                                     W * 0.14 + L * W * 0.22,
                                     H * 0.28 + i * H * 0.2,
-                                    'RS', true, L === 0 ? 8.5 : 0.8, `L${L + 1}.${i + 1}`
+                                    'RS', true, L === 0 ? 7.5 : 0.5, `L${L + 1}.${i + 1}`
                                 ));
                             }
                         }
                         for (let L = 0; L < 3; L++) {
                             layers[L].forEach(src => {
                                 layers[L + 1].forEach(dst => {
-                                    connections.push(new Connection(src, dst, 0.8));
+                                    connections.push(new Connection(src, dst, 0.36));
                                 });
                             });
                         }
@@ -2885,10 +3599,14 @@
                         });
                         L2.forEach((m, i) => {
                             connections.push(new Connection(m, L3[Math.min(i, 2)], 0.95));
-                            connections.push(new Connection(m, inh[i % 2], 0.7));
+                            connections.push(new Connection(m, inh[i % 2], 0.5));
+                        });
+                        // Output recruits I1/I2 for genuine feedback inhibition onto L3
+                        L3.forEach((o, i) => {
+                            connections.push(new Connection(o, inh[i % 2], 0.75));
                         });
                         inh.forEach(ii => {
-                            L3.forEach(o => connections.push(new Connection(ii, o, 1.2)));
+                            L3.forEach(o => connections.push(new Connection(ii, o, 1.3)));
                         });
                         setCaption('Feedforward (14) — sensory→middle→output with feedback inhibition');
                     } else if (name === 'grid') {
@@ -2938,14 +3656,17 @@
                                 isInh ? `I${i}` : `E${i}`
                             ));
                         }
-                        const satellite = addNeuron(cx, cy - 55, 'RS', true, 3, 'SAT');
+                        const sat1 = addNeuron(cx, cy - 55, 'RS', true, 3, 'SAT1');
+                        const sat2 = addNeuron(cx, cy + 55, 'RS', true, 3, 'SAT2');
                         spokes.forEach((s, i) => {
                             connections.push(new Connection(hub, s, s.isExcitatory ? 0.9 : 0.7));
                             connections.push(new Connection(s, hub, s.isExcitatory ? 0.6 : 1.3));
                             connections.push(new Connection(s, spokes[(i + 1) % spokes.length], 0.4));
                         });
-                        connections.push(new Connection(hub, satellite, 0.8));
-                        connections.push(new Connection(satellite, hub, 0.7));
+                        [sat1, sat2].forEach(sat => {
+                            connections.push(new Connection(hub, sat, 0.8));
+                            connections.push(new Connection(sat, hub, 0.6));
+                        });
                         setCaption('Hub (13) — one central cell broadcasts; peripheral spikes sync through the hub');
                     } else if (name === 'random') {
                         const typesE = ['RS', 'IB', 'CH', 'RS'];
@@ -3226,6 +3947,64 @@
                     if (window.ditherGuys) window.ditherGuys.refreshLayout();
                 });
 
+                // Raster / Heatmap row click + hover to open Single-Neuron Inspector
+                const spikeCanvasEl = document.getElementById('spikeViewCanvas');
+                if (spikeCanvasEl) {
+                    spikeCanvasEl.addEventListener('mousemove', (e) => {
+                        const rect = spikeCanvasEl.getBoundingClientRect();
+                        const row = getRasterRowAtY(e.clientY - rect.top, rect.height);
+                        if (row !== hoveredRasterIdx) {
+                            hoveredRasterIdx = row;
+                            updateSpikeView();
+                        }
+                    });
+                    spikeCanvasEl.addEventListener('mouseleave', () => {
+                        if (hoveredRasterIdx !== -1) {
+                            hoveredRasterIdx = -1;
+                            updateSpikeView();
+                        }
+                    });
+                    spikeCanvasEl.addEventListener('click', (e) => {
+                        const rect = spikeCanvasEl.getBoundingClientRect();
+                        const row = getRasterRowAtY(e.clientY - rect.top, rect.height);
+                        if (row >= 0 && row < neurons.length) {
+                            const clicked = neurons[row];
+                            setInspectedNeuron(inspectedNeuron === clicked ? null : clicked);
+                        }
+                    });
+                }
+
+                const rasterLegendEl = document.getElementById('rasterLegend');
+                if (rasterLegendEl) {
+                    rasterLegendEl.addEventListener('click', (e) => {
+                        const item = e.target.closest('.raster-legend-item');
+                        if (!item) return;
+                        const idx = parseInt(item.dataset.idx, 10);
+                        if (!Number.isNaN(idx) && idx >= 0 && idx < neurons.length) {
+                            const clicked = neurons[idx];
+                            setInspectedNeuron(inspectedNeuron === clicked ? null : clicked);
+                        }
+                    });
+                }
+
+                const inspCloseBtn = document.getElementById('inspCloseBtn');
+                if (inspCloseBtn) {
+                    inspCloseBtn.addEventListener('click', () => {
+                        setInspectedNeuron(null);
+                    });
+                }
+
+                const inspVoltWinInput = document.getElementById('inspVoltWindowMs');
+                if (inspVoltWinInput) {
+                    inspVoltWinInput.addEventListener('input', () => {
+                        const val = parseFloat(inspVoltWinInput.value);
+                        if (!Number.isNaN(val)) {
+                            inspVoltWindowMs = Math.max(50, Math.min(MAX_VOLT_TRACE, val));
+                            updateNeuronInspector();
+                        }
+                    });
+                }
+
                 const voltWindowInput = document.getElementById('voltWindowMs');
                 const voltVminInput = document.getElementById('voltVmin');
                 const voltVmaxInput = document.getElementById('voltVmax');
@@ -3312,6 +4091,11 @@
                     }
                     const idx = neurons.indexOf(selectedNeuron);
                     if (idx > -1) neurons.splice(idx, 1);
+                    if (inspectedNeuron === selectedNeuron) {
+                        setInspectedNeuron(null);
+                    } else {
+                        lastLegendKey = '';
+                    }
                     document.getElementById('neuronPanel').classList.remove('visible');
                     selectedNeuron = null;
                 });
@@ -3807,6 +4591,7 @@
                 '.raster-box',
                 '#spikeViewCanvas',
                 '#popRateCanvas',
+                '.neuron-inspector',
                 '.voltage-section-body.expanded',
                 '#combinedCanvas',
                 '#brainContainer',
@@ -3917,11 +4702,11 @@
                 );
             }
 
-            // Subtract exclusion intervals & clamp strictly inside the opaque .content-box
+            // Subtract exclusion intervals & clamp strictly inside the full height of .content-box
             function addClippedPlatform(x1, x2, y, kind) {
                 if (!boxBounds) return;
-                const minY = Math.max(24, boxBounds.top + GUY_H + 2);
-                const maxY = Math.min(vh - 4, boxBounds.bottom - 2);
+                const minY = boxBounds.top + GUY_H + 2;
+                const maxY = boxBounds.bottom - 2;
                 if (y < minY || y > maxY) return;
 
                 const lo = Math.max(boxBounds.left + 12, x1);
@@ -4051,22 +4836,34 @@
                 platforms = merged;
 
                 const onBrain = !!document.querySelector('#content .brain-page');
-                const desiredCount = onBrain ? 2 : 4;
+                const desiredCount = onBrain
+                    ? 2
+                    : Math.min(10, Math.max(4, Math.round(boxBounds.height / 240)));
                 while (guys.length < desiredCount && platforms.length > 0) {
-                    guys.push(createGuy(guys.length));
+                    const idx = guys.length;
+                    guys.push(createGuy(idx, desiredCount));
                 }
                 while (guys.length > desiredCount) {
                     guys.pop();
                 }
 
-                // Keep every live guy inside boxBounds & out of exclusions
+                // Keep every live guy inside boxBounds & out of exclusions (staying in their own home area)
                 for (let i = 0; i < guys.length; i++) {
                     const g = guys[i];
                     if (g.deadTimer > 0) continue;
                     if (isOutsideBox(g.x, g.y) || isInsideExclusion(g.x, g.y, 2)) {
-                        placeGuyOnSafePlatform(g, false);
+                        placeGuyOnSafePlatform(g, false, false, getHomeBand(g, 150));
                     }
                 }
+            }
+
+            function getHomeBand(guy, radius = 150) {
+                if (!boxBounds || typeof guy.homeRelY !== 'number') return null;
+                const centerY = boxBounds.top + guy.homeRelY;
+                return [
+                    Math.max(boxBounds.top + GUY_H + 2, centerY - radius),
+                    Math.min(boxBounds.bottom - 2, centerY + radius)
+                ];
             }
 
             function pointToSegDist(px, py, x1, y1, x2, y2) {
@@ -4079,14 +4876,17 @@
                 return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
             }
 
-            function pickSafePlatform(avoidX, avoidY, minDist = 140) {
-                if (platforms.length === 0) return null;
+            function pickSafePlatform(avoidX, avoidY, minDist = 140, visibleOnly = true, yBand = null) {
+                if (platforms.length === 0 || !boxBounds) return null;
                 let best = null;
                 let bestScore = -1;
                 const candidates = [];
+                const bandMin = yBand ? yBand[0] : (visibleOnly ? Math.max(28, boxBounds.top + GUY_H + 2) : boxBounds.top + GUY_H + 2);
+                const bandMax = yBand ? yBand[1] : (visibleOnly ? Math.min(vh - 8, boxBounds.bottom - 2) : boxBounds.bottom - 2);
+
                 for (let i = 0; i < platforms.length; i++) {
                     const p = platforms[i];
-                    if (p.y < 28 || p.y > vh - 8) continue;
+                    if (p.y < bandMin || p.y > bandMax) continue;
                     for (let f = 0.2; f <= 0.85; f += 0.3) {
                         const tx = p.x1 + (p.x2 - p.x1) * f;
                         if (isOutsideBox(tx, p.y) || isInsideExclusion(tx, p.y, 4)) continue;
@@ -4103,14 +4903,21 @@
                     const pool = (textOnly.length > 0 && Math.random() < 0.78) ? textOnly : candidates;
                     return pool[(Math.random() * pool.length) | 0];
                 }
-                return best;
+                // Fallback across full box if band/visible window had no match
+                if (best) return best;
+                if (yBand || visibleOnly) return pickSafePlatform(avoidX, avoidY, minDist, false, null);
+                return null;
             }
 
-            function placeGuyOnSafePlatform(guy, withEffect) {
-                const spot = pickSafePlatform(mx, my, 170);
+            function placeGuyOnSafePlatform(guy, withEffect, visibleOnly = false, yBand = null) {
+                const band = yBand || getHomeBand(guy, 150);
+                const spot = pickSafePlatform(mx, my, 150, visibleOnly, band);
                 if (!spot) return;
                 guy.x = spot.x;
                 guy.y = spot.y;
+                if (boxBounds && typeof guy.homeRelY !== 'number') {
+                    guy.homeRelY = spot.y - boxBounds.top;
+                }
                 guy.dir = Math.random() < 0.5 ? -1 : 1;
                 guy.vx = guy.dir * (34 + Math.random() * 18);
                 guy.vy = 0;
@@ -4128,15 +4935,17 @@
                 guy.deadTimer = 0;
                 guy.spawnGrace = 0.35;
                 guy.spawnFlash = withEffect ? 0.25 : 0;
-                if (withEffect) {
+                if (withEffect && guy.y >= -20 && guy.y <= vh + 20) {
                     spawnDust(guy.x, guy.y - 10, 9, 75, true);
                 }
             }
 
-            function createGuy(idx) {
+            function createGuy(idx, totalCount = 4) {
                 const g = {
                     variant: idx % HEADS.length,
                     x: 100, y: 100,
+                    homeRelY: null,
+                    homeRadius: 185,
                     vx: 40, vy: 0,
                     dir: idx % 2 === 0 ? 1 : -1,
                     onGround: true,
@@ -4157,20 +4966,37 @@
                     tilt: 0,
                     spin: 0
                 };
-                placeGuyOnSafePlatform(g, false);
+                // Distribute guys evenly from top to bottom of the content box so each stays in its own area
+                let band = null;
+                if (boxBounds && totalCount > 1) {
+                    const span = Math.max(80, boxBounds.height - GUY_H - 12);
+                    const y0 = boxBounds.top + GUY_H + 4 + (idx / totalCount) * span;
+                    const y1 = boxBounds.top + GUY_H + 4 + ((idx + 1) / totalCount) * span;
+                    band = [y0, y1];
+                }
+                placeGuyOnSafePlatform(g, false, false, band);
                 return g;
             }
 
             const guys = [];
 
             function computeJumpToPlatform(guy, fleeMode) {
-                if (platforms.length === 0) return null;
+                if (platforms.length === 0 || !boxBounds) return null;
                 const choices = [];
+                const homeY = typeof guy.homeRelY === 'number' ? (boxBounds.top + guy.homeRelY) : guy.y;
+                const curHomeDist = Math.abs(guy.y - homeY);
+                const maxRoam = fleeMode ? (guy.homeRadius + 85) : guy.homeRadius;
+
                 for (let i = 0; i < platforms.length; i++) {
                     const p = platforms[i];
                     if (p === guy.plat && !fleeMode) continue;
                     const dy = p.y - guy.y;
                     if (dy < -180 || dy > 200) continue;
+
+                    // Keep guys around their home spawn neighborhood (or guide them back toward it if far)
+                    const nextHomeDist = Math.abs(p.y - homeY);
+                    if (nextHomeDist > maxRoam && nextHomeDist >= curHomeDist) continue;
+
                     const targetX = Math.max(p.x1 + 14, Math.min(p.x2 - 14, guy.x + (fleeMode ? guy.dir * 120 : (Math.random() - 0.5) * 200)));
                     const dx = targetX - guy.x;
                     if (Math.abs(dx) > 250 || Math.hypot(dx, dy) < 24) continue;
@@ -4308,9 +5134,14 @@
                 },
                 onTabChange() {
                     setTimeout(() => {
+                        guys.length = 0;
                         scanLayout();
+                        // Trigger subtle materialize flash on the newly distributed guys
                         for (let i = 0; i < guys.length; i++) {
-                            placeGuyOnSafePlatform(guys[i], true);
+                            guys[i].spawnFlash = 0.22;
+                            if (guys[i].y >= 0 && guys[i].y <= vh) {
+                                spawnDust(guys[i].x, guys[i].y - 10, 7, 65, true);
+                            }
                         }
                     }, 90);
                 }
@@ -4318,6 +5149,7 @@
 
             function drawGuy(g, isDark, accentCSS, fgCSS, eyeCSS) {
                 if (g.deadTimer > 0) return;
+                if (g.y < -40 || g.y > vh + 40) return;
                 if (g.spawnFlash > 0 && Math.floor(g.spawnFlash * 42) % 2 === 1) return;
 
                 const head = HEADS[g.variant];
@@ -4419,11 +5251,11 @@
                     const g = guys[i];
                     g.animT += dt;
 
-                    // Handle respawn after explosion
+                    // Handle respawn after explosion (respawn right back in their home area)
                     if (g.deadTimer > 0) {
                         g.deadTimer -= dt;
                         if (g.deadTimer <= 0 && boxBounds && platforms.length > 0) {
-                            placeGuyOnSafePlatform(g, true);
+                            placeGuyOnSafePlatform(g, true, false, getHomeBand(g, 140));
                         }
                         continue;
                     }
@@ -4656,8 +5488,14 @@
                 const eyeCSS = isDark ? '#111114' : '#ffffff';
 
                 ctx.save();
+                const clipTop = Math.max(0, boxBounds.top);
+                const clipBottom = Math.min(vh, boxBounds.bottom);
+                if (clipBottom <= clipTop) {
+                    ctx.restore();
+                    return;
+                }
                 ctx.beginPath();
-                ctx.rect(boxBounds.left, boxBounds.top, boxBounds.width, boxBounds.height);
+                ctx.rect(boxBounds.left, clipTop, boxBounds.width, clipBottom - clipTop);
                 ctx.clip();
 
                 // Square explosion shockwaves
