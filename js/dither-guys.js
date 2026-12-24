@@ -181,6 +181,8 @@ export function initDitherGuys() {
         '#combinedCanvas',
         '#brainContainer',
         '.media-section',
+        '.turing-widget',
+        '#turingCanvas',
         'iframe',
         '#neuronPanel.visible'
     ].join(', ');

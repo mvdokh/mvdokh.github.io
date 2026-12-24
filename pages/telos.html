@@ -1,6 +1,14 @@
 <div class="content-box telos-page">
 <h2>Stuff</h2>
 
+    <h3 class="theme">Journal Club</h3>
+
+    <ul class="journal-club-list">
+        <li>
+            <a href="#" class="paper-link" onclick="openPaper('rotational-neural-dynamics'); return false;">Movement is governed by rotational neural dynamics in spinal motor networks</a>
+        </li>
+    </ul>
+
     <h3 class="theme">Bookshelf - Currently Reading</h3>
 
     <div class="bookshelf">
@@ -83,6 +91,60 @@
     <div class="quote">
     <p>"The art of not reading is a very important one. It consists in not taking an interest in whatever may be engaging the attention of the general public at any particular time. When some political or ecclesiastical pamphlet, or novel, or poem is making a great commotion, you should remember that he who writes for fools always finds a large public. A precondition for reading good books is not reading bad ones: for life is short."</p>
         <p class="attribution"><b>Arthur Schopenhauer</b> - Essays and Aphorisms</p>
+    </div>
+
+    <div class="turing-widget" id="turingWidget">
+        <div class="turing-header">
+            <div class="turing-title-group">
+                <span class="turing-title">Turing Morphogenesis</span>
+                <span class="turing-sub">Gray–Scott Reaction–Diffusion</span>
+            </div>
+            <span class="turing-step-count" id="turingStepCount">t = 0</span>
+        </div>
+
+        <div class="turing-toolbar">
+            <div class="turing-presets" role="group" aria-label="Morphogenesis presets">
+                <button type="button" class="turing-btn turing-preset-btn active" data-preset="coral">Coral</button>
+                <button type="button" class="turing-btn turing-preset-btn" data-preset="labyrinth">Labyrinth</button>
+                <button type="button" class="turing-btn turing-preset-btn" data-preset="mitosis">Mitosis</button>
+                <button type="button" class="turing-btn turing-preset-btn" data-preset="spots">Leopard</button>
+                <button type="button" class="turing-btn turing-preset-btn" data-preset="worms">Worms</button>
+                <button type="button" class="turing-btn turing-preset-btn" data-preset="waves">Waves</button>
+            </div>
+            <div class="turing-actions">
+                <button type="button" class="turing-btn" id="turingPauseBtn">Pause</button>
+                <button type="button" class="turing-btn" id="turingSeedBtn">Reseed</button>
+                <button type="button" class="turing-btn" id="turingClearBtn">Clear</button>
+                <button type="button" class="turing-btn" id="turingStyleBtn">View: Theme</button>
+            </div>
+        </div>
+
+        <div class="turing-canvas-wrap">
+            <canvas id="turingCanvas" aria-label="Interactive Turing morphogenesis reaction-diffusion simulation"></canvas>
+        </div>
+
+        <div class="turing-sliders">
+            <label class="turing-slider-group">
+                <span>feed <i>f</i></span>
+                <input type="range" id="turingFSlider" min="0.0100" max="0.0900" step="0.0005" value="0.0545">
+                <span class="turing-val" id="turingFVal">0.0545</span>
+            </label>
+            <label class="turing-slider-group">
+                <span>kill <i>k</i></span>
+                <input type="range" id="turingKSlider" min="0.0400" max="0.0700" step="0.0005" value="0.0620">
+                <span class="turing-val" id="turingKVal">0.0620</span>
+            </label>
+            <label class="turing-slider-group">
+                <span>brush</span>
+                <input type="range" id="turingBrushSlider" min="2" max="20" step="1" value="7">
+                <span class="turing-val" id="turingBrushVal">7px</span>
+            </label>
+        </div>
+
+        <div class="turing-footer">
+            <p class="turing-caption" id="turingCaption"><strong>Coral</strong> — Branching coral-like ridges expanding into open space</p>
+            <p class="turing-hint">drag to seed activator · right-drag / shift-drag to erase · ∂u/∂t = D<sub>u</sub>∇²u − uv² + f(1−u), ∂v/∂t = D<sub>v</sub>∇²v + uv² − (f+k)v</p>
+        </div>
     </div>
 
     <h3 class="theme">Human Nature & Society</h3>

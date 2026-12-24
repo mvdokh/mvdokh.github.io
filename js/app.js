@@ -3,6 +3,7 @@ import { initDitherGuys } from './dither-guys.js';
 import { initializeBrainViewer } from './brain-3d.js';
 import { initializeBrainSimulator } from './brain/simulator.js';
 import { initializeGlobe } from './globe.js';
+import { initializeTuringWidget } from './turing.js';
 
 let currentTab = 'intro';
 
@@ -106,6 +107,12 @@ export async function loadTab(tabName) {
             } catch (e) {
                 console.error('Brain viewer init error:', e);
             }
+        } else if (tabName === 'telos') {
+            try {
+                initializeTuringWidget();
+            } catch (e) {
+                console.error('Turing widget init error:', e);
+            }
         } else if (tabName === 'globe') {
             try {
                 initializeGlobe();
@@ -125,8 +132,59 @@ export async function loadTab(tabName) {
     }
 }
 
+// Load a Journal Club paper page inside the Stuff tab
+export async function openPaper(slug) {
+    try {
+        if (window.brainSimulatorCleanup) {
+            window.brainSimulatorCleanup();
+            window.brainSimulatorCleanup = null;
+        }
+        if (window.loadTabCleanup) {
+            window.loadTabCleanup();
+            window.loadTabCleanup = null;
+        }
+        if (window.ditherActivity) {
+            window.ditherActivity.setNeuralRate(0);
+            window.ditherActivity.onTabChange();
+        }
+
+        document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+        const stuffLink = document.getElementById('telos-tab');
+        if (stuffLink) stuffLink.classList.add('active');
+
+        const contentEl = document.getElementById('content');
+        contentEl.innerHTML = '<div class="content-box"><div class="loading">Loading...</div></div>';
+
+        const response = await fetch(`pages/journal-club/${slug}.html?v=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to load paper page');
+
+        const html = await response.text();
+        contentEl.innerHTML = html;
+        window.scrollTo(0, 0);
+
+        if (window.triggerGlassShimmer) {
+            requestAnimationFrame(() => window.triggerGlassShimmer());
+        }
+        if (window.ditherGuys) {
+            requestAnimationFrame(() => {
+                window.ditherGuys.onTabChange('journal-club');
+            });
+        }
+
+        currentTab = `paper:${slug}`;
+    } catch (error) {
+        console.error('Error loading paper:', slug, error);
+        document.getElementById('content').innerHTML = `
+            <div class="content-box">
+                <p>Error loading paper: ${error.message}</p>
+            </div>
+        `;
+    }
+}
+
 // Expose handlers for inline nav/toggle triggers
 window.loadTab = loadTab;
+window.openPaper = openPaper;
 window.toggleDarkMode = toggleDarkMode;
 window.initializeBrainSimulator = initializeBrainSimulator;
 

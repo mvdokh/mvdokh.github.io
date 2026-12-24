@@ -4,6 +4,88 @@
     font-weight: bold;
 }
 
+.journal-club-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.journal-club-list li {
+    line-height: 1.5;
+}
+
+.paper-link,
+.paper-external-link,
+.paper-back-link {
+    color: var(--link-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.paper-link {
+    font-size: 14px;
+}
+
+.paper-link:hover,
+.paper-external-link:hover,
+.paper-back-link:hover {
+    opacity: 0.78;
+}
+
+.paper-back-link {
+    display: inline-block;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.paper-page-title {
+    font-size: 17px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.paper-page-meta {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+body.dark-mode .paper-page-meta {
+    color: #a6a6ae;
+}
+
+.paper-notes-placeholder {
+    padding: 16px 18px;
+    background: var(--glass-sub-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+}
+
+.paper-placeholder-label {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.paper-placeholder-text {
+    font-size: 13px;
+    color: #666;
+    font-style: italic;
+    margin: 0;
+}
+
+body.dark-mode .paper-placeholder-text {
+    color: #9e9ea8;
+}
+
 h3.theme {
     font-size: 14px;
     margin: 25px 0 12px 0;
@@ -144,4 +226,194 @@ body.dark-mode .book-cover {
 
 body.dark-mode .book-author {
     color: #a6a6ae;
+}
+
+/* ============================================================
+   Turing Morphogenesis Interactive Widget
+   ============================================================ */
+.turing-widget {
+    margin: 22px 0 26px 0;
+    padding: 9px 10px;
+    background: var(--glass-sub-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+}
+
+.turing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 7px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgba(120, 120, 128, 0.45);
+}
+
+.turing-title-group {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.turing-title {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+}
+
+.turing-sub {
+    font-size: 11px;
+    color: #666;
+}
+
+body.dark-mode .turing-sub {
+    color: #9e9ea8;
+}
+
+.turing-step-count {
+    font-size: 11px;
+    color: #666;
+    font-variant-numeric: tabular-nums;
+}
+
+body.dark-mode .turing-step-count {
+    color: #9e9ea8;
+}
+
+.turing-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 7px;
+}
+
+.turing-presets,
+.turing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.turing-btn {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--glass-header-bg);
+    color: var(--text-color);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.turing-btn:hover {
+    background: var(--active-bg);
+    border-color: rgba(120, 120, 128, 0.7);
+}
+
+.turing-btn.active {
+    font-weight: bold;
+    background: var(--text-color);
+    color: var(--bg-color);
+    border-color: var(--text-color);
+}
+
+body.dark-mode .turing-btn:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.turing-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    overflow: hidden;
+    background: #101014;
+    line-height: 0;
+}
+
+#turingCanvas {
+    display: block;
+    width: 100%;
+    height: 460px;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.turing-sliders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(120, 120, 128, 0.35);
+}
+
+@media (max-width: 640px) {
+    .turing-sliders {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+}
+
+.turing-slider-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.turing-slider-group > span:first-child {
+    white-space: nowrap;
+    color: #555;
+    min-width: 42px;
+}
+
+body.dark-mode .turing-slider-group > span:first-child {
+    color: #b0b0ba;
+}
+
+.turing-slider-group input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    accent-color: var(--text-color);
+    cursor: pointer;
+    border-radius: 0;
+}
+
+.turing-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+    min-width: 44px;
+    text-align: right;
+}
+
+.turing-footer {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.turing-caption {
+    font-size: 11.5px;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.turing-hint {
+    font-size: 10.5px;
+    color: #666;
+    margin: 0;
+    line-height: 1.4;
+}
+
+body.dark-mode .turing-hint {
+    color: #9696a0;
 }
