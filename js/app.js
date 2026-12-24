@@ -5,6 +5,11 @@ import { initializeBrainSimulator } from './brain/simulator.js';
 import { initializeGlobe } from './globe.js';
 import { initializeTuringWidget } from './turing.js';
 
+// Papers with interactive figures: slug -> module exporting init()
+const PAPER_MODULES = {
+    'rotational-neural-dynamics': () => import('./journal-club/rotational-neural-dynamics.js')
+};
+
 let currentTab = 'intro';
 
 // Apple-glass interactive specular sheen + shimmer sweep
@@ -172,6 +177,15 @@ export async function openPaper(slug) {
         }
 
         currentTab = `paper:${slug}`;
+
+        if (PAPER_MODULES[slug]) {
+            try {
+                const paper = await PAPER_MODULES[slug]();
+                await paper.init();
+            } catch (e) {
+                console.error('Paper figures init error:', e);
+            }
+        }
     } catch (error) {
         console.error('Error loading paper:', slug, error);
         document.getElementById('content').innerHTML = `

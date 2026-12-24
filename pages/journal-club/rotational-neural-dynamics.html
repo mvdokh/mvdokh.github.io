@@ -1,14 +1,156 @@
-<div class="content-box telos-page paper-page">
+<div class="content-box telos-page paper-page" id="jcRotational">
     <a href="#" class="paper-back-link" onclick="loadTab('telos'); return false;">&larr; Back to Stuff</a>
 
     <h2 class="paper-page-title">Movement is governed by rotational neural dynamics in spinal motor networks</h2>
     <p class="paper-page-meta">
-        Henrik Lind&eacute;n, Peter C. Petersen, Mikkel Vestergaard &amp; Rune W. Berg &middot; <i>Nature</i> (2022) &middot;
+        Henrik Lind&eacute;n, Peter C. Petersen, Mikkel Vestergaard &amp; Rune W. Berg &middot; <i>Nature</i> 610, 526&ndash;531 (2022) &middot;
         <a href="https://www.nature.com/articles/s41586-022-05293-w" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
     </p>
 
-    <div class="paper-notes-placeholder">
-        <p class="paper-placeholder-label">Notes &amp; Discussion</p>
-        <p class="paper-placeholder-text">Placeholder &mdash; write-up coming soon.</p>
+    <h3 class="theme">Summary</h3>
+    <p>Rhythmic movements such as walking and scratching are produced by circuits in the spinal cord. Flexor and extensor muscles take turns, so these circuits are often drawn as groups of neurons that also take turns. The authors recorded many spinal neurons at once in the turtle and found a different pattern: the neurons are active one after another, covering every phase of the cycle. Seen as a whole, the population moves around a loop, which the paper calls a rotation.</p>
+    <p>They then built a network model that produces this pattern. It has randomly connected excitatory and inhibitory neurons, and no neuron in it is rhythmic by itself. A constant input makes the network oscillate. The model is called the balanced sequence generator, or BSG.</p>
+
+    <h3 class="theme">What they recorded</h3>
+    <p>The recordings come from the lumbar spinal cord of four turtles (five datasets), in a preparation where the cord is isolated from the brain and the motor nerves can be measured directly. In the example in the paper, 214 neurons were recorded during rhythmic scratching.</p>
+    <p>In arbitrary order, the activity looks disorganized. When the neurons are sorted by when they fire relative to a motor nerve, a continuous diagonal sequence appears. The authors also used principal component analysis (PCA), which finds the few directions that capture most of the variation across all the neurons. Plotting the first two components against each other gives a loop.</p>
+    <p>The figure below compares the two ideas using made-up neurons. With alternation there are two groups, and the population moves back and forth along a line. With rotation the phases are spread evenly, and the population moves around a circle.</p>
+
+    <div class="jc-widget" id="jcPhase">
+        <div class="jc-head"><span class="jc-title">Alternation and rotation</span><span class="jc-sub">simulated example, 48 neurons</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Population pattern">
+                <button type="button" class="turing-btn" data-pattern="alternation" aria-pressed="false">Alternation</button>
+                <button type="button" class="turing-btn active" data-pattern="rotation" aria-pressed="true">Rotation</button>
+            </div>
+            <div class="jc-group" role="group" aria-label="Neuron order">
+                <button type="button" class="turing-btn active" data-order="unsorted" aria-pressed="true">Unsorted</button>
+                <button type="button" class="turing-btn" data-order="sorted" aria-pressed="false">Sorted by phase</button>
+            </div>
+            <button type="button" class="turing-btn" data-pause>Pause</button>
+        </div>
+        <div class="jc-grid jc-grid-wide">
+            <figure><canvas data-c="raster" role="img" aria-label="Firing rate of each neuron over time"></canvas><figcaption>Firing rates. Each row is a neuron, brighter is faster.</figcaption></figure>
+            <figure><canvas data-c="pc" role="img" aria-label="Population activity in two dimensions"></canvas><figcaption>The same activity in two dimensions.</figcaption></figure>
+        </div>
     </div>
+
+    <p>The paper measures this difference with a quantity called tangling. It is high when a trajectory passes through nearby points while heading in different directions:</p>
+    <div class="jc-eq">\[ Q(t) = \max_{t'} \frac{\lVert \dot{\mathbf r}(t) - \dot{\mathbf r}(t') \rVert^2}{\lVert \mathbf r(t) - \mathbf r(t') \rVert^2 + \varepsilon} \]</div>
+    <p>Here \(\mathbf r(t)\) is the state of the population at time \(t\), \(\dot{\mathbf r}(t)\) is its velocity, and \(\varepsilon\) is a small constant that prevents division by zero. Back-and-forth motion is tangled because the path crosses the same points in opposite directions. In the example recording, the nerves were more tangled than the neurons more than 96% of the time.</p>
+
+    <h3 class="theme">The model</h3>
+    <p>The model has 200 neurons, 100 excitatory and 100 inhibitory. Each neuron receives input from 10 randomly chosen excitatory neurons and 10 randomly chosen inhibitory ones, with equal and opposite weights. This is the balance in the name: excitation and inhibition onto each neuron cancel on average. Each neuron \(i\) follows</p>
+    <div class="jc-eq">\[ \tau \frac{dV_i}{dt} = -V_i + \sum_{j=1}^{N} W_{ij}\, r_j + I_e \]</div>
+    <dl class="jc-terms">
+        <dt>\(V_i\)</dt><dd>the state of neuron \(i\), similar to a membrane potential</dd>
+        <dt>\(-V_i\)</dt><dd>the leak, which pulls the state back to zero without input</dd>
+        <dt>\(W_{ij}\)</dt><dd>the weight from neuron \(j\) onto neuron \(i\). Only 20 of the 200 terms in the sum are nonzero</dd>
+        <dt>\(r_j\)</dt><dd>the firing rate of neuron \(j\), in Hz</dd>
+        <dt>\(I_e\)</dt><dd>the external drive, which is constant and shared by all neurons, plus noise</dd>
+        <dt>\(\tau\)</dt><dd>the time constant, 50 ms, which combines membrane and synaptic timescales</dd>
+    </dl>
+    <p>The time constant sets how quickly a neuron follows its input. For one neuron starting at zero with a fixed input \(I\),</p>
+    <div class="jc-eq">\[ V(t) = I\left(1 - e^{-t/\tau}\right), \]</div>
+    <p>so after a time \(\tau\) it has covered about 63% of the distance to its new value.</p>
+    <p>The state is converted to a firing rate by an S-shaped function centered at \(V^* = 20\), with \(V_{\max} = 50\):</p>
+    <div class="jc-eq">\[ r(V) = \begin{cases} V^* + V^* \tanh\!\left[\dfrac{g\,(V - V^*)}{V^*}\right] & V \le V^* \\[2ex] V^* + V_{\max} \tanh\!\left[\dfrac{g\,(V - V^*)}{V_{\max}}\right] & V > V^* \end{cases} \]</div>
+    <p>The gain \(g\) is the slope at the center, where the curve is steepest. At low drive a neuron sits on the flat part and barely responds to changes in its input. At a drive of 20 it sits on the steep part, so the neurons affect each other more strongly.</p>
+
+    <h3 class="theme">Eigenmodes and eigenvalues</h3>
+    <p>With 200 neurons all connected to one another, it is hard to follow each one. An eigenmode is a pattern of activity across the whole network that keeps its form when it passes through the connections. For a weight matrix \(W\), it satisfies</p>
+    <div class="jc-eq">\[ W \mathbf v = \lambda \mathbf v \]</div>
+    <p>The vector \(\mathbf v\) is the eigenmode, with one entry per neuron. The number \(\lambda\) is its eigenvalue: passing the pattern through the network multiplies it by \(\lambda\). A network of 200 neurons has 200 eigenvalues, and small changes in activity can be described as a sum of these modes, each evolving independently.</p>
+    <p>To see how a mode evolves, take a small deviation \(\delta \mathbf V\) from the steady state. If every neuron has the same slope \(s = r'(V)\), the model becomes</p>
+    <div class="jc-eq">\[ \tau \frac{d\,\delta \mathbf V}{dt} = \left(-\mathbb 1 + sW\right)\delta \mathbf V, \qquad \delta \mathbf V(t) = \mathrm{Re}\!\left[\, c\,\mathbf v\, e^{(s\lambda - 1)\,t/\tau} \right] \]</div>
+    <p>where \(\mathbb 1\) is the identity matrix and \(c\) is the starting size. The eigenvalue can be a complex number, \(\lambda = \mathrm{Re}\,\lambda + i\,\mathrm{Im}\,\lambda\). Its two parts do different things:</p>
+    <div class="jc-eq">\[ \underbrace{e^{(s\,\mathrm{Re}\,\lambda - 1)\,t/\tau}}_{\text{growth or decay}} \;\times\; \underbrace{e^{\,i\, s\,\mathrm{Im}\,\lambda\; t/\tau}}_{\text{rotation}} \]</div>
+    <ul class="jc-list">
+        <li><b>The real axis is growth or decay.</b> It describes how strongly the pattern feeds back onto itself. The leak removes activity at a rate of 1, so the pattern decays when \(s\,\mathrm{Re}\,\lambda < 1\) and grows when \(s\,\mathrm{Re}\,\lambda > 1\). The boundary at 1 is the stability line.</li>
+        <li><b>The imaginary axis is rotation.</b> If it is zero, the pattern only grows or shrinks. If it is not zero, the pattern cycles, and a larger value cycles faster. The frequency is
+            <div class="jc-eq">\[ f \approx \frac{s\,\lvert\mathrm{Im}\,\lambda\rvert}{2\pi\tau} \]</div></li>
+    </ul>
+    <p>Because \(W\) contains only real numbers, complex eigenvalues come in mirrored pairs, \(a \pm bi\). The two members of a pair together describe one oscillation.</p>
+    <p>For a complex mode, each entry of \(\mathbf v\) is also complex. Its size says how strongly that neuron takes part, and its angle says when in the cycle the neuron is active. Many neurons with different angles make a sequence.</p>
+    <p>In the figure below, drag the point or use the sliders to choose an eigenvalue. The middle panel uses the leading eigenmode of a 200-neuron network, with one dot per neuron. A neuron's activity is the horizontal position of its dot, and one neuron is traced on the right.</p>
+
+    <div class="jc-widget" id="jcMode">
+        <div class="jc-head"><span class="jc-title">One eigenvalue, one mode</span><span class="jc-sub">shown at half speed</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Eigenvalue examples">
+                <button type="button" class="turing-btn" data-ev="0.7,0">Decay</button>
+                <button type="button" class="turing-btn" data-ev="0.92,0.5">Decaying rotation</button>
+                <button type="button" class="turing-btn" data-ev="1,0.5">On the line</button>
+                <button type="button" class="turing-btn" data-ev="1.05,0.5">Growing rotation</button>
+                <button type="button" class="turing-btn" data-ev="1.1,0">Growth</button>
+            </div>
+            <button type="button" class="turing-btn" data-pause>Pause</button>
+        </div>
+        <div class="jc-grid jc-grid-3">
+            <figure><canvas data-c="plane" class="jc-drag" role="img" aria-label="Complex plane with a movable eigenvalue"></canvas><figcaption>Eigenvalue \(s\lambda\). The dashed line is the stability line.</figcaption></figure>
+            <figure><canvas data-c="mode" role="img" aria-label="Eigenmode with one dot per neuron"></canvas><figcaption>Eigenmode. <span class="jc-key jc-e"></span>excitatory <span class="jc-key jc-i"></span>inhibitory</figcaption></figure>
+            <figure><canvas data-c="trace" role="img" aria-label="Activity of one neuron over time"></canvas><figcaption>Activity of the marked neuron.</figcaption></figure>
+        </div>
+        <div class="turing-sliders">
+            <label class="turing-slider-group"><span>real</span><input type="range" data-s="re" min="0" max="1.4" step="0.01" value="1"><span class="turing-val" data-v="re"></span></label>
+            <label class="turing-slider-group"><span>imaginary</span><input type="range" data-s="im" min="0" max="1" step="0.01" value="0.5"><span class="turing-val" data-v="im"></span></label>
+            <label class="turing-slider-group"><span>&tau; (ms)</span><input type="range" data-s="tau" min="10" max="100" step="1" value="50"><span class="turing-val" data-v="tau"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+
+    <h3 class="theme">How the rhythm starts</h3>
+    <p>For a random balanced matrix like this one, the eigenvalues fill a rough disc around zero. The weights are scaled so that the disc has a radius of about 1. Raising the drive moves the neurons to a steeper part of the firing-rate curve, which increases \(s\) and stretches the whole disc outward. When the rightmost eigenvalue crosses the stability line, its mode starts to grow.</p>
+    <p>If that eigenvalue has an imaginary part, the growing pattern rotates and the network oscillates. The growth does not continue forever, because the firing-rate curve flattens at both ends. The activity settles into a loop of steady size. If the rightmost eigenvalue is real, this mechanism does not produce a rotation. The authors therefore used only random networks whose leading eigenvalue had a nonzero imaginary part.</p>
+    <p>The figure below runs the model in the browser with the published parameters. At a drive of 20 it oscillates. Lowering the drive below about 13 moves the leading pair back across the line, and the rhythm fades.</p>
+
+    <div class="jc-widget" id="jcNet">
+        <div class="jc-head"><span class="jc-title">Balanced sequence generator</span><span class="jc-sub">live simulation, 200 neurons</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Neuron order">
+                <button type="button" class="turing-btn" data-order="unsorted" aria-pressed="false">Unsorted</button>
+                <button type="button" class="turing-btn active" data-order="sorted" aria-pressed="true">Sorted by phase</button>
+            </div>
+            <div class="jc-group">
+                <button type="button" class="turing-btn" data-reset>Reset</button>
+                <button type="button" class="turing-btn" data-pause>Pause</button>
+            </div>
+        </div>
+        <div class="turing-sliders jc-sliders-top">
+            <label class="turing-slider-group"><span>drive</span><input type="range" data-s="drive" min="0" max="28" step="0.5" value="20"><span class="turing-val" data-v="drive"></span></label>
+            <label class="turing-slider-group"><span>gain <i>g</i></span><input type="range" data-s="gain" min="0.9" max="1.4" step="0.01" value="1.2"><span class="turing-val" data-v="gain"></span></label>
+            <label class="turing-slider-group"><span>brake / speed</span><input type="range" data-s="speed" min="-0.15" max="0.15" step="0.05" value="0"><span class="turing-val" data-v="speed"></span></label>
+        </div>
+        <div class="jc-grid jc-grid-3">
+            <figure><canvas data-c="curve" role="img" aria-label="Firing rate curve with the current operating point"></canvas><figcaption>Firing-rate curve. The line shows the slope \(s\) at the current drive.</figcaption></figure>
+            <figure><canvas data-c="spec" role="img" aria-label="Eigenvalues of the network in the complex plane"></canvas><figcaption>Eigenvalues \(s\lambda\). Hover over a point for its values.</figcaption></figure>
+            <figure><canvas data-c="pc" role="img" aria-label="Population activity on the first two principal components"></canvas><figcaption>Population activity on the first two PCs.</figcaption></figure>
+        </div>
+        <figure><canvas data-c="raster" class="jc-tall" role="img" aria-label="Firing rates of 200 neurons and two model nerves over the last six seconds"></canvas><figcaption>Firing rates over the last 6 seconds (dark is 0 Hz, white is 50 Hz or more), with two model nerves below.</figcaption></figure>
+        <p class="jc-read" data-read></p>
+    </div>
+    <p class="jc-note">Drive is \(I_e\), and gain is \(g\) for all neurons. The brake / speed slider raises the gain of one tenth of the neurons and lowers it for another tenth, as described below. The eigenvalues assume every neuron sits at \(V = I_e\), so the predicted frequency is an approximation. The model nerves are drawn as noise whose size follows the readout.</p>
+
+    <h3 class="theme">From rotation to alternating muscles</h3>
+    <p>The muscles still alternate even though the neurons do not. In the model, each motor nerve listens to neurons from one part of the cycle. A nerve is excited by excitatory neurons near its own phase \(\theta\) and inhibited by inhibitory neurons near the opposite phase:</p>
+    <div class="jc-eq">\[ \sigma(t) = \Big[ \sum_i M_i\, r_i(t) \Big]_+ \]</div>
+    <p>Here \(\sigma\) is the strength of the nerve output, \(M_i\) is the readout weight (positive for excitatory neurons and negative for inhibitory ones), and \([\,\cdot\,]_+\) sets negative values to zero. The flexor reads from \(\theta = \pi/2\) and the extensor from \(\theta = -\pi/2\). These are half a cycle apart, so their outputs alternate.</p>
+
+    <h3 class="theme">What the model accounts for</h3>
+    <ul class="jc-list">
+        <li><b>Force.</b> Raising the gain of all neurons together makes the loop larger and the nerve output stronger, while the frequency stays about the same. The recordings show a related pattern: trials with a larger loop had stronger nerve activity (\(R^2 = 0.67\) in the example shown).</li>
+        <li><b>Speed.</b> Some neurons shift the imaginary part of the leading eigenvalue when their gain changes. Those that raise the frequency are called speed cells, and those that lower it are called brake cells. Raising one group and lowering the other changed the model's rhythm from 0.5 to 0.9 Hz with a similar loop size. Both groups contain excitatory and inhibitory neurons, and a cell's role comes from its place in the network.</li>
+        <li><b>Different movements.</b> Changing the gain of a subset of neurons shifts the phases and gives a different nerve pattern from the same network. The authors compared two kinds of scratching, pocket and rostral. The overlap between the population activity in the two behaviours was 0.49 in the model and 0.34 in the recordings, where 1 means the same subspace.</li>
+        <li><b>Missing bursts.</b> Sometimes a nerve skips a burst while the rhythm continues, which is called a deletion. In the model, a brief change in the trajectory can remove a burst from one nerve. This does not require separate circuits for rhythm and pattern.</li>
+    </ul>
+
+    <h3 class="theme">Assumptions and open questions</h3>
+    <ul class="jc-list">
+        <li>The wiring of the real circuit is not known. Random connectivity was chosen as a simple starting point, and the authors note that other architectures could also produce rotation.</li>
+        <li>The model leaves out sensory feedback from the muscles, specific cell types, and intrinsic cellular properties. The authors do not rule out a role for these.</li>
+        <li>The model predicts that some inhibitory neurons should be able to change the speed of the rhythm. The paper proposes this as something to test in experiments.</li>
+        <li>The eigenvalue analysis describes small changes around a steady state. It explains when a rhythm starts and roughly how fast it is. The final size and shape depend on the full nonlinear model.</li>
+    </ul>
+
+    <p class="jc-note">The simulation follows the paper's Methods and the authors' <a href="https://github.com/BergLab/BSG" target="_blank" rel="noopener noreferrer" class="paper-external-link">published code</a>.</p>
 </div>
