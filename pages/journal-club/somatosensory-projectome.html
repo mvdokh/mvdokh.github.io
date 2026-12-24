@@ -1,0 +1,212 @@
+<div class="content-box telos-page paper-page" id="jcProjectome">
+    <a href="#" class="paper-back-link" onclick="loadTab('telos'); return false;">&larr; Back to Stuff</a>
+
+    <h2 class="paper-page-title">Single-neuron projectome reveals organization of somatosensory ascending pathways in the mouse brain</h2>
+    <p class="paper-page-meta">
+        Wen-Qun Ding, Wei Song, Xiaoxue Shi, Zhao Feng, &hellip;, Anan Li, Xiaofei Wang, Juan Deng &amp; Yan-Gang Sun &middot; <i>Neuron</i> 113 (2025) &middot;
+        <a href="https://doi.org/10.1016/j.neuron.2025.03.007" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+
+    <h3 class="theme">Summary</h3>
+    <p>Touch, temperature, pain and itch signals from the body are processed in the spinal cord and then sent to the brain by spinal projection neurons (SPNs). Earlier work traced many of these routes, but mostly by labeling large groups of neurons at once. That shows which regions receive input, but not whether one neuron reaches several of them.</p>
+    <p>The authors traced the full axons of 785 SPNs in the upper spinal cord of mice. They also traced 1,464 central relay neurons, the brain neurons that receive direct input from the spinal cord and pass it on. A map of where individual neurons send their axons is called a projectome.</p>
+    <p>The SPNs fell into 19 subtypes based on their targets, and a single SPN reached 15 brain areas on average. The pathways were a mixture of three patterns: parallel (separate routes), divergent (one neuron to many areas) and convergent (many neuron types to one area).</p>
+
+    <h3 class="theme">Background</h3>
+    <p>The gray matter of the spinal cord is divided into layers called laminae. Laminae 1 to 6 make up the dorsal horn, where sensory fibers from the body arrive. In general, the superficial laminae receive much of the pain, temperature and itch input, and the deeper laminae receive touch along with mixed signals. The white matter around it carries axons up and down the cord, and it also contains some SPN cell bodies.</p>
+    <p>The study covers segments C1 to C4, at the top of the cord, which serve the neck and nearby regions. They were chosen because they are close to the brain and small enough to sample well.</p>
+    <dl class="jc-terms">
+        <dt>SPN</dt><dd>spinal projection neuron, with its cell body in the cord and its axon in the brain</dd>
+        <dt>Relay neuron</dt><dd>a brain neuron that receives direct spinal input</dd>
+        <dt>Ipsilateral</dt><dd>on the same side as the cell body</dd>
+        <dt>Contralateral</dt><dd>on the opposite side</dd>
+        <dt>First-order thalamus</dt><dd>nuclei driven mainly by input from the senses, such as VPL and VPM</dd>
+        <dt>Higher-order thalamus</dt><dd>nuclei driven largely by the cortex, such as PO and MD</dd>
+    </dl>
+
+    <h3 class="theme">How the neurons were traced</h3>
+    <p><b>Labeling a few neurons at a time.</b> If too many neurons glow, their axons overlap and cannot be told apart. The authors used two viruses so that only a sparse set was labeled.</p>
+    <ul class="jc-list">
+        <li><b>SPNs.</b> A virus carrying the enzyme Cre was injected into brain targets at a low dose. Axon endings there took it up and carried it back to the cell body. A second virus in the spinal cord made a fluorescent protein only in cells containing Cre.</li>
+        <li><b>Relay neurons.</b> The Cre virus was injected into the spinal cord. This type crosses the synapse to the next neuron, so Cre reached brain neurons with spinal input. The second virus was then injected into the brain region of interest.</li>
+    </ul>
+    <p><b>Imaging.</b> The brain and cord were sliced and imaged in one continuous process called fluorescence micro-optical sectioning tomography (fMOST). Each sample gave about 14,000 image planes and 15 to 20 terabytes of data, with a resolution of about 0.3 &micro;m within a plane and 1 &micro;m between planes. Electron microscopy resolves individual synapses, but the amount of data makes it impractical for following axons across a whole mouse brain.</p>
+    <p><b>Tracing.</b> Software called Fast Neurite Tracer proposed a path and a person confirmed or corrected it. Two people traced each neuron separately and a third merged the results. The neurons were then aligned to a standard mouse brain atlas so they could be compared across animals. The SPNs came from 53 mice.</p>
+
+    <h3 class="theme">One neuron, many targets</h3>
+    <p>Most SPNs sent branches to two or more of the five major divisions studied: thalamus, hypothalamus, midbrain, pons and medulla. About 32% (250 of 785) reached all five. The number of smaller target areas ranged from 1 to 46. A few SPNs sent an axon directly to the cortex, which had not been reported before.</p>
+    <p>The figure below shows a selection of subtypes from the paper. Pick one to see its main targets. The left half is the side opposite the cell body and the right half is the same side.</p>
+
+    <div class="jc-widget" id="jcPaths">
+        <div class="jc-head"><span class="jc-title">Pathway explorer</span><span class="jc-sub">schematic, main targets only</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Spinal projection neuron subtype">
+                <button type="button" class="turing-btn active" data-cell="S1" aria-pressed="true">S1</button>
+                <button type="button" class="turing-btn" data-cell="S4" aria-pressed="false">S4</button>
+                <button type="button" class="turing-btn" data-cell="S8" aria-pressed="false">S8</button>
+                <button type="button" class="turing-btn" data-cell="S9" aria-pressed="false">S9</button>
+                <button type="button" class="turing-btn" data-cell="S10" aria-pressed="false">S10</button>
+                <button type="button" class="turing-btn" data-cell="S12" aria-pressed="false">S12</button>
+                <button type="button" class="turing-btn" data-cell="S14" aria-pressed="false">S14</button>
+                <button type="button" class="turing-btn" data-cell="S15" aria-pressed="false">S15</button>
+                <button type="button" class="turing-btn" data-cell="S16" aria-pressed="false">S16</button>
+                <button type="button" class="turing-btn" data-cell="S17" aria-pressed="false">S17</button>
+                <button type="button" class="turing-btn" data-cell="S19" aria-pressed="false">S19</button>
+            </div>
+            <div class="jc-group" role="group" aria-label="Relay neuron subtype">
+                <button type="button" class="turing-btn" data-cell="TH_1" aria-pressed="false">TH_1</button>
+                <button type="button" class="turing-btn" data-cell="TH_4" aria-pressed="false">TH_4</button>
+                <button type="button" class="turing-btn" data-cell="TH_7" aria-pressed="false">TH_7</button>
+                <button type="button" class="turing-btn" data-cell="PB_1" aria-pressed="false">PB_1</button>
+                <button type="button" class="turing-btn" data-cell="PB_3" aria-pressed="false">PB_3</button>
+                <button type="button" class="turing-btn" data-cell="PB_6" aria-pressed="false">PB_6</button>
+                <button type="button" class="turing-btn" data-cell="SCm_1" aria-pressed="false">SCm_1</button>
+                <button type="button" class="turing-btn" data-cell="SCm_2" aria-pressed="false">SCm_2</button>
+                <button type="button" class="turing-btn" data-cell="SCm_3" aria-pressed="false">SCm_3</button>
+            </div>
+        </div>
+        <figure><canvas data-c="map" style="height: 440px" role="img" aria-label="Schematic of the main targets of the chosen subtype on each side of the brain"></canvas><figcaption>The white dot is the cell body. S subtypes are spinal, and TH, PB and SCm subtypes are relay neurons. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>opposite side</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>same side</span></figcaption></figure>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+    <p class="jc-note">Targets were read from the paper's text and figures. Weaker projections are left out. Abbreviations are listed at the end of the page.</p>
+
+    <h3 class="theme">Sorting neurons into subtypes</h3>
+    <p>Each neuron can be written as a list of numbers, one per brain area, saying how strongly it reaches that area. For SPNs, the strength in area \(j\) depends on the number of axon terminals \(n_j\) there:</p>
+    <div class="jc-eq">\[ s_j = \ln(n_j + 1) \]</div>
+    <p>The logarithm keeps a few very dense projections from outweighing everything else, and adding 1 keeps areas with no terminals at zero. The distance between neurons \(a\) and \(b\) is the ordinary straight-line distance:</p>
+    <div class="jc-eq">\[ d(a, b) = \sqrt{\sum_j \left(s_j^{(a)} - s_j^{(b)}\right)^2} \]</div>
+    <p>Hierarchical clustering starts with every neuron in its own group and keeps merging the two closest groups until one is left. The authors used Ward's method, which picks the merge that adds the least spread within groups. For groups \(A\) and \(B\) with averages \(\mu_A\) and \(\mu_B\), the added spread is</p>
+    <div class="jc-eq">\[ \Delta(A, B) = \frac{|A|\,|B|}{|A| + |B|}\,\lVert \mu_A - \mu_B \rVert^2 \]</div>
+    <p>The merges form a tree, and cutting the tree at some height gives the subtypes. The figure runs this method on 40 simulated neurons made from four types, A to D. Change where the tree is cut, or cluster the raw counts to see what the logarithm does.</p>
+
+    <div class="jc-widget" id="jcCluster">
+        <div class="jc-head"><span class="jc-title">Clustering by projection pattern</span><span class="jc-sub">40 simulated neurons</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Innervation strength">
+                <button type="button" class="turing-btn active" data-scale="log" aria-pressed="true">ln(n + 1)</button>
+                <button type="button" class="turing-btn" data-scale="raw" aria-pressed="false">Raw counts</button>
+            </div>
+            <button type="button" class="turing-btn" data-new>New neurons</button>
+        </div>
+        <figure><canvas data-c="heat" style="height: 380px" role="img" aria-label="Clustering tree beside a heat map of innervation strength"></canvas><figcaption>Each row is a neuron and each column a target area. Brighter means stronger. Left: the tree, with merges above the cut in white. Right: the type each neuron was made from, which the method does not see.</figcaption></figure>
+        <div class="turing-sliders jc-one">
+            <label class="turing-slider-group"><span>clusters</span><input type="range" data-s="k" min="1" max="8" step="1" value="4"><span class="turing-val" data-v="k"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+    <p class="jc-note">The simulated types are simplified and are not the paper's subtypes. The number of clusters depends on where the tree is cut, so it is partly a choice.</p>
+
+    <h3 class="theme">The 19 spinal subtypes</h3>
+    <p>The authors first split the SPNs by whether they reach the diencephalon (thalamus and hypothalamus), then clustered each group.</p>
+    <ul class="jc-list">
+        <li><b>S1 to S11 reach the diencephalon.</b> Most connect to both first-order and higher-order thalamus, and some prefer one. S4 favors first-order nuclei and S10 favors higher-order nuclei.</li>
+        <li><b>S12 to S19 do not.</b> They end in the midbrain, pons, medulla or cerebellum. Several match known tracts: S12 the spinoreticular, S16 the spinocerebellar and S19 the spinomesencephalic tract.</li>
+        <li><b>Most subtypes cross to the opposite side.</b> S12, S13 and S14 stay on the same side, and S15 and S18 project to both.</li>
+        <li><b>The parabrachial nucleus (PB) receives three separate patterns.</b> S14 reaches it on the same side, S17 on the opposite side and S15 on both. The bilateral neurons sit mostly in the lateral white matter, and the others in superficial and deep laminae.</li>
+    </ul>
+    <p>The shape of an axon's endings also depended on the target. In VPL, a first-order nucleus, most axons formed dense, compact clusters, though some were spread out. In PO, a higher-order nucleus, they were spread out. A compact ending can preserve a map of the body, while a spread-out one reaches many cells at once.</p>
+
+    <h3 class="theme">Where the cell bodies sit</h3>
+    <p>Some subtypes come from one part of the cord and others from many. The paper measures this spread with information entropy. If \(p_i\) is the fraction of a subtype's cell bodies in region \(i\), then</p>
+    <div class="jc-eq">\[ H = -\sum_{i=1}^{n} p_i \log_2 p_i \]</div>
+    <p>\(H\) is 0 when every cell is in one region and largest when the cells are spread evenly. With six regions the maximum is \(\log_2 6 \approx 2.58\) bits. A low value suggests that a subtype samples a narrow range of inputs, and a high value that it could draw on several kinds.</p>
+
+    <div class="jc-widget" id="jcEntropy">
+        <div class="jc-head"><span class="jc-title">Entropy of cell body locations</span><span class="jc-sub">set the share of cells in each region</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Example distributions">
+                <button type="button" class="turing-btn active" data-preset="all" aria-pressed="true">All SPNs in the paper</button>
+                <button type="button" class="turing-btn" data-preset="one" aria-pressed="false">One region</button>
+                <button type="button" class="turing-btn" data-preset="even" aria-pressed="false">Even spread</button>
+            </div>
+        </div>
+        <figure><canvas data-c="bars" style="height: 180px" role="img" aria-label="Share of cell bodies in six spinal cord regions"></canvas><figcaption>L: lamina. LWM and MWM: lateral and medial white matter.</figcaption></figure>
+        <div class="turing-sliders jc-two">
+            <label class="turing-slider-group"><span>L1/2</span><input type="range" data-r="0" min="0" max="100" step="0.1"><span class="turing-val" data-v="r0"></span></label>
+            <label class="turing-slider-group"><span>L3</span><input type="range" data-r="1" min="0" max="100" step="0.1"><span class="turing-val" data-v="r1"></span></label>
+            <label class="turing-slider-group"><span>L4</span><input type="range" data-r="2" min="0" max="100" step="0.1"><span class="turing-val" data-v="r2"></span></label>
+            <label class="turing-slider-group"><span>L5/6</span><input type="range" data-r="3" min="0" max="100" step="0.1"><span class="turing-val" data-v="r3"></span></label>
+            <label class="turing-slider-group"><span>LWM</span><input type="range" data-r="4" min="0" max="100" step="0.1"><span class="turing-val" data-v="r4"></span></label>
+            <label class="turing-slider-group"><span>MWM</span><input type="range" data-r="5" min="0" max="100" step="0.1"><span class="turing-val" data-v="r5"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+    <p>The starting values are for the 753 SPNs whose dendrites were also traced. The largest share was in the lateral white matter (32.1%), followed by lamina 4 (24.0%) and laminae 5/6 (23.1%).</p>
+
+    <h3 class="theme">Dendrites and axons</h3>
+    <p>Dendrites collect a neuron's input, so their shape limits which signals it can receive. The authors grouped the 753 traced dendrites by region and shape into 15 clusters, C1 to C15, and compared these with the 19 axon-based subtypes.</p>
+    <p>The match was partial. About half of the subtypes favored certain dendrite clusters. For example, 61% of S1 neurons had C5 dendrites. Others were spread over many clusters. Knowing a neuron's dendrites therefore gives some information about where its axon goes, but does not determine it.</p>
+    <p>A small set of putative antenna cells had long dendrites reaching up into the superficial laminae, which could let them combine several kinds of input. They were spread over five dendrite clusters with different targets, though all five were very likely to reach the medulla.</p>
+
+    <h3 class="theme">What the relay neurons do next</h3>
+    <p><b>Thalamus.</b> The 183 thalamic relay neurons formed seven subtypes along three main routes:</p>
+    <ul class="jc-list">
+        <li>TH_1 to TH_3 project to sensory cortex, including somatosensory, auditory and visceral areas.</li>
+        <li>TH_6 and TH_7 project to motor cortex, with TH_6 also reaching sensory cortex.</li>
+        <li>TH_4 and TH_5 project to higher-order areas such as the insular, prelimbic and orbital cortex.</li>
+    </ul>
+    <p>They also differed in the cortical layers they reached. In primary somatosensory cortex, most VPL and VPM neurons ended in layers 2/3 and 4. Just over half (55%) of PO neurons ended in layers 1 and 5 together. Two thalamic nuclei can therefore reach the same cortical area but contact different parts of its circuit.</p>
+
+    <p><b>Parabrachial nucleus.</b> The PB handles pain, itch and touch along with internal states such as breathing and temperature. The authors traced 193 neurons on the same side as the spinal injection and 67 on the other, and found seven subtypes. The two sides had broadly similar targets. One exception was PB_3, which projects mainly to the central amygdala and was found only on the same side as the spinal input. In addition, 13.8% of PB relay neurons sent a branch to the PB on the other side.</p>
+
+    <p><b>Superior colliculus.</b> The motor part of the superior colliculus (SCm) helps turn the body toward or away from things. Its 100 relay neurons formed three subtypes, two of which make up parallel pathways:</p>
+    <table class="jc-table">
+        <thead><tr><th scope="col"></th><th scope="col">Lateral pathway</th><th scope="col">Medial pathway</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Example spinal input</th><td>S8</td><td>S9</td></tr>
+            <tr><th scope="row">Relay neurons</th><td>SCm_1, in lateral SCm</td><td>SCm_2, in medial SCm</td></tr>
+            <tr><th scope="row">Brainstem output</th><td>opposite side</td><td>same side</td></tr>
+            <tr><th scope="row">Behavior linked by earlier work</th><td>orienting</td><td>defense</td></tr>
+        </tbody>
+    </table>
+    <p>The third subtype, SCm_3, was not known before. It projects to the midbrain and diencephalon, and its cell bodies are found in both the medial and lateral parts, so it may combine the two streams.</p>
+
+    <h3 class="theme">Same side, opposite side or both</h3>
+    <p>To describe which side a neuron favors, the authors compared its total axon length \(L\) on each side:</p>
+    <div class="jc-eq">\[ I = \frac{L_{\text{ipsi}} - L_{\text{contra}}}{L_{\text{ipsi}} + L_{\text{contra}}} \]</div>
+    <p>An index of +1 means all of the axon is on the same side and &minus;1 means all of it is on the opposite side. Above 0.9 a neuron was called ipsilateral, below &minus;0.9 contralateral, and anything between was called bilateral.</p>
+
+    <div class="jc-widget" id="jcIndex">
+        <div class="jc-head"><span class="jc-title">Ipsilateral preference index</span><span class="jc-sub">one made-up neuron</span></div>
+        <figure><canvas data-c="index" style="height: 110px" role="img" aria-label="Position of the neuron on a scale from contralateral to ipsilateral"></canvas></figure>
+        <div class="turing-sliders jc-two">
+            <label class="turing-slider-group"><span>same side (mm)</span><input type="range" data-s="ipsi" min="0" max="100" step="1" value="60"><span class="turing-val" data-v="ipsi"></span></label>
+            <label class="turing-slider-group"><span>opposite side (mm)</span><input type="range" data-s="contra" min="0" max="100" step="1" value="20"><span class="turing-val" data-v="contra"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+    <p>Of all 1,464 relay neurons, 52.5% were ipsilateral, 46.0% bilateral and 1.5% contralateral. The cutoffs are strict, so the bilateral group includes neurons with a clear preference for one side. SPNs differ from this, since most of their subtypes cross over.</p>
+
+    <h3 class="theme">The network as a whole</h3>
+    <p>Putting all relay regions together gave 34 relay subtypes, which formed six broad projection patterns.</p>
+    <ul class="jc-list">
+        <li><b>The midbrain and brainstem regions are strongly interconnected.</b> The midbrain reticular nucleus (MRN) received input from 787 of the 1,464 relay neurons, which suggests it acts as a hub.</li>
+        <li><b>The thalamus stands apart.</b> Among the relay regions it received input only from the PB, and its output went to the cortex and striatum. One hypothalamic subtype, HY_5, shared this output pattern.</li>
+        <li><b>Many routes converge.</b> The periaqueductal gray (PAG), involved in defense and pain control, received input from 17 relay subtypes in other areas. The central amygdala (CEA), involved in emotion, received input from nine, spread over the PB, thalamus and hypothalamus.</li>
+    </ul>
+    <p>The authors conclude that this arrangement could allow some signals to stay separate while others interact.</p>
+
+    <h3 class="theme">What this does and does not show</h3>
+    <ul class="jc-list">
+        <li><b>It is a map of anatomy.</b> The study did not record activity or test behavior. Links between a pathway and a function, such as defense, come from earlier work on the target regions.</li>
+        <li><b>An axon in a region is not proof of a synapse.</b> Light microscopy shows where axons end, but not which cells they connect to.</li>
+        <li><b>Some neurons may be missing.</b> Viruses enter some cell types more easily than others, and only confidently traced neurons were kept. Fewer lamina 1 neurons were found than some earlier studies would predict.</li>
+        <li><b>Only C1 to C4 were studied.</b> Other levels of the cord may be organized differently.</li>
+        <li><b>The subtypes are based on targets alone.</b> How they relate to gene expression is not yet known.</li>
+    </ul>
+    <p>Possible next steps include labeling neurons that reach two chosen targets, to test what a subtype does, and mapping lower spinal segments or the pathways that serve the face. The <a href="https://mouse.digital-brain.cn/projectome/spcd" target="_blank" rel="noopener noreferrer" class="paper-external-link">dataset is available online</a>.</p>
+
+    <h3 class="theme">Abbreviations</h3>
+    <dl class="jc-terms">
+        <dt>Cortex</dt><dd>SSp, SSs: primary and supplemental somatosensory. AUD: auditory. MOp, MOs: primary and secondary motor. AI: agranular insular. PL: prelimbic. ORB: orbital</dd>
+        <dt>Amygdala</dt><dd>CEA: central. BLA: basolateral. BMA: basomedial</dd>
+        <dt>Thalamus</dt><dd>VPL, VPM: ventral posterolateral and posteromedial. VM: ventromedial. PoT: posterior triangular. PO: posterior complex. MD: mediodorsal. Eth: ethmoid. PIL: posterior intralaminar</dd>
+        <dt>Hypothalamus</dt><dd>LZ: lateral zone. ZI: zona incerta, grouped here with the hypothalamus</dd>
+        <dt>Midbrain</dt><dd>SCm: superior colliculus, motor part. IC: inferior colliculus. PAG: periaqueductal gray. MRN: midbrain reticular nucleus. PPN: pedunculopontine nucleus. CUN: cuneiform nucleus</dd>
+        <dt>Pons</dt><dd>PB: parabrachial nucleus. PRNc: pontine reticular nucleus, caudal. PMRF: pontomedullary reticular formation. TRN: tegmental reticular nucleus</dd>
+        <dt>Cerebellum</dt><dd>CBX: cortex. CBN: nuclei</dd>
+        <dt>Medulla</dt><dd>GRN: gigantocellular reticular nucleus. LRN: lateral reticular nucleus. MDRN: medullary reticular nucleus</dd>
+    </dl>
+
+    <p class="jc-note">Numbers are from the paper's text, methods and Figures 1 to 6. The clustering and index figures use made-up neurons.</p>
+</div>

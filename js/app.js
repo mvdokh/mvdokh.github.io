@@ -8,7 +8,8 @@ import { initializeTuringWidget } from './turing.js';
 // Papers with interactive figures: slug -> files its module needs (the module is js/journal-club/<slug>.js)
 const PAPER_FILES = {
     'rotational-neural-dynamics': ['files/journal-club/rotational-network.json'],
-    'discrete-steps-lip': []
+    'discrete-steps-lip': [],
+    'somatosensory-projectome': []
 };
 
 // Update the browser's cached copies if the server has newer ones, so a freshly
