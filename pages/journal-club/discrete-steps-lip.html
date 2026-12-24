@@ -1,0 +1,158 @@
+<div class="content-box telos-page paper-page" id="jcSteps">
+    <a href="#" class="paper-back-link" onclick="loadTab('telos'); return false;">&larr; Back to Stuff</a>
+
+    <h2 class="paper-page-title">Single-trial spike trains in parietal cortex reveal discrete steps during decision-making</h2>
+    <p class="paper-page-meta">
+        Kenneth W. Latimer, Jacob L. Yates, Miriam L. R. Meister, Alexander C. Huk &amp; Jonathan W. Pillow &middot; <i>Science</i> 349, 184&ndash;187 (2015) &middot;
+        <a href="https://doi.org/10.1126/science.aaa4056" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+
+    <h3 class="theme">Summary</h3>
+    <p>When a monkey decides which way a cloud of dots is moving, neurons in the lateral intraparietal area (LIP) appear to ramp up or down in firing rate. The ramps have usually been read as evidence being added up over time. But they are seen after averaging over many trials, and the average can hide what happens on each one. If a neuron jumps between two rates at a different moment on every trial, the average also looks like a ramp.</p>
+    <p>The authors wrote down both ideas as statistical models of single-trial spike trains and asked which one describes each neuron better. The stepping model was the better description for 31 of 40 neurons. The result started a debate, and later work by some of the same authors found the two accounts closer than they first looked.</p>
+
+    <h3 class="theme">Background</h3>
+    <p>LIP sits between seeing and moving. It receives motion information from area MT (also called V5) and sends output to areas that control eye movements, including the superior colliculus. A simplified path is</p>
+    <p>eye &rarr; LGN &rarr; V1 &rarr; MT/V5 &rarr; LIP &rarr; superior colliculus &rarr; brainstem gaze centers &rarr; eye muscles</p>
+    <p>Each LIP neuron has a response field (RF), a region of space it is tied to. The neuron fires most when the monkey is planning an eye movement, or saccade, into that region. If the RF is on the left, the neuron fires strongly before a leftward saccade and weakly before a rightward one.</p>
+
+    <h3 class="theme">The task</h3>
+    <ul class="jc-list">
+        <li>The monkey fixates a central point. One choice target is placed inside the neuron's RF and the other on the opposite side.</li>
+        <li>Moving dots appear for 500 to 1000 ms. Some fraction of them move together toward one target, and the rest move randomly. That fraction is the motion coherence, and it ranged from 0 to 51.2%.</li>
+        <li>The dots disappear. After a 500 ms delay, a go signal tells the monkey to look at the target it chose.</li>
+    </ul>
+    <p>High coherence makes the choice easy. At 0% there is no net motion and the monkey can only guess. The authors grouped coherence into five levels: high and low toward the RF (+), zero, and low and high away from it (&minus;).</p>
+    <p>The models were fit to spikes from 200 ms after motion onset to 200 ms after motion offset. The start was chosen because decision-related activity takes about 200 ms to reach LIP. The end is 300 ms before the go signal. Other start times gave similar results.</p>
+    <p>The data came from two monkeys. Of 80 recorded neurons, the authors kept the 40 whose firing during the motion differed most between the two choices.</p>
+
+    <h3 class="theme">Two models of one spike train</h3>
+    <p>Both models have a hidden firing rate that changes during the trial, and spikes are drawn at random from that rate. In each 10 ms bin \(t\), the spike count \(y_t\) follows a Poisson distribution with rate \(\lambda_t\):</p>
+    <div class="jc-eq">\[ y_t \sim \mathrm{Poisson}(\lambda_t\,\Delta t), \qquad \Delta t = 10\ \text{ms} \]</div>
+    <p>The models differ in how \(\lambda_t\) moves. The hidden path is called a latent variable, because only the spikes are observed.</p>
+
+    <p><b>Ramping.</b> This is also called diffusion to bound. A hidden value \(x_t\) drifts and wanders until it reaches a bound at 1:</p>
+    <div class="jc-eq">\[ x_{t+1} = x_t + \beta_c + \epsilon_t, \qquad \epsilon_t \sim \mathcal N(0, \omega^2), \qquad \lambda_t = \log\!\left(1 + e^{\gamma x_t}\right) \]</div>
+    <dl class="jc-terms">
+        <dt>\(\beta_c\)</dt><dd>the drift for coherence \(c\). Stronger motion gives a steeper slope</dd>
+        <dt>\(\omega^2\)</dt><dd>the noise variance, which makes each trial take a different path</dd>
+        <dt>\(\gamma\)</dt><dd>the scale, approximately the firing rate at the bound</dd>
+    </dl>
+    <p>The log expression keeps the rate positive. After \(x_t\) reaches the bound, the rate stays there. There is no lower bound.</p>
+
+    <p><b>Stepping.</b> The rate starts at \(\alpha_0\) and jumps at most once, at time \(z\), to a high or a low rate:</p>
+    <div class="jc-eq">\[ z \sim \mathrm{NegBin}(p_c, r), \qquad P(\text{up}) = \phi_c, \qquad \lambda_t = \begin{cases} \alpha_0 & t \le z \\ \alpha_{\text{up}} \text{ or } \alpha_{\text{down}} & t > z \end{cases} \]</div>
+    <dl class="jc-terms">
+        <dt>\(z\)</dt><dd>the step time. If it falls after the trial ends, that trial has no step</dd>
+        <dt>\(p_c,\ r\)</dt><dd>the settings of the negative binomial distribution, which control how early and how spread out the steps are</dd>
+        <dt>\(\phi_c\)</dt><dd>the probability of stepping up at coherence \(c\)</dd>
+    </dl>
+    <p>Neither model is told what the monkey chose. Each gets only the spikes and the coherence.</p>
+    <p>In the figure below, the left panel shows individual trials and the right panel shows the average for each coherence. Switch between the models, then lower the number of trials in the average.</p>
+
+    <div class="jc-widget" id="jcAverage">
+        <div class="jc-head"><span class="jc-title">Single trials and their average</span><span class="jc-sub">simulated firing rates</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Model">
+                <button type="button" class="turing-btn active" data-model="step" aria-pressed="true">Stepping</button>
+                <button type="button" class="turing-btn" data-model="ramp" aria-pressed="false">Ramping</button>
+            </div>
+            <div class="jc-group" role="group" aria-label="Motion coherence of the single trials">
+                <button type="button" class="turing-btn" data-coh="0" aria-pressed="false">&minus;high</button>
+                <button type="button" class="turing-btn" data-coh="1" aria-pressed="false">&minus;low</button>
+                <button type="button" class="turing-btn" data-coh="2" aria-pressed="false">zero</button>
+                <button type="button" class="turing-btn" data-coh="3" aria-pressed="false">+low</button>
+                <button type="button" class="turing-btn active" data-coh="4" aria-pressed="true">+high</button>
+            </div>
+            <button type="button" class="turing-btn" data-new>New trials</button>
+        </div>
+        <div class="jc-grid jc-grid-2">
+            <figure><canvas data-c="single" role="img" aria-label="Hidden firing rate on single trials, with spikes from one trial"></canvas><figcaption>Hidden rate on six trials. One is highlighted, with its spikes at the bottom.</figcaption></figure>
+            <figure><canvas data-c="mean" role="img" aria-label="Average firing rate for each motion coherence"></canvas><figcaption>Average rate. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>+high</span> <span class="jc-label"><span class="jc-swatch" style="background:#9dc3f0"></span>+low</span> <span class="jc-label"><span class="jc-swatch" style="background:#a0a0aa"></span>zero</span> <span class="jc-label"><span class="jc-swatch" style="background:#eeb091"></span>&minus;low</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>&minus;high</span></figcaption></figure>
+        </div>
+        <div class="turing-sliders jc-one">
+            <label class="turing-slider-group"><span>trials averaged</span><input type="range" data-s="n" min="0" max="100" step="1" value="100"><span class="turing-val" data-v="n"></span></label>
+        </div>
+    </div>
+    <p class="jc-note">The rates and drifts in these figures were chosen to make the models easy to see and are not fits to a neuron. The up-step probabilities are the averages reported for the 40 neurons.</p>
+
+    <h3 class="theme">Finding a step in one trial</h3>
+    <p>Spikes are noisy, so the step cannot be read off directly. Bayes' rule gives a probability for every possible step time and direction \(d\), given the spikes:</p>
+    <div class="jc-eq">\[ P(z, d \mid y) \;\propto\; \underbrace{P(z)\,P(d)}_{\text{expected from the model}} \; \prod_{t \le z} \mathrm{Pois}(y_t;\, \alpha_0 \Delta t) \; \prod_{t > z} \mathrm{Pois}(y_t;\, \alpha_d \Delta t) \]</div>
+    <p>A step time scores well if the spikes before it fit the starting rate and the spikes after it fit the new rate. Below, a hidden step is simulated and then inferred from the spikes alone. When the up rate is close to the starting rate of 20 Hz, the inferred time becomes less certain.</p>
+
+    <div class="jc-widget" id="jcInfer">
+        <div class="jc-head"><span class="jc-title">Inferring a hidden step</span><span class="jc-sub">one simulated trial, zero coherence</span></div>
+        <div class="jc-bar">
+            <button type="button" class="turing-btn" data-new>New trial</button>
+            <button type="button" class="turing-btn active" data-truth aria-pressed="true">Show true rate</button>
+        </div>
+        <figure><canvas data-c="trial" role="img" aria-label="Spikes of one trial with the probability of each step time"></canvas><figcaption>Top: spikes and the true rate. Bottom: probability of a step at each time. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>up</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>down</span></figcaption></figure>
+        <div class="turing-sliders jc-two">
+            <label class="turing-slider-group"><span>up rate (Hz)</span><input type="range" data-s="up" min="25" max="80" step="1" value="50"><span class="turing-val" data-v="up"></span></label>
+            <label class="turing-slider-group"><span>down rate (Hz)</span><input type="range" data-s="down" min="0" max="15" step="1" value="4"><span class="turing-val" data-v="down"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+
+    <p>Here the rates are known. In the paper, the rates and the other parameters also have to be learned from the data. The authors used Markov chain Monte Carlo (MCMC), a sampling method that alternates between guessing the hidden paths and updating the parameters. This gives a range of plausible values for each parameter.</p>
+
+    <h3 class="theme">Lining trials up by the step</h3>
+    <p>Once each trial has an inferred step time, the trials can be lined up on it in place of motion onset. In the recordings, the average then shows a sharp change with a roughly constant rate on either side. The size of the change after sorting by direction did not depend on coherence.</p>
+    <p>This picture alone does not settle the question. Looking for a step in every trial and then aligning on it can produce an apparent step even when the neuron ramps, which the authors show in their supplement. The figure lets you compare both cases.</p>
+
+    <div class="jc-widget" id="jcAlign">
+        <div class="jc-head"><span class="jc-title">Two ways to align the same trials</span><span class="jc-sub">120 simulated trials, all coherences</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Simulated neuron">
+                <button type="button" class="turing-btn active" data-model="step" aria-pressed="true">Stepping neuron</button>
+                <button type="button" class="turing-btn" data-model="ramp" aria-pressed="false">Ramping neuron</button>
+            </div>
+            <div class="jc-group" role="group" aria-label="Alignment">
+                <button type="button" class="turing-btn active" data-align="onset" aria-pressed="true">Motion onset</button>
+                <button type="button" class="turing-btn" data-align="step" aria-pressed="false">Inferred step</button>
+            </div>
+            <button type="button" class="turing-btn" data-new>New trials</button>
+        </div>
+        <figure><canvas data-c="raster" class="jc-tall" role="img" aria-label="Spike raster and average firing rate under the chosen alignment"></canvas><figcaption>Each row is a trial and white marks are inferred steps. Average rate below. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>inferred up</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>inferred down</span> <span class="jc-label"><span class="jc-swatch" style="background:#686874"></span>no step</span></figcaption></figure>
+    </div>
+
+    <h3 class="theme">Comparing the models</h3>
+    <p>A formal comparison asks how probable the recorded spikes are under each model, with a penalty for flexibility. The paper uses the deviance information criterion (DIC):</p>
+    <div class="jc-eq">\[ \mathrm{DIC} = \underbrace{-2 \log P(y \mid \bar\theta)}_{\text{misfit}} + 2\,p_D, \qquad p_D = 2\left( \log P(y \mid \bar\theta) - \mathbb E_{\theta \mid y}\!\left[\log P(y \mid \theta)\right] \right) \]</div>
+    <p>Here \(\bar\theta\) is the average of the plausible parameter values and \(p_D\) acts as an effective number of parameters. Lower is better. A difference above 10 is commonly treated as strong support.</p>
+
+    <table class="jc-table">
+        <thead><tr><th scope="col">Measure</th><th scope="col">Stepping</th><th scope="col">Ramping</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Neurons better described</th><td>31 of 40</td><td>9 of 40</td></tr>
+            <tr><th scope="row">With a DIC difference above 10</th><td>25</td><td>6</td></tr>
+            <tr><th scope="row">Fit to the average rate (R&sup2;)</th><td>0.94</td><td>0.78</td></tr>
+            <tr><th scope="row">Fit to the variance across trials (R&sup2;)</th><td>0.40</td><td>&minus;0.49</td></tr>
+        </tbody>
+    </table>
+    <p>Both models describe the averages reasonably well, which is why averages have not separated them. The variance is more informative. A negative \(R^2\) means the model predicts worse than a flat line at the mean. The stepping model followed the drop in variance on trials with strong motion away from the RF better than the ramping model did.</p>
+    <p>The authors also simulated neurons from each fitted model to test the method. All 40 simulated stepping neurons were identified with strong support. Of 40 simulated ramping neurons, 31 were identified with strong support, and 3 leaned weakly toward stepping.</p>
+
+    <h3 class="theme">What the steps say about the choice</h3>
+    <ul class="jc-list">
+        <li><b>Coherence mainly changed the direction of the step.</b> The average probability of stepping up rose from 0.18 for strong motion away from the RF to 0.50 at zero and 0.77 for strong motion toward it.</li>
+        <li><b>Coherence had little effect on the timing.</b> One might expect stronger evidence to produce earlier steps. The average inferred step time was about 360 to 380 ms after motion onset at every level, with overlapping error bars.</li>
+        <li><b>The step carried information about the choice.</b> Choice probability measures how well a neuron's activity predicts the decision, where 0.5 is chance. Aligned to motion onset it rose gradually, and aligned to the step it rose abruptly. The direction of the inferred step predicted choices better, on average, than counting spikes.</li>
+        <li><b>Steps and choices did not always match.</b> On some trials the neuron stepped one way and the monkey chose the other, so a step in one neuron is not the same thing as the moment of decision.</li>
+    </ul>
+
+    <h3 class="theme">What this does and does not show</h3>
+    <p>The stepping account can feel familiar: a period of weighing options, followed by a commitment. The accumulation account has its own support. Drift-diffusion models have been used since the 1970s and predict both accuracy and reaction time in many noisy decisions. The two can also be compatible, because behavior can follow an accumulation process even if single neurons do not ramp.</p>
+    <p>The authors make a similar point. Many neurons stepping at different times could add up to a ramp across the population. LIP might also reflect the outcome of an accumulation that happens in another area. Recording many neurons at once would be needed to tell these apart.</p>
+
+    <h3 class="theme">The debate afterwards</h3>
+    <ul class="jc-list">
+        <li><b>2016, comment.</b> <a href="https://doi.org/10.1126/science.aad3242" target="_blank" rel="noopener noreferrer" class="paper-external-link">Shadlen and colleagues</a> argued that the monkey may have used only a short part of each trial, starting at varying times. A ramping model with a fixed start would then be at a disadvantage. They also pointed to other tasks where LIP firing changes in several small increments.</li>
+        <li><b>2016, response.</b> <a href="https://doi.org/10.1126/science.aad3596" target="_blank" rel="noopener noreferrer" class="paper-external-link">Latimer and colleagues</a> replied that both models had the same fixed start, that the monkey's behavior was consistent with extended accumulation, and that their claim concerned the statistics of single-neuron spike trains. In data from a reaction-time version of the task, 12 of 16 neurons were better fit by stepping.</li>
+        <li><b>2018, reanalysis.</b> <a href="https://doi.org/10.1101/249672" target="_blank" rel="noopener noreferrer" class="paper-external-link">Zhao and Kording</a> used a simpler cross-validation approach in a preprint. Their analysis favored ramps, and they found that much of the variance came from changes in baseline rate from trial to trial, which neither original model includes.</li>
+        <li><b>2019, extended models.</b> <a href="https://doi.org/10.1016/j.neuron.2019.04.031" target="_blank" rel="noopener noreferrer" class="paper-external-link">Zoltowski and colleagues</a>, a group that includes four of the original authors, added spike history to both models. Stepping still did better than the simple ramp, for 28 of 40 neurons. A ramping model with a nonzero baseline and a curved output did about as well as stepping. Its hidden paths were often noisy and moved quickly between low and high rates, which makes the line between ramping and stepping less sharp.</li>
+    </ul>
+
+    <p class="jc-note">Numbers are from the paper, its supplementary materials, and the follow-up papers linked above. The figures are simulations of the two models as defined in the supplement.</p>
+</div>

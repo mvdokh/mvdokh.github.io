@@ -7,7 +7,8 @@ import { initializeTuringWidget } from './turing.js';
 
 // Papers with interactive figures: slug -> module exporting init()
 const PAPER_MODULES = {
-    'rotational-neural-dynamics': () => import('./journal-club/rotational-neural-dynamics.js')
+    'rotational-neural-dynamics': () => import('./journal-club/rotational-neural-dynamics.js'),
+    'discrete-steps-lip': () => import('./journal-club/discrete-steps-lip.js')
 };
 
 let currentTab = 'intro';
