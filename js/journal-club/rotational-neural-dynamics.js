@@ -1,4 +1,4 @@
-// Interactive figures for the Lindén et al. (2022) journal club page.
+// Interactive figures for the Lindén et al. (2022) paper notes page.
 // The network is the paper's BSG model: 200 rate neurons, balanced random weights.
 
 import {

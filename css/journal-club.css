@@ -146,3 +146,9 @@ body.dark-mode .jc-widget figcaption { color: #a6a6ae; }
 }
 
 .jc-label { white-space: nowrap; }
+
+.jc-target {
+    scroll-margin-top: 16px;
+    padding-left: 10px;
+    border-left: 2px solid var(--link-color);
+}

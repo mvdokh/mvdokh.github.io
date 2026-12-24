@@ -17,6 +17,16 @@
     line-height: 1.5;
 }
 
+.journal-club-list ul {
+    list-style: none;
+    margin: 6px 0 0 0;
+    padding: 0 0 0 14px;
+    border-left: 1px solid rgba(120, 120, 128, 0.45);
+}
+
+.journal-club-list ul li { margin-top: 4px; }
+.journal-club-list ul .paper-link { font-size: 12px; }
+
 .paper-link,
 .paper-external-link,
 .paper-back-link {

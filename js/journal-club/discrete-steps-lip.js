@@ -1,4 +1,4 @@
-// Interactive figures for the Latimer et al. (2015) journal club page.
+// Interactive figures for the Latimer et al. (2015) paper notes page.
 // Ramping and stepping models as defined in the paper's supplement, in 10 ms bins.
 
 import {

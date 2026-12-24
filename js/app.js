@@ -9,7 +9,8 @@ import { initializeTuringWidget } from './turing.js';
 const PAPER_FILES = {
     'rotational-neural-dynamics': ['files/journal-club/rotational-network.json'],
     'discrete-steps-lip': [],
-    'somatosensory-projectome': []
+    'somatosensory-projectome': [],
+    'reaching-dynamics': []
 };
 
 // Update the browser's cached copies if the server has newer ones, so a freshly
@@ -145,8 +146,16 @@ export async function loadTab(tabName) {
     }
 }
 
-// Load a Journal Club paper page inside the Stuff tab
-export async function openPaper(slug) {
+// Bring one section of a paper page into view and mark it
+function showSection(id) {
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    el.classList.add('jc-target');
+    el.scrollIntoView({ block: 'start' });
+}
+
+// Load a Paper Notes page inside the Stuff tab, optionally at one of its sections
+export async function openPaper(slug, section) {
     try {
         if (window.brainSimulatorCleanup) {
             window.brainSimulatorCleanup();
@@ -174,6 +183,8 @@ export async function openPaper(slug) {
         const html = await response.text();
         contentEl.innerHTML = html;
         window.scrollTo(0, 0);
+        showSection(section);
+        const landed = window.scrollY, page = contentEl.querySelector('.paper-page');
 
         if (window.triggerGlassShimmer) {
             requestAnimationFrame(() => window.triggerGlassShimmer());
@@ -192,6 +203,12 @@ export async function openPaper(slug) {
                 await refresh([script, 'js/journal-club/common.js', ...PAPER_FILES[slug]]);
                 const paper = await import(`./journal-club/${slug}.js`);
                 await paper.init();
+                // Rendering the equations moves the text, so go back to the section
+                // unless the reader has scrolled away in the meantime
+                if (section && page) {
+                    await page.mathReady;
+                    if (page.isConnected && Math.abs(window.scrollY - landed) < 5) showSection(section);
+                }
             } catch (e) {
                 console.error('Paper figures init error:', e);
             }

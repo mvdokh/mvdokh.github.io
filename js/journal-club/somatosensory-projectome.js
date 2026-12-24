@@ -1,4 +1,4 @@
-// Interactive figures for the Ding et al. (2025) journal club page.
+// Interactive figures for the Ding et al. (2025) paper notes page.
 
 import {
     INK, MUTED, GRID, DIM, TAU, ORANGE, BLUE,

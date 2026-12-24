@@ -1,4 +1,4 @@
-// Shared drawing helpers and page setup for the journal club figures.
+// Shared drawing helpers and page setup for the paper notes figures.
 
 const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
 export const INK = '#e6e6ea', MUTED = '#a0a0aa', GRID = '#3a3a44', DIM = '#686874';
@@ -105,7 +105,7 @@ export function sliders(root) {
 export function openPage(pageId) {
     const page = document.getElementById(pageId);
     if (!page) return null;
-    renderMath(page).catch(e => console.error('KaTeX failed to load:', e));
+    page.mathReady = renderMath(page).catch(e => console.error('KaTeX failed to load:', e));
 
     let raf = null, last = 0;
     const widgets = [], ctl = { page, closed: false };

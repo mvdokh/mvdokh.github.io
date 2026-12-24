@@ -1,0 +1,199 @@
+<div class="content-box telos-page paper-page" id="jcReach">
+    <a href="#" class="paper-back-link" onclick="loadTab('telos'); return false;">&larr; Back to Stuff</a>
+
+    <h2 class="paper-page-title">Neural population dynamics during reaching</h2>
+    <p class="paper-page-meta">
+        Mark M. Churchland, John P. Cunningham, Matthew T. Kaufman, Justin D. Foster, Paul Nuyujukian, Stephen I. Ryu &amp; Krishna V. Shenoy &middot; <i>Nature</i> 487, 51&ndash;56 (2012) &middot;
+        <a href="https://doi.org/10.1038/nature11129" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+
+    <h3 class="theme">Summary</h3>
+    <p>Single neurons in motor cortex have complicated responses during a reach. Their firing rates rise and fall several times, and it has been hard to agree on what each neuron represents. This paper looks at the whole population. It finds that the combined activity rotates briefly, in the same direction for every reach, even though a reach is not a rhythmic movement. The state of the population before the reach sets where the rotation starts.</p>
+    <p>The page also covers two later papers. <a href="#lebedev-2019" class="paper-external-link" onclick="document.getElementById('lebedev-2019').scrollIntoView(); return false;">Lebedev and colleagues (2019)</a> argue that the rotations follow from neurons firing in a consistent order and say little about mechanism. <a href="#russo-2018" class="paper-external-link" onclick="document.getElementById('russo-2018').scrollIntoView(); return false;">Russo and colleagues (2018)</a>, from Churchland's group, propose a broader principle that rotations may be one example of.</p>
+
+    <h3 class="theme">Two ways to think about motor cortex</h3>
+    <p><b>Representation.</b> Each neuron's firing rate \(r_n\) is a function of movement parameters, such as hand direction or speed. The aim is to find which parameters:</p>
+    <div class="jc-eq">\[ r_n(t) = f_n\big(\text{param}_1(t),\ \text{param}_2(t),\ \dots\big) \]</div>
+    <p><b>Dynamical system.</b> The neurons together form a system that generates movement. Where the activity goes next depends on where it is now:</p>
+    <div class="jc-eq">\[ \dot{\mathbf r}(t) = f\big(\mathbf r(t)\big) + \mathbf u(t) \]</div>
+    <dl class="jc-terms">
+        <dt>\(\mathbf r\)</dt><dd>the firing rates of all neurons at one moment, called the neural state</dd>
+        <dt>\(\dot{\mathbf r}\)</dt><dd>how the state is changing</dd>
+        <dt>\(f\)</dt><dd>the rule the circuit follows, which is unknown</dd>
+        <dt>\(\mathbf u\)</dt><dd>input from outside</dd>
+    </dl>
+    <p>The state can be pictured as a point in a space with one axis per neuron. As activity changes, the point traces a path. In the second view, a neuron can look tuned to a movement parameter without that parameter being what the system is built around.</p>
+
+    <h3 class="theme">What they recorded</h3>
+    <ul class="jc-list">
+        <li><b>Reaching monkeys.</b> 469 single neurons from motor and premotor cortex of four monkeys, plus 364 single and multi-unit recordings from electrode arrays in two of them. There were nine data sets with 27 to 108 types of reach each. Some reaches were straight and others curved around barriers.</li>
+        <li><b>A delay before each reach.</b> The monkey saw the target, waited, and moved after a go cue. This separates preparatory activity from movement activity.</li>
+        <li><b>Rhythmic comparisons.</b> A walking monkey, and the isolated nervous system of a leech producing its swimming pattern. In both, the neural state was expected to rotate, and it did.</li>
+        <li><b>Muscles.</b> Electrical activity (EMG) from 6 to 12 recordings in each data set that included it.</li>
+    </ul>
+
+    <h3 class="theme">Preparation sets the starting point</h3>
+    <p>A pendulum is a useful comparison. Plot its position against its velocity and the point goes around in a loop. Where it starts depends on how it was released, and the direction of the loop is always the same.</p>
+    <p>The paper describes motor cortex in similar terms. Preparatory activity places the state somewhere, and movement-related activity is what follows as it rotates away. To check that this could drive muscles, the authors built a small &ldquo;generator model&rdquo; with one fast and one slow rotation. For one data set the frequencies were 2.8 and 0.3 Hz. The frequencies were the same for all reaches, and only the starting angle and size changed. The model's lagging dimensions added up to a close fit of the recorded shoulder muscle activity, with correlations of 0.97 to 0.99.</p>
+    <p>Below is the fast rotation. Change the starting state and compare the two traces on the right, which are always a quarter cycle apart.</p>
+
+    <div class="jc-widget" id="jcPrep">
+        <div class="jc-head"><span class="jc-title">One rotation, many starting states</span><span class="jc-sub">2.8 Hz, shown at one fifth of real speed</span></div>
+        <div class="jc-bar"><button type="button" class="turing-btn" data-pause>Pause</button></div>
+        <div class="jc-grid jc-grid-2">
+            <figure><canvas data-c="plane" role="img" aria-label="Path of the neural state in the plane of the rotation"></canvas><figcaption>The state over time. The white dot is the preparatory state. Gray paths are other reaches.</figcaption></figure>
+            <figure><canvas data-c="time" role="img" aria-label="The two dimensions of the rotation over time"></canvas><figcaption>The same path as two traces. <span class="jc-label"><span class="jc-swatch" style="background:#9dc3f0"></span>leading</span> <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>lagging (drives the muscle)</span></figcaption></figure>
+        </div>
+        <div class="turing-sliders jc-two">
+            <label class="turing-slider-group"><span>starting angle</span><input type="range" data-s="phase" min="0" max="355" step="5" value="200"><span class="turing-val" data-v="phase"></span></label>
+            <label class="turing-slider-group"><span>starting size</span><input type="range" data-s="amp" min="0.2" max="1" step="0.05" value="0.85"><span class="turing-val" data-v="amp"></span></label>
+        </div>
+    </div>
+
+    <h3 class="theme">Finding rotations with jPCA</h3>
+    <p>With more than a hundred neurons, the rotation has to be searched for. The authors did this in three steps.</p>
+    <ul class="jc-list">
+        <li><b>Subtract the average.</b> For each neuron, the average response over all reaches is removed, so what remains is how the reaches differ.</li>
+        <li><b>Reduce the dimensions.</b> Principal component analysis (PCA) finds the patterns shared most strongly across neurons. The top six are kept.</li>
+        <li><b>Look for rotation.</b> A new method, jPCA, finds the plane within those six dimensions where the state rotates most.</li>
+    </ul>
+    <p>The last step fits a linear rule that predicts the change in the state \(\mathbf x\) from the state itself:</p>
+    <div class="jc-eq">\[ \dot{\mathbf x}(t,c) = M_{\text{skew}}\,\mathbf x(t,c), \qquad M_{\text{skew}} = -M_{\text{skew}}^{\mathsf T} \]</div>
+    <p>Here \(c\) is the type of reach. A matrix with this symmetry can only rotate the state. In two dimensions it looks like this:</p>
+    <div class="jc-eq">\[ M_{\text{skew}} = \begin{pmatrix} 0 & -\omega \\ \omega & 0 \end{pmatrix}, \qquad \lambda = \pm i\omega, \qquad \text{frequency} = \frac{\omega}{2\pi} \]</div>
+    <p>Its eigenvalues \(\lambda\) are purely imaginary. The real part of an eigenvalue describes growth or decay, and here it is zero. The imaginary part \(\omega\) is the speed of rotation. The <a href="#" class="paper-external-link" onclick="openPaper('rotational-neural-dynamics'); return false;">notes on spinal rotational dynamics</a> go through these two axes in more detail. The pair of eigenvectors with the largest \(\omega\) gives the first jPCA plane.</p>
+    <p>To judge whether rotation is a good description, the authors compared this fit with that of an unrestricted matrix \(M\), which could also expand, shrink or shear the state:</p>
+    <div class="jc-eq">\[ \frac{R^2(M_{\text{skew}})}{R^2(M)} \;\begin{cases} \approx 1 & \text{rotation explains nearly all that a linear rule can} \\ \approx 0 & \text{rotation explains little} \end{cases} \]</div>
+    <p>They also measured the angle between the state and its direction of change. It is near 90&deg; for a rotation and near 0&deg; when the state only moves outward.</p>
+    <p>The figure runs jPCA on two simulated populations. In one, each neuron mixes the leading and lagging parts of two rotations. In the other, each neuron is tuned to hand velocity and speed.</p>
+
+    <div class="jc-widget" id="jcJpca">
+        <div class="jc-head"><span class="jc-title">jPCA on two kinds of population</span><span class="jc-sub">50 simulated neurons, 28 reaches, 200 ms</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Simulated population">
+                <button type="button" class="turing-btn active" data-kind="rotation" aria-pressed="true">Rotational dynamics</button>
+                <button type="button" class="turing-btn" data-kind="velocity" aria-pressed="false">Velocity tuning</button>
+            </div>
+            <div class="jc-group">
+                <button type="button" class="turing-btn" data-cell>Next neuron</button>
+                <button type="button" class="turing-btn" data-new>New population</button>
+            </div>
+        </div>
+        <div class="jc-grid jc-grid-3">
+            <figure><canvas data-c="cell" role="img" aria-label="Firing rate of one simulated neuron for each reach"></canvas><figcaption>One neuron. Each line is a reach.</figcaption></figure>
+            <figure><canvas data-c="plane" role="img" aria-label="Population paths in the first jPCA plane"></canvas><figcaption>The population in the first jPCA plane. Dots are starting states.</figcaption></figure>
+            <figure><canvas data-c="angle" role="img" aria-label="Histogram of the angle between the state and its change"></canvas><figcaption>Angle between the state and its change.</figcaption></figure>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+    <p class="jc-note">Color shows the starting position along jPC1. The populations are simplified versions of the paper's generator and velocity models, with rates chosen for illustration.</p>
+
+    <h3 class="theme">What they found</h3>
+    <ul class="jc-list">
+        <li><b>The state rotated in all nine data sets.</b> It turned the same way for every reach in a data set, including reaches in opposite directions and reaches with opposite curvature.</li>
+        <li><b>Rotations were a large part of the activity.</b> The first jPCA plane held 28% of the variance on average. Two or three planes with different frequencies together held 50 to 70%.</li>
+        <li><b>They were brief.</b> Each lasted about 1 to 1.5 cycles, at up to about 2.5 Hz.</li>
+        <li><b>The preparatory state predicted what followed.</b> This order was not visible in single neurons, whose tuning before and during movement was almost uncorrelated.</li>
+        <li><b>Movement-tuned models and muscles did not show it.</b> Populations simulated from velocity, or from a mix of position, velocity, acceleration and jerk, had no consistent rotations. The recorded muscles showed only weak ones, although their activity also rose and fell several times.</li>
+        <li><b>Faster reaches had larger rotations, not faster ones.</b> The largest eigenvalues were slightly smaller for fast reaches: 8.8 against 9.8 radians per second in one monkey, and 12.2 against 13.5 in another. That is roughly 1.4 to 2.1 Hz.</li>
+    </ul>
+    <p>A pair of patterns that rise and fall is not enough for a rotation. They have to stay about a quarter cycle apart across reaches. The authors read this as a sign that motor cortex produces reaches with a mechanism related to the one behind rhythmic movement.</p>
+    <p>They also list limits. The circuit behind the rotations is unknown and could include the spinal cord and subcortical areas. Sensory feedback probably shapes the activity, though not in the first 150 ms or so, before the hand moves. Other, non-rotational components are present as well.</p>
+
+    <h3 class="theme" id="lebedev-2019">Response: pitfalls and shortcomings of rotation dynamics</h3>
+    <p class="paper-page-meta">
+        Mikhail A. Lebedev, Alexei Ossadtchi, Nil Adell Mill, N&uacute;ria Armengol Urp&iacute;, Maria R. Cervera &amp; Miguel A. L. Nicolelis &middot; <i>Scientific Reports</i> 9, 18978 (2019) &middot;
+        <a href="https://doi.org/10.1038/s41598-019-54760-4" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+    <p>This group reanalyzed one of the data sets Churchland and colleagues had shared, with 218 recordings and 108 types of reach. They ordered the neurons by when each one peaked and found a wave of activity running through the population. The order stayed similar from one reach to the next.</p>
+    <p>That is enough to produce a rotation. If one neuron follows a sine and another a cosine, plotting one against the other draws a circle:</p>
+    <div class="jc-eq">\[ x_1(t) = \cos \omega t, \quad x_2(t) = \sin \omega t \quad \Longrightarrow \quad x_1^2 + x_2^2 = 1 \]</div>
+    <p>To test the idea, they simulated neurons that each had one bump of activity. The height of the bump was random for every condition, so the neurons were not tuned to anything. Only the order was fixed. jPCA returned circles. When all neurons peaked together, it did not.</p>
+    <p>The average subtraction step mattered. If every condition has the same timing, removing the average leaves almost no shared pattern, and jPCA returned noise. When they started the wave at different times in different conditions, or skipped the subtraction, circles appeared. The figure repeats these simulations.</p>
+
+    <div class="jc-widget" id="jcSequence">
+        <div class="jc-head"><span class="jc-title">Rotations from a sequence</span><span class="jc-sub">60 simulated neurons, 54 conditions, 600 ms</span></div>
+        <div class="jc-bar">
+            <div class="jc-group" role="group" aria-label="Start of the wave">
+                <button type="button" class="turing-btn active" data-onset="three" aria-pressed="true">Three start times</button>
+                <button type="button" class="turing-btn" data-onset="one" aria-pressed="false">Same start time</button>
+            </div>
+            <div class="jc-group" role="group" aria-label="Average subtraction">
+                <button type="button" class="turing-btn active" data-sub="yes" aria-pressed="true">Subtract average</button>
+                <button type="button" class="turing-btn" data-sub="no" aria-pressed="false">Keep average</button>
+            </div>
+        </div>
+        <div class="jc-grid jc-grid-2">
+            <figure><canvas data-c="heat" role="img" aria-label="Average activity of every neuron over time"></canvas><figcaption>Average activity, one row per neuron. Brighter is higher. The spread is the time from the first peak to the last.</figcaption></figure>
+            <figure><canvas data-c="plane" role="img" aria-label="Population paths in the first jPCA plane"></canvas><figcaption>The first jPCA plane, scaled to fill the panel.</figcaption></figure>
+        </div>
+        <div class="turing-sliders jc-one">
+            <label class="turing-slider-group"><span>spread (ms)</span><input type="range" data-s="spread" min="0" max="300" step="10" value="220"><span class="turing-val" data-v="spread"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+
+    <p>Their other points were:</p>
+    <ul class="jc-list">
+        <li><b>Shuffling did not remove the curves.</b> After mixing up the reach labels separately for each neuron, the paths in PCA space were still curved. Default jPCA returned noise for this shuffled data until time shifts were added.</li>
+        <li><b>Other shapes can be extracted too.</b> Using linear regression, they turned the same recordings into a circle and into a figure-eight. The fits also carried over to reaches left out of the fitting.</li>
+        <li><b>A sequence has many possible causes.</b> Direct connections, shared input and successive stages of processing could all produce one. They conclude that the rotations do not rule out neurons representing movement parameters.</li>
+    </ul>
+    <p>Some of this was anticipated in the 2012 paper. The authors there noted that without the subtraction, rotations are often similar for all reaches, and that this makes it hard to tell dynamics from simpler explanations. They used shuffle controls and considered it more careful to interpret only activity that differs between reaches. Lebedev and colleagues consider the same step poorly justified, because the equation is meant to describe actual firing rates. The two papers also used different windows: 200 ms in the original analysis and 600 ms in the reanalysis.</p>
+
+    <h3 class="theme" id="russo-2018">Follow-up: an untangled population response</h3>
+    <p class="paper-page-meta">
+        Abigail A. Russo, Sean R. Bittner, Sean M. Perkins, Jeffrey S. Seely, Brian M. London, Antonio H. Lara, Andrew Miri, Najja J. Marshall, Adam Kohn, Thomas M. Jessell, Laurence F. Abbott, John P. Cunningham &amp; Mark M. Churchland &middot; <i>Neuron</i> 97, 953&ndash;966 (2018) &middot;
+        <a href="https://doi.org/10.1016/j.neuron.2018.01.004" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+    <p>This paper came out before the one above. It asks why motor cortex activity looks different from muscle activity if its job is to drive muscles.</p>
+    <p>Two monkeys turned a hand pedal forward or backward for half a cycle to seven cycles. The authors recorded 212 neurons from motor cortex and the activity of the main arm muscles. Muscle activity could be decoded from the neurons fairly well (\(R^2\) of 0.80 and 0.78 in the two monkeys). Going the other way worked less well (0.54 and 0.50), so the neurons carry signals that the muscles do not.</p>
+    <p>The strongest signals differed in a clear way. When the monkey switched from forward to backward, the muscle paths reversed direction, as hand velocity does. The strongest neural paths kept turning the same way. This is hard to explain if those signals represent muscle commands or hand velocity.</p>
+
+    <p><b>Tangling.</b> The proposed explanation is about reliability. If a network's next step depends on its current state, then two similar states should not lead to very different next steps. When they do, the path is called tangled. It is measured as</p>
+    <div class="jc-eq">\[ Q(t) = \max_{t'} \frac{\lVert \dot{\mathbf x}_t - \dot{\mathbf x}_{t'} \rVert^2}{\lVert \mathbf x_t - \mathbf x_{t'} \rVert^2 + \varepsilon} \]</div>
+    <dl class="jc-terms">
+        <dt>top</dt><dd>how different the directions of travel are at times \(t\) and \(t'\)</dd>
+        <dt>bottom</dt><dd>how far apart the two states are</dd>
+        <dt>\(\varepsilon\)</dt><dd>a small constant (0.1) that prevents division by zero</dd>
+    </dl>
+    <p>\(Q\) is large when the path passes near the same point while heading somewhere else. The paper uses a figure-eight as an example. Suppose two muscles need \(\cos t\) and \(\sin 2t\). Drawn against each other they form a figure-eight, which crosses itself in the middle. Adding a third dimension separates the crossing without changing the two outputs:</p>
+    <div class="jc-eq">\[ \mathbf x(t) = \big[\,\cos t,\ \ \sin 2t,\ \ \beta \sin t\,\big] \]</div>
+    <p>Increase \(\beta\) below, then tilt the view. From the front (0&deg;) the path is still a figure-eight. From above (90&deg;) it is a loop that never crosses itself, and at \(\beta = 1\) it is a circle.</p>
+
+    <div class="jc-widget" id="jcTangle">
+        <div class="jc-head"><span class="jc-title">Untangling a figure-eight</span><span class="jc-sub">the example path from the paper</span></div>
+        <div class="jc-bar"><button type="button" class="turing-btn" data-pause>Pause</button></div>
+        <div class="jc-grid jc-grid-2">
+            <figure><canvas data-c="path" role="img" aria-label="Path of the network state with two states and their directions"></canvas><figcaption><span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>current state</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>the state it is most tangled with</span></figcaption></figure>
+            <figure><canvas data-c="q" role="img" aria-label="Tangling over one cycle"></canvas><figcaption>Tangling at each moment of the cycle.</figcaption></figure>
+        </div>
+        <div class="turing-sliders jc-two">
+            <label class="turing-slider-group"><span>extra dimension &beta;</span><input type="range" data-s="beta" min="0" max="1" step="0.05" value="0"><span class="turing-val" data-v="beta"></span></label>
+            <label class="turing-slider-group"><span>view tilt</span><input type="range" data-s="view" min="0" max="90" step="5" value="0"><span class="turing-val" data-v="view"></span></label>
+        </div>
+        <p class="jc-read" data-read aria-live="polite"></p>
+    </div>
+
+    <p>The main results were:</p>
+    <ul class="jc-list">
+        <li><b>Motor cortex was less tangled than the muscles</b> at 99.9% of moments in one monkey and 96.6% in the other. The same held in monkeys reaching and, somewhat more weakly, in mice.</li>
+        <li><b>Not every area was like this.</b> Primary somatosensory cortex was less tangled than the muscles at 80.7% of moments, and it often became tangled when they did. Primary visual cortex was much more tangled than motor cortex.</li>
+        <li><b>Low tangling helped networks resist noise.</b> Networks trained to follow a less tangled path could still produce their output with more noise added.</li>
+        <li><b>It predicted the neural activity.</b> The authors started from muscle activity and adjusted it to lower the tangling while keeping the muscle signals readable. The result became more like the recorded neurons, including paths that turned the same way in both directions of cycling.</li>
+    </ul>
+    <p>In this account, the commands to the muscles are small ripples on top of larger, simpler activity that keeps the path untangled. In the paper's examples, each muscle's readout held about 10% as much variance as either of the two largest components.</p>
+
+    <h3 class="theme">How the three papers fit together</h3>
+    <table class="jc-table">
+        <thead><tr><th scope="col">Paper</th><th scope="col">What rotations are taken to mean</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Churchland 2012</th><td>A sign of a dynamical system that generates the reach from a prepared starting state</td></tr>
+            <tr><th scope="row">Russo 2018</th><td>One way to keep activity untangled. A circle is the least tangled rhythmic path, but the authors consider rotation itself unlikely to be the basic principle</td></tr>
+            <tr><th scope="row">Lebedev 2019</th><td>A consequence of neurons peaking in a consistent order, which can have many causes</td></tr>
+        </tbody>
+    </table>
+    <p>These views partly overlap. A rotating population does contain neurons that peak at different times, so a sequence and a rotation can describe the same recording. The disagreement is about what can be concluded from it. A jPCA plot shows that a consistent pattern exists. It does not show by itself what produces the pattern.</p>
+
+    <p class="jc-note">Numbers are from the three papers linked above. All figures are simulations and do not use the recorded data.</p>
+</div>
