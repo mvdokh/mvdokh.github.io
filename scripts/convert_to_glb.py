@@ -3,7 +3,7 @@
 Convert STL to GLB format for web rendering.
 GLB is the binary version of glTF - the standard for web 3D.
 
-Usage: python convert_to_glb.py Mouse_Brain.stl -o brain.glb
+Usage: python scripts/convert_to_glb.py files/Mouse_Brain.stl -o files/brain.glb
 """
 
 import struct
@@ -270,7 +270,7 @@ def create_glb(vertices, indices, normals, output_file):
 def main():
     parser = argparse.ArgumentParser(description='Convert STL to GLB')
     parser.add_argument('input', help='Input STL file')
-    parser.add_argument('--output', '-o', default='brain.glb', help='Output GLB file')
+    parser.add_argument('--output', '-o', default='files/brain.glb', help='Output GLB file')
     args = parser.parse_args()
     
     # Load STL

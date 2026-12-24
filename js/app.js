@@ -1,0 +1,152 @@
+import { initDitherBackground } from './dither-bg.js';
+import { initDitherGuys } from './dither-guys.js';
+import { initializeBrainViewer } from './brain-3d.js';
+import { initializeBrainSimulator } from './brain/simulator.js';
+import { initializeGlobe } from './globe.js';
+
+let currentTab = 'intro';
+
+// Apple-glass interactive specular sheen + shimmer sweep
+function initAppleGlass() {
+    function triggerShimmer(el) {
+        if (!el) return;
+        el.classList.remove('glass-shimmer');
+        void el.offsetWidth;
+        el.classList.add('glass-shimmer');
+    }
+
+    window.triggerGlassShimmer = function () {
+        triggerShimmer(document.querySelector('nav'));
+        triggerShimmer(document.querySelector('#content .content-box'));
+    };
+
+    let activeGlass = null;
+    window.addEventListener('pointermove', (e) => {
+        const target = e.target && e.target.closest ? e.target.closest('nav, .content-box') : null;
+        if (activeGlass && activeGlass !== target) {
+            activeGlass.style.setProperty('--glass-hover', '0');
+        }
+        activeGlass = target;
+        if (target) {
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--gx', `${(e.clientX - rect.left).toFixed(1)}px`);
+            target.style.setProperty('--gy', `${(e.clientY - rect.top).toFixed(1)}px`);
+            target.style.setProperty('--glass-hover', '1');
+        }
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+        if (activeGlass) {
+            activeGlass.style.setProperty('--glass-hover', '0');
+            activeGlass = null;
+        }
+    });
+
+    setTimeout(() => {
+        if (window.triggerGlassShimmer) window.triggerGlassShimmer();
+    }, 180);
+}
+
+export function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    const toggle = document.getElementById('dark-toggle');
+    if (toggle) toggle.textContent = isDark ? 'LIGHT' : 'DARK';
+    localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+    if (window.triggerGlassShimmer) window.triggerGlassShimmer();
+    if (window.ditherActivity && toggle) {
+        const rect = toggle.getBoundingClientRect();
+        window.ditherActivity.pulse(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.9, 0.35, 1.1);
+    }
+}
+
+export async function loadTab(tabName) {
+    try {
+        if (window.brainSimulatorCleanup) {
+            window.brainSimulatorCleanup();
+            window.brainSimulatorCleanup = null;
+        }
+        if (window.loadTabCleanup) {
+            window.loadTabCleanup();
+            window.loadTabCleanup = null;
+        }
+        if (window.ditherActivity) {
+            window.ditherActivity.setNeuralRate(0);
+            if (currentTab !== tabName) window.ditherActivity.onTabChange();
+        }
+
+        document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+        const activeLink = document.getElementById(tabName + '-tab');
+        if (activeLink) activeLink.classList.add('active');
+
+        const contentEl = document.getElementById('content');
+        contentEl.innerHTML = '<div class="content-box"><div class="loading">Loading...</div></div>';
+
+        // Bypass browser cache so updated tab HTML always loads immediately
+        const response = await fetch(`pages/${tabName}.html?v=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to load page');
+
+        const html = await response.text();
+        contentEl.innerHTML = html;
+
+        if (window.triggerGlassShimmer) {
+            requestAnimationFrame(() => window.triggerGlassShimmer());
+        }
+        if (window.ditherGuys) {
+            requestAnimationFrame(() => {
+                window.ditherGuys.onTabChange(tabName);
+            });
+        }
+
+        if (tabName === 'brain') {
+            initializeBrainSimulator();
+        } else if (tabName === 'intro') {
+            try {
+                initializeBrainViewer();
+            } catch (e) {
+                console.error('Brain viewer init error:', e);
+            }
+        } else if (tabName === 'globe') {
+            try {
+                initializeGlobe();
+            } catch (e) {
+                console.error('Globe init error:', e);
+            }
+        }
+
+        currentTab = tabName;
+    } catch (error) {
+        console.error('Error loading tab:', tabName, error);
+        document.getElementById('content').innerHTML = `
+            <div class="content-box">
+                <p>Error loading pages/${tabName}.html: ${error.message}</p>
+            </div>
+        `;
+    }
+}
+
+// Expose handlers for inline nav/toggle triggers
+window.loadTab = loadTab;
+window.toggleDarkMode = toggleDarkMode;
+window.initializeBrainSimulator = initializeBrainSimulator;
+
+function initSite() {
+    initDitherBackground();
+    initAppleGlass();
+
+    // Default to dark mode unless user explicitly chose light
+    if (localStorage.getItem('darkMode') !== 'false') {
+        document.body.classList.add('dark-mode');
+        const toggle = document.getElementById('dark-toggle');
+        if (toggle) toggle.textContent = 'LIGHT';
+    }
+
+    initDitherGuys();
+    loadTab('intro');
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSite);
+} else {
+    initSite();
+}

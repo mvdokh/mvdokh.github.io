@@ -1,0 +1,300 @@
+<div class="content-box brain-page">
+<div class="sim-container">
+        <div class="sim-header">
+            <div class="sim-header-left">
+                <h2 class="sim-title">Dish</h2>
+                <p class="instructions">click place · drag connect · click stimulate · right-click edit</p>
+            </div>
+            <div class="controls-compact">
+                <button id="clearBtn">Clear</button>
+                <button id="placeModeBtn" class="active" title="Toggle place E/I">Place E</button>
+                <select id="neuronBehaviorSelect" title="Cell type for new neurons">
+                    <option value="RS">RS</option>
+                    <option value="IB">IB</option>
+                    <option value="CH">CH</option>
+                    <option value="FS">FS</option>
+                    <option value="LTS">LTS</option>
+                    <option value="RZ">RZ</option>
+                </select>
+                <select id="presetSelect" class="has-preset" title="Teaching presets">
+                    <option value="">Presets…</option>
+                    <option value="balanced" selected>Balanced E/I (16)</option>
+                    <option value="assemblies">Cell assemblies (14)</option>
+                    <option value="ping">PING oscillation (12)</option>
+                    <option value="wta">Winner-take-all (12)</option>
+                    <option value="cpg">CPG half-center (10)</option>
+                    <option value="synfire">Synfire chain (12)</option>
+                    <option value="layers">Feedforward layers (14)</option>
+                    <option value="grid">Local grid (16)</option>
+                    <option value="hub">Hub network (13)</option>
+                    <option value="ei-feedback">E→I feedback (8)</option>
+                    <option value="random">Random</option>
+                </select>
+                <button id="pauseBtn">Pause</button>
+                <button id="stepBtn" disabled>Step</button>
+                <select id="speedSelect" title="Simulation speed">
+                    <option value="0.001">0.001×</option>
+                    <option value="0.005">0.005×</option>
+                    <option value="0.01">0.01×</option>
+                    <option value="0.05">0.05×</option>
+                    <option value="0.1">0.1×</option>
+                    <option value="0.25">0.25×</option>
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="5">5×</option>
+                    <option value="10">10×</option>
+                </select>
+                <label class="noise-toggle"><input type="checkbox" id="noiseToggle"> Noise</label>
+                <label class="noise-toggle" title="Silence all inhibitory synapses"><input type="checkbox" id="killInhToggle"> Kill I</label>
+            </div>
+        </div>
+        <p class="preset-caption" id="presetCaption"></p>
+        <p class="live-verdict" id="liveVerdict">Watch the raster — population story updates here.</p>
+
+        <div class="main-grid">
+            <div class="canvas-container">
+                <canvas id="neuralCanvas" width="600" height="340"></canvas>
+            </div>
+
+            <div class="side-panel">
+                <div class="raster-box">
+                    <div class="raster-box-header">
+                        <h4 id="spikeViewTitle">Spike Raster · 3s</h4>
+                        <div class="view-toggle">
+                            <button id="viewRasterBtn" class="active">Raster</button>
+                            <button id="viewHeatmapBtn">Heatmap</button>
+                        </div>
+                    </div>
+                    <div class="plot-scale-bar">
+                        <label>win <input type="number" id="rasterWinMs" min="200" max="10000" step="100" value="3000"> ms</label>
+                        <label>row <input type="number" id="rasterRowH" min="4" max="36" step="1" placeholder="auto"> px</label>
+                    </div>
+                    <div class="heatmap-controls" id="heatmapControls">
+                        <label>bin <input type="number" id="heatBinMs" min="5" max="500" step="5" value="50"> ms</label>
+                        <label>min <input type="number" id="heatVmin" min="0" max="50" step="0.5" value="0"></label>
+                        <label>max <input type="number" id="heatVmax" min="0.5" max="100" step="0.5" value="3"></label>
+                    </div>
+                    <canvas id="spikeViewCanvas" width="260" height="300" title="Click a row to inspect that neuron"></canvas>
+                    <div class="raster-legend" id="rasterLegend"></div>
+                    <div class="pop-rate-wrap">
+                        <div class="pop-rate-label">
+                            <span>Population rate (Hz)</span>
+                            <span class="plot-scale-bar">
+                                <label>bin <input type="number" id="popBinMs" min="10" max="500" step="10" value="100"> ms</label>
+                                <label>max <input type="number" id="popYmax" min="5" max="1000" step="5" placeholder="auto"> Hz</label>
+                            </span>
+                        </div>
+                        <canvas id="popRateCanvas" width="260" height="56"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="neuron-inspector" id="neuronInspector">
+            <div class="neuron-inspector-header">
+                <div class="neuron-inspector-title">
+                    <span class="insp-swatch" id="inspSwatch"></span>
+                    <span id="inspTitle">Neuron Inspector</span>
+                    <span class="insp-status" id="inspStatus">OFF</span>
+                    <span class="insp-badge" id="inspTypeBadge"></span>
+                    <span class="insp-meta" id="inspMeta"></span>
+                </div>
+                <div class="insp-header-right">
+                    <span class="insp-hint" id="inspHint">click a row in the raster to turn on</span>
+                    <button id="inspCloseBtn" class="insp-close-btn" title="Deselect neuron">× off</button>
+                </div>
+            </div>
+            <div class="neuron-inspector-body" id="neuronInspectorBody">
+                <div class="insp-metrics-strip">
+                    <div class="insp-metrics-group">
+                        <span class="insp-metric">Rate: <strong id="inspMetricRate">—</strong></span>
+                        <span class="insp-metric">Mean ISI: <strong id="inspMetricIsi">—</strong></span>
+                        <span class="insp-metric">CV: <strong id="inspMetricCv">—</strong></span>
+                        <span class="insp-metric">Spikes (3s): <strong id="inspMetricSpikes">—</strong></span>
+                        <span class="insp-metric">V: <strong id="inspMetricVolt">—</strong></span>
+                        <span class="insp-metric">I_in: <strong id="inspMetricCurr">—</strong></span>
+                    </div>
+                </div>
+                <div class="insp-top-grid">
+                    <div class="insp-plot-block">
+                        <div class="insp-plot-label">
+                            <span>Membrane Waveform (mV)</span>
+                            <span class="insp-plot-sub" id="inspVoltSub"></span>
+                        </div>
+                        <div class="plot-scale-bar">
+                            <label>win <input type="number" id="inspVoltWindowMs" min="50" max="3000" step="50" value="300"> ms</label>
+                            <label>min <input type="number" id="inspVoltVmin" min="-200" max="20" step="5" value="-125"> mV</label>
+                            <label>max <input type="number" id="inspVoltVmax" min="-40" max="150" step="5" value="55"> mV</label>
+                            <label>bar <input type="number" id="inspVoltBarMs" min="5" max="1000" step="5" value="50"> ms</label>
+                            <label>× <input type="number" id="inspVoltBarMv" min="5" max="150" step="5" value="40"> mV</label>
+                        </div>
+                        <canvas id="inspVoltCanvas" width="420" height="112"></canvas>
+                    </div>
+                    <div class="insp-plot-block">
+                        <div class="insp-plot-label">
+                            <span>Input Current I(t) · E/I Drive</span>
+                            <span class="insp-plot-sub" id="inspInputSub"></span>
+                        </div>
+                        <div class="plot-scale-bar">
+                            <label>win <input type="number" id="inspInputWinMs" min="50" max="3000" step="50" value="300"> ms</label>
+                            <label>min <input type="number" id="inspInputMin" min="-200" max="100" step="5" placeholder="auto"></label>
+                            <label>max <input type="number" id="inspInputMax" min="-100" max="200" step="5" placeholder="auto"></label>
+                        </div>
+                        <canvas id="inspInputCanvas" width="420" height="112"></canvas>
+                    </div>
+                </div>
+                <div class="insp-stats-grid">
+                    <div class="insp-stat-card">
+                        <div class="insp-plot-label">
+                            <span>Interspike Interval (ISI)</span>
+                            <span class="insp-plot-sub" id="inspIsiSub"></span>
+                        </div>
+                        <div class="plot-scale-bar">
+                            <label>max <input type="number" id="inspIsiMax" min="10" max="5000" step="10" placeholder="auto"> ms</label>
+                            <label>bins <input type="number" id="inspIsiBins" min="5" max="60" step="1" value="18"></label>
+                        </div>
+                        <canvas id="inspIsiCanvas" class="insp-stat-canvas" width="260" height="96"></canvas>
+                    </div>
+                    <div class="insp-stat-card">
+                        <div class="insp-plot-label">
+                            <span>Instantaneous Rate</span>
+                            <span class="insp-plot-sub" id="inspInstSub"></span>
+                        </div>
+                        <div class="plot-scale-bar">
+                            <label>win <input type="number" id="inspInstWinMs" min="200" max="10000" step="100" value="3000"> ms</label>
+                            <label>max <input type="number" id="inspInstYmax" min="10" max="1000" step="10" placeholder="auto"> Hz</label>
+                        </div>
+                        <canvas id="inspInstRateCanvas" class="insp-stat-canvas" width="260" height="96"></canvas>
+                    </div>
+                    <div class="insp-stat-card">
+                        <div class="insp-plot-label">
+                            <span>Autocorrelogram (ACG)</span>
+                            <span class="insp-plot-sub" id="inspAcgSub"></span>
+                        </div>
+                        <div class="plot-scale-bar">
+                            <label>±lag <input type="number" id="inspAcgLag" min="20" max="500" step="10" value="150"> ms</label>
+                            <label>bin <input type="number" id="inspAcgBin" min="1" max="25" step="1" value="5"> ms</label>
+                        </div>
+                        <canvas id="inspAcgCanvas" class="insp-stat-canvas" width="260" height="96"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="voltage-section">
+            <div class="voltage-section-header" id="voltageToggle">
+                <span>Voltage &amp; E/I Balance</span>
+                <span id="voltageToggleHint">> show</span>
+            </div>
+            <div class="voltage-section-body" id="voltageBody">
+                <div class="voltage-controls">
+                    <label>window <input type="number" id="voltWindowMs" min="50" max="3000" step="50" value="300"> ms</label>
+                    <label>min <input type="number" id="voltVmin" min="-200" max="20" step="5" value="-125"> mV</label>
+                    <label>max <input type="number" id="voltVmax" min="-40" max="150" step="5" value="55"> mV</label>
+                    <label>scale <input type="number" id="voltBarMs" min="5" max="1000" step="5" value="50"> ms</label>
+                    <label>× <input type="number" id="voltBarMv" min="5" max="150" step="5" value="40"> mV</label>
+                    <label>E/I max <input type="number" id="eiYmax" min="5" max="1000" step="5" placeholder="auto"> Hz</label>
+                </div>
+                <div class="voltage-row-grid">
+                    <div class="voltage-plot-col">
+                        <div class="insp-plot-label">
+                            <span>All-Neuron Voltage (mV)</span>
+                            <span class="insp-plot-sub" id="combVoltSub"></span>
+                        </div>
+                        <canvas id="combinedCanvas" width="460" height="115"></canvas>
+                    </div>
+                    <div class="voltage-plot-col">
+                        <div class="insp-plot-label">
+                            <span>E vs I Firing Rate (Hz)</span>
+                            <span class="insp-plot-sub" id="eiBalanceSub"></span>
+                        </div>
+                        <canvas id="eiBalanceCanvas" width="380" height="115"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="model-info">
+            <div class="model-info-header" onclick="this.nextElementSibling.classList.toggle('expanded'); this.querySelector('.model-info-toggle').textContent = this.nextElementSibling.classList.contains('expanded') ? '^ collapse' : '> expand';">
+                <h4>About: Izhikevich model & circuits</h4>
+                <span class="model-info-toggle">> expand</span>
+            </div>
+            <div class="model-info-content">
+                <p>
+                    Spikes come from the <b>Izhikevich model</b>
+                    (<a href="https://www.izhikevich.org/publications/spikes.htm" target="_blank">Izhikevich, 2003</a>.
+                    Use <b>Presets</b> to see how wiring turns single-cell spike patterns into population activity on the raster.
+                </p>
+
+                <div class="info-columns">
+                    <div class="equations">
+                        <h5>Model Equations</h5>
+                        <div class="eq"><i>v</i>' = 0.04<i>v</i><sup>2</sup> + 5<i>v</i> + 140 - <i>u</i> + <i>I</i></div>
+                        <div class="eq"><i>u</i>' = <i>a</i>(<i>bv</i> - <i>u</i>)</div>
+                        <div class="eq">if <i>v</i> ≥ 30mV: <i>v</i> = <i>c</i>, <i>u</i> = <i>u</i> + <i>d</i></div>
+                    </div>
+
+                    <div>
+                        <table class="param-table">
+                            <tr><th>Type</th><th>a</th><th>b</th><th>c</th><th>d</th></tr>
+                            <tr><td>RS</td><td>0.02</td><td>0.2</td><td>-65</td><td>8</td></tr>
+                            <tr><td>IB</td><td>0.02</td><td>0.2</td><td>-55</td><td>4</td></tr>
+                            <tr><td>CH</td><td>0.02</td><td>0.2</td><td>-50</td><td>2</td></tr>
+                            <tr><td>FS</td><td>0.1</td><td>0.2</td><td>-65</td><td>2</td></tr>
+                            <tr><td>LTS</td><td>0.02</td><td>0.25</td><td>-65</td><td>2</td></tr>
+                            <tr><td>RZ</td><td>0.1</td><td>0.26</td><td>-65</td><td>2</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <ul style="margin: 10px 0 6px 18px; font-size: 11px;">
+                    <li><b>Balanced E/I</b> — sparse recurrent cortex-like network (default).</li>
+                    <li><b>Cell assemblies</b> — two strongly recurrent groups with weak cross-talk.</li>
+                    <li><b>PING</b> — pyramidal–interneuron gamma-like E↔I looping.</li>
+                    <li><b>Winner-take-all</b> — competing E cells share inhibition.</li>
+                    <li><b>CPG / Synfire / Layers / Grid / Hub</b> — patterned circuits for population spikes.</li>
+                    <li><b>Random</b> — new random wiring each time.</li>
+                </ul>
+
+                <p style="font-size: 11px;">
+                    Integration matches <code>net.m</code> (1&nbsp;ms steps, dual 0.5&nbsp;ms half-steps on <i>v</i>).
+                    Synapses use rise/decay kinetics; optional noise mimics thalamic drive.
+                </p>
+
+                <div class="reference">
+                    <b>Reference:</b> Izhikevich, E.M. (2003). "Simple Model of Spiking Neurons."
+                    <i>IEEE Trans. Neural Networks</i>, 14:1569-1572.
+                    <a href="https://www.izhikevich.org/publications/spikes.htm" target="_blank">[Paper + MATLAB code]</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="neuronPanel" class="neuron-panel">
+            <h3>Neuron Settings</h3>
+
+            <label>Type: <span id="neuronTypeLabel" class="neuron-type-indicator excitatory">E</span></label>
+            <button id="toggleTypeBtn" class="toggle-btn">Toggle E/I</button>
+
+            <label>Behavior:
+                <select id="panelBehaviorSelect">
+                    <option value="RS">Regular Spiking (RS)</option>
+                    <option value="IB">Intrinsically Bursting (IB)</option>
+                    <option value="CH">Chattering (CH)</option>
+                    <option value="FS">Fast Spiking (FS)</option>
+                    <option value="LTS">Low-Threshold (LTS)</option>
+                    <option value="RZ">Resonator (RZ)</option>
+                </select>
+            </label>
+
+            <label>Tonic Current: <span class="rate-value" id="rateValue">0</span></label>
+            <input type="range" id="basalRateSlider" min="0" max="20" value="0" step="0.5">
+
+            <label>Synaptic Weight: <span class="rate-value" id="weightValue">1.0</span>×</label>
+            <input type="range" id="weightSlider" min="0.1" max="3" value="1" step="0.1">
+
+            <button id="deleteNeuronBtn" style="background: #ffcccc;">Delete</button>
+            <button id="closePanel">Close</button>
+        </div>
+    </div>
+</div>

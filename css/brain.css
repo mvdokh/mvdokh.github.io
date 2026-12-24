@@ -1,0 +1,1160 @@
+.sim-container {
+    padding: 10px;
+    position: relative;
+    z-index: 5;
+}
+
+.sim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sim-header-left {
+    flex: 1;
+    min-width: 160px;
+}
+
+.sim-title {
+    font-size: 16px;
+    margin: 0 0 4px 0;
+    font-weight: bold;
+}
+
+.instructions {
+    font-size: 11px;
+    color: #555;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.preset-caption {
+    font-size: 11px;
+    color: #555;
+    margin: 0 0 2px 0;
+    min-height: 1.2em;
+    font-style: italic;
+}
+
+.preset-caption strong {
+    font-style: normal;
+    font-weight: bold;
+    color: #111;
+}
+
+body.dark-mode .preset-caption strong {
+    color: #f0f0f0;
+}
+
+.live-verdict {
+    font-size: 12px;
+    color: #222;
+    margin: 0 0 8px 0;
+    min-height: 1.3em;
+    font-weight: bold;
+}
+
+body.dark-mode .live-verdict {
+    color: #e0e0e0;
+}
+
+.controls-compact {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.controls-compact button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    padding: 4px 9px;
+    background: #c0c0c0;
+    border: 2px outset #888;
+    cursor: pointer;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.controls-compact button:active {
+    border-style: inset;
+}
+
+.controls-compact button.active {
+    background: #ffff00;
+}
+
+.controls-compact button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.controls-compact select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    padding: 4px 20px 4px 7px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    border: 2px inset #888;
+    background-color: #fff;
+    color: #000;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23222'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+}
+
+.controls-compact select#presetSelect.has-preset {
+    font-weight: bold;
+}
+
+.controls-compact label.noise-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 0;
+    padding: 2px 4px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.1fr) minmax(340px, 1fr);
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 860px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.canvas-container {
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+    position: relative;
+    display: flex;
+    min-height: 360px;
+}
+
+#neuralCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    cursor: crosshair;
+    background: transparent;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.raster-box {
+    background: var(--glass-sub-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+    padding: 8px;
+    color: #222;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.raster-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #ccc;
+}
+
+.raster-box-header h4 {
+    margin: 0;
+    font-size: 11px;
+    color: #444;
+}
+
+.view-toggle {
+    display: flex;
+    gap: 3px;
+}
+
+.view-toggle button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    padding: 2px 7px;
+    background: #ddd;
+    border: 1px solid #888;
+    color: #444;
+    cursor: pointer;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+}
+
+.view-toggle button.active {
+    background: #72a9cf;
+    color: white;
+    border-color: #72a9cf;
+}
+
+.plot-scale-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    margin: 0 0 4px 0;
+    font-size: 9px;
+    color: #555;
+}
+
+.plot-scale-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.plot-scale-bar input[type="number"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    width: 46px;
+    padding: 1px 3px;
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    border: 1px solid #999;
+    background: #fff;
+    color: #111;
+}
+
+body.dark-mode .plot-scale-bar {
+    color: #9e9e9e;
+}
+
+body.dark-mode .plot-scale-bar input[type="number"] {
+    background: #252528;
+    color: #ddd;
+    border-color: #555;
+}
+
+.heatmap-controls {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin: 0 0 6px 0;
+    font-size: 10px;
+    color: #555;
+}
+
+.heatmap-controls.visible {
+    display: flex;
+}
+
+.heatmap-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.heatmap-controls input[type="number"],
+.voltage-controls input[type="number"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    width: 52px;
+    padding: 2px 4px;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    border: 1px solid #888;
+    background: #fff;
+    color: #111;
+}
+
+body.dark-mode .heatmap-controls,
+body.dark-mode .voltage-controls {
+    color: #aaa;
+}
+
+body.dark-mode .heatmap-controls input[type="number"],
+body.dark-mode .voltage-controls input[type="number"] {
+    background: #2a2a2a;
+    color: #ddd;
+    border-color: #555;
+}
+
+.voltage-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 5px 10px;
+    font-size: 10px;
+    color: #555;
+    border-bottom: 1px solid var(--glass-border);
+    background: var(--glass-header-bg);
+}
+
+.voltage-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+    margin: 0;
+}
+
+#spikeViewCanvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    cursor: pointer;
+}
+
+.pop-rate-wrap {
+    margin-top: 8px;
+    border-top: 1px solid #ccc;
+    padding-top: 6px;
+}
+
+.pop-rate-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 10px;
+    color: #555;
+    margin-bottom: 3px;
+    font-weight: bold;
+}
+
+.pop-rate-label .plot-scale-bar {
+    margin: 0;
+}
+
+#popRateCanvas {
+    display: block;
+    width: 100%;
+    height: 56px;
+    background: #fff;
+    border: 1px solid #ccc;
+}
+
+body.dark-mode .pop-rate-wrap {
+    border-top-color: #444;
+}
+
+body.dark-mode .pop-rate-label {
+    color: #aaa;
+}
+
+body.dark-mode #popRateCanvas {
+    background: #000;
+    border-color: #333;
+}
+
+.raster-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin-top: 6px;
+    font-size: 9px;
+    color: #666;
+}
+
+.raster-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 3px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+}
+
+.raster-legend-item:hover {
+    border-color: #999;
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.raster-legend-item.selected {
+    border-color: #222;
+    background: rgba(0, 0, 0, 0.09);
+    color: #111;
+    font-weight: bold;
+}
+
+body.dark-mode .raster-legend-item:hover {
+    border-color: #666;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .raster-legend-item.selected {
+    border-color: #eee;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.raster-legend-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 0;
+}
+
+/* Single-Neuron Inspector (under Dish, standby until a raster row is clicked) */
+.neuron-inspector {
+    margin-top: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    background: var(--glass-sub-bg);
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+    color: #222;
+}
+
+.neuron-inspector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    background: var(--glass-header-bg);
+    font-size: 11px;
+    font-weight: bold;
+    color: #444;
+}
+
+.neuron-inspector-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.insp-swatch {
+    display: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 0;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+}
+
+.neuron-inspector.active .insp-swatch {
+    display: inline-block;
+}
+
+.insp-badge {
+    display: none;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: bold;
+    border-radius: 0;
+    letter-spacing: 0.03em;
+}
+
+.neuron-inspector.active .insp-badge {
+    display: inline-block;
+}
+
+.insp-badge.excitatory {
+    background: #7ab5db;
+    color: #10202e;
+}
+
+.insp-badge.inhibitory {
+    background: #e89898;
+    color: #2e1212;
+}
+
+.insp-meta {
+    font-weight: normal;
+    font-size: 10px;
+    color: #666;
+}
+
+.insp-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.insp-hint {
+    font-weight: normal;
+    font-size: 10px;
+    color: #666;
+    font-style: italic;
+}
+
+.neuron-inspector.active .insp-hint {
+    display: none;
+}
+
+.insp-close-btn {
+    display: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    padding: 2px 7px;
+    background: #ddd;
+    border: 1px solid #888;
+    color: #222;
+    cursor: pointer;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.insp-close-btn:hover {
+    background: #ccc;
+}
+
+.neuron-inspector.active .insp-close-btn {
+    display: inline-block;
+}
+
+.neuron-inspector-body {
+    display: block;
+    border-top: 1px solid var(--glass-border);
+    padding: 8px 10px 10px 10px;
+    transition: opacity 0.18s ease;
+}
+
+.neuron-inspector:not(.active) .neuron-inspector-body {
+    opacity: 0.58;
+}
+
+.insp-status {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: bold;
+    border-radius: 0;
+    letter-spacing: 0.04em;
+    background: rgba(120, 120, 125, 0.28);
+    color: #555;
+    border: 1px solid rgba(120, 120, 125, 0.45);
+}
+
+.neuron-inspector.active .insp-status {
+    display: none;
+}
+
+body.dark-mode .insp-status {
+    background: rgba(160, 160, 170, 0.18);
+    color: #aaa;
+    border-color: rgba(180, 180, 190, 0.3);
+}
+
+.insp-metrics-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--glass-border);
+    font-size: 10px;
+    color: #333;
+}
+
+.insp-metrics-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+}
+
+.insp-metric strong {
+    color: #111;
+}
+
+.insp-window-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+    font-size: 10px;
+    color: #444;
+}
+
+.insp-window-ctrl input[type="number"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    width: 52px;
+    padding: 2px 4px;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    border: 1px solid #888;
+    background: #fff;
+    color: #111;
+}
+
+.insp-top-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 780px) {
+    .insp-top-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.insp-plot-block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.insp-plot-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #444;
+    margin-bottom: 3px;
+}
+
+.insp-plot-sub {
+    font-weight: normal;
+    font-size: 9px;
+    color: #666;
+}
+
+#inspVoltCanvas,
+#inspInputCanvas {
+    display: block;
+    width: 100%;
+    height: 112px;
+    background: #fff;
+    border: 1px solid #ccc;
+}
+
+.insp-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+@media (max-width: 780px) {
+    .insp-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.insp-stat-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.insp-stat-canvas {
+    display: block;
+    width: 100%;
+    height: 96px;
+    background: #fff;
+    border: 1px solid #ccc;
+}
+
+body.dark-mode .neuron-inspector {
+    color: #ddd;
+}
+
+body.dark-mode .neuron-inspector-header {
+    color: #e0e0e0;
+}
+
+body.dark-mode .insp-swatch {
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+body.dark-mode .insp-meta,
+body.dark-mode .insp-hint,
+body.dark-mode .insp-plot-sub {
+    color: #999;
+}
+
+body.dark-mode .insp-close-btn {
+    background: #2c2c2c;
+    border-color: #555;
+    color: #ddd;
+}
+
+body.dark-mode .insp-close-btn:hover {
+    background: #3a3a3a;
+}
+
+body.dark-mode .insp-metrics-strip {
+    background: rgba(18, 18, 22, 0.65);
+    color: #bbb;
+}
+
+body.dark-mode .insp-metric strong,
+body.dark-mode .insp-plot-label,
+body.dark-mode .insp-window-ctrl {
+    color: #e4e4e4;
+}
+
+body.dark-mode .insp-window-ctrl input[type="number"] {
+    background: #2a2a2a;
+    color: #ddd;
+    border-color: #555;
+}
+
+body.dark-mode #inspVoltCanvas,
+body.dark-mode #inspInputCanvas,
+body.dark-mode .insp-stat-canvas {
+    background: #000;
+    border-color: #333;
+}
+
+.voltage-section {
+    margin-top: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-sub-bg);
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+}
+
+.voltage-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+    color: #444;
+    background: var(--glass-header-bg);
+    user-select: none;
+}
+
+.voltage-section-header:hover {
+    background: #e8e8e8;
+}
+
+.voltage-section-body {
+    display: none;
+    border-top: 1px solid #ccc;
+}
+
+.voltage-section-body.expanded {
+    display: block;
+}
+
+.voltage-row-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 8px;
+    padding: 8px 10px 10px 10px;
+}
+
+@media (max-width: 780px) {
+    .voltage-row-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.voltage-plot-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+#combinedCanvas,
+#eiBalanceCanvas {
+    width: 100%;
+    height: 115px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    display: block;
+}
+
+body.dark-mode #combinedCanvas,
+body.dark-mode #eiBalanceCanvas {
+    background: #000000;
+    border-color: #333;
+}
+
+.model-info {
+    background: var(--glass-sub-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-top-rim);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+.model-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--glass-header-bg);
+    cursor: pointer;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.model-info-header:hover {
+    background: #ddd;
+}
+
+.model-info-header h4 {
+    margin: 0;
+    font-size: 12px;
+    color: #333;
+}
+
+.model-info-toggle {
+    font-size: 10px;
+    color: #666;
+}
+
+.model-info-content {
+    padding: 12px;
+    display: none;
+}
+
+.model-info-content.expanded {
+    display: block;
+}
+
+.model-info-content p {
+    margin: 6px 0;
+}
+
+.model-info-content a {
+    color: #0066cc;
+}
+
+.info-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+    .info-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.equations {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 10px;
+    font-family: "Times New Roman", serif;
+    font-size: 13px;
+}
+
+.equations h5 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    color: #666;
+    font-family: "Courier New", monospace;
+}
+
+.equations .eq {
+    margin: 6px 0;
+}
+
+.param-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+}
+
+.param-table th, .param-table td {
+    border: 1px solid #ccc;
+    padding: 4px 6px;
+    text-align: center;
+}
+
+.param-table th {
+    background: #e0e0e0;
+    font-size: 9px;
+}
+
+.param-table td:first-child {
+    font-weight: bold;
+    text-align: left;
+}
+
+.reference {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #ccc;
+    font-size: 10px;
+    color: #666;
+}
+
+body.dark-mode .instructions,
+body.dark-mode .preset-caption {
+    color: #999;
+}
+
+body.dark-mode .model-info {
+    background: var(--glass-sub-bg);
+    border-color: var(--glass-border);
+    color: #c8c8c8;
+}
+
+body.dark-mode .model-info-header {
+    background: var(--glass-header-bg);
+    border-bottom-color: var(--glass-border);
+}
+
+body.dark-mode .model-info-header:hover {
+    background: #3d3d3d;
+}
+
+body.dark-mode .model-info-header h4 {
+    color: #e8e8e8;
+}
+
+body.dark-mode .model-info-toggle {
+    color: #aaa;
+}
+
+body.dark-mode .model-info-content a {
+    color: #5dade2;
+}
+
+body.dark-mode .equations {
+    background: #1e1e1e;
+    border-color: #555;
+    color: #ddd;
+}
+
+body.dark-mode .equations h5 {
+    color: #aaa;
+}
+
+body.dark-mode .param-table th,
+body.dark-mode .param-table td {
+    border-color: #555;
+    color: #ccc;
+}
+
+body.dark-mode .param-table th {
+    background: #3a3a3a;
+    color: #e0e0e0;
+}
+
+body.dark-mode .reference {
+    border-top-color: #555;
+    color: #999;
+}
+
+body.dark-mode .model-info-content code {
+    background: #1e1e1e;
+    border: 1px solid #555;
+    padding: 1px 4px;
+    color: #e0e0e0;
+}
+
+body.dark-mode .canvas-container {
+    background: rgba(8, 8, 12, 0.50);
+    border-color: var(--glass-border);
+}
+
+body.dark-mode #neuralCanvas {
+    background: transparent;
+}
+
+body.dark-mode .raster-box {
+    background: var(--glass-sub-bg);
+    border-color: var(--glass-border);
+    color: #fff;
+}
+
+body.dark-mode .raster-box-header {
+    border-bottom-color: #444;
+}
+
+body.dark-mode .raster-box-header h4 {
+    color: #aaa;
+}
+
+body.dark-mode #spikeViewCanvas {
+    background: #000;
+    border-color: #333;
+}
+
+body.dark-mode .raster-legend {
+    color: #888;
+}
+
+body.dark-mode .view-toggle button {
+    background: #333;
+    border-color: #555;
+    color: #aaa;
+}
+
+body.dark-mode .voltage-section {
+    background: var(--glass-sub-bg);
+    border-color: var(--glass-border);
+}
+
+body.dark-mode .voltage-section-header {
+    background: var(--glass-header-bg);
+    color: #ccc;
+}
+
+body.dark-mode .voltage-section-header:hover {
+    background: #333;
+}
+
+body.dark-mode .voltage-section-body {
+    border-top-color: #444;
+}
+
+body.dark-mode #combinedCanvas {
+    background: #000;
+}
+
+body.dark-mode .controls-compact select {
+    background-color: #2a2a2a;
+    color: #ddd;
+    border-color: #555;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23ddd'/%3E%3C/svg%3E");
+}
+
+.neuron-panel {
+    position: fixed;
+    background: var(--content-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    backdrop-filter: blur(18px) saturate(185%);
+    -webkit-backdrop-filter: blur(18px) saturate(185%);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-top-rim);
+    padding: 10px;
+    display: none;
+    z-index: 10000;
+    font-size: 11px;
+    width: 220px;
+    color: var(--text-color);
+}
+
+.neuron-panel.visible {
+    display: block;
+}
+
+.neuron-panel h3 {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    border-bottom: 1px solid #888;
+    padding-bottom: 4px;
+}
+
+.neuron-panel label {
+    display: block;
+    margin: 6px 0 3px 0;
+    font-weight: bold;
+    font-size: 10px;
+}
+
+.neuron-panel input[type="range"] {
+    width: 100%;
+}
+
+.neuron-panel select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    width: 100%;
+    padding: 3px 20px 3px 5px;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    border: 1px solid #888;
+    background-color: #fff;
+    color: #000;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23222'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+}
+
+body.dark-mode .neuron-panel select {
+    background-color: #2a2a2a;
+    color: #ddd;
+    border-color: #555;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23ddd'/%3E%3C/svg%3E");
+}
+
+.neuron-panel button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: #fff;
+    border: 2px outset #888;
+    cursor: pointer;
+    width: 100%;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+}
+
+.neuron-panel button:active {
+    border-style: inset;
+}
+
+.neuron-panel .toggle-btn {
+    background: #e0e0e0;
+}
+
+.rate-value {
+    font-weight: normal;
+    color: var(--text-color);
+}
+
+.neuron-type-indicator {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 10px;
+}
+
+.neuron-type-indicator.excitatory {
+    background: #4a9eff;
+    color: white;
+}
+
+.neuron-type-indicator.inhibitory {
+    background: #ff6b6b;
+    color: white;
+}

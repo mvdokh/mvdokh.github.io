@@ -3,7 +3,7 @@
 STL to optimized JSON converter for web rendering.
 Uses mesh decimation to reduce polygon count while preserving shape.
 
-Usage: python process_stl.py Mouse_Brain.stl --target 5000
+Usage: python scripts/process_stl.py files/Mouse_Brain.stl --target 5000
 """
 
 import json
@@ -234,7 +234,7 @@ def try_trimesh_decimate(filename, target_faces):
 def main():
     parser = argparse.ArgumentParser(description='Convert STL to optimized JSON for web')
     parser.add_argument('input', help='Input STL file')
-    parser.add_argument('--output', '-o', default='brain_mesh.json', help='Output JSON file')
+    parser.add_argument('--output', '-o', default='files/brain_mesh.json', help='Output JSON file')
     parser.add_argument('--target', '-t', type=int, default=8000, help='Target number of faces')
     args = parser.parse_args()
     

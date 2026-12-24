@@ -1,0 +1,342 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --nav-bg: rgba(242, 242, 246, 0.84);
+    --nav-border: rgba(255, 255, 255, 0.78);
+    --link-color: #0000ee;
+    --active-bg: rgba(255, 255, 255, 0.92);
+    --content-bg: rgba(255, 255, 255, 0.86);
+    --content-border: rgba(0, 0, 0, 0.22);
+    --glass-sub-bg: rgba(255, 255, 255, 0.78);
+    --glass-header-bg: rgba(240, 240, 245, 0.84);
+    --glass-border: rgba(0, 0, 0, 0.20);
+    --glass-top-rim: rgba(255, 255, 255, 0.90);
+    --glass-side-rim: rgba(255, 255, 255, 0.50);
+    --glass-bottom-rim: rgba(0, 0, 0, 0.08);
+    --glass-tint-top: rgba(255, 255, 255, 0.36);
+    --glass-tint-bottom: rgba(255, 255, 255, 0.08);
+    --glass-spotlight: rgba(255, 255, 255, 0.44);
+    --glass-sweep: rgba(255, 255, 255, 0.55);
+    --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.11), 0 2px 8px rgba(0, 0, 0, 0.05);
+    --pixel-color: rgba(0, 0, 0, 0.03);
+    --pixel-dot: rgba(60, 60, 60, 0.08);
+}
+
+body.dark-mode {
+    --bg-color: #1a1a1a;
+    --text-color: #d8d8dc;
+    --nav-bg: rgba(26, 26, 32, 0.84);
+    --nav-border: rgba(255, 255, 255, 0.20);
+    --link-color: #5dade2;
+    --active-bg: rgba(255, 255, 255, 0.18);
+    --content-bg: rgba(20, 20, 25, 0.86);
+    --content-border: rgba(255, 255, 255, 0.20);
+    --glass-sub-bg: rgba(18, 18, 24, 0.80);
+    --glass-header-bg: rgba(34, 34, 42, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.20);
+    --glass-top-rim: rgba(255, 255, 255, 0.36);
+    --glass-side-rim: rgba(255, 255, 255, 0.15);
+    --glass-bottom-rim: rgba(255, 255, 255, 0.06);
+    --glass-tint-top: rgba(255, 255, 255, 0.09);
+    --glass-tint-bottom: rgba(255, 255, 255, 0.02);
+    --glass-spotlight: rgba(255, 255, 255, 0.14);
+    --glass-sweep: rgba(255, 255, 255, 0.22);
+    --glass-shadow: 0 18px 48px rgba(0, 0, 0, 0.50), 0 2px 10px rgba(0, 0, 0, 0.30);
+    --pixel-color: rgba(255, 255, 255, 0.02);
+    --pixel-dot: rgba(180, 180, 180, 0.05);
+}
+
+body {
+    font-family: "Courier New", monospace;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding: 20px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+#dither-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+}
+
+#dither-guys {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 5;
+    pointer-events: none;
+    display: block;
+    image-rendering: pixelated;
+}
+
+#catch-counter {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 20;
+    padding: 5px 10px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-color);
+    background-color: var(--content-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-top-rim);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    pointer-events: none;
+    transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+#catch-counter.pop {
+    transform: scale(1.12);
+    border-color: var(--glass-top-rim);
+}
+
+#catch-counter .guy-dot {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    background: var(--text-color);
+}
+
+@keyframes appleGlassIn {
+    0% {
+        opacity: 0;
+        transform: translateY(7px) scale(0.992);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes appleGlassSweep {
+    0% {
+        transform: translateX(-140%) skewX(-22deg);
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 1;
+    }
+
+    82% {
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+@keyframes appleGlassBreathe {
+
+    0%,
+    100% {
+        border-color: var(--glass-border);
+    }
+
+    50% {
+        border-color: var(--glass-top-rim);
+    }
+}
+
+nav {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 20px;
+    background-color: var(--nav-bg);
+    background-image: linear-gradient(160deg, var(--glass-tint-top) 0%, transparent 55%, var(--glass-tint-bottom) 100%);
+    padding: 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    box-shadow:
+        var(--glass-shadow),
+        inset 0 1px 0 var(--glass-top-rim),
+        inset 1px 0 0 var(--glass-side-rim),
+        inset 0 -1px 0 var(--glass-bottom-rim),
+        inset -1px 0 0 var(--glass-side-rim);
+    backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+    -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    overflow: hidden;
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+nav::before,
+.content-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(280px circle at var(--gx, 50%) var(--gy, 0%),
+            var(--glass-spotlight),
+            transparent 72%);
+    opacity: var(--glass-hover, 0);
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+nav::after,
+.content-box::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.06) 28%,
+            var(--glass-sweep) 50%,
+            rgba(255, 255, 255, 0.06) 72%,
+            transparent 100%);
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+nav.glass-shimmer::after,
+.content-box.glass-shimmer::after {
+    animation: appleGlassSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+nav>* {
+    position: relative;
+    z-index: 2;
+}
+
+.nav-links {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+nav a {
+    color: var(--link-color);
+    text-decoration: underline;
+    margin: 0 10px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s, background-color 0.3s;
+}
+
+nav a {
+    padding: 2px 6px;
+}
+
+nav a.active {
+    background: var(--active-bg);
+}
+
+.dark-toggle {
+    margin-left: 20px;
+    padding: 4px 10px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    cursor: pointer;
+    background: #808080;
+    border: 2px outset #999;
+    color: #fff;
+    transition: all 0.2s;
+}
+
+.dark-toggle:hover {
+    background: #707070;
+}
+
+.dark-toggle:active {
+    border-style: inset;
+}
+
+body.dark-mode .dark-toggle {
+    background: #4a4a4a;
+    border-color: #666;
+    color: #ffd700;
+}
+
+body.dark-mode .dark-toggle:hover {
+    background: #5a5a5a;
+}
+
+#content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Brain and Globe pages get full width */
+#content:has(.brain-page),
+#content:has(.globe-page) {
+    max-width: none;
+}
+
+.content-box {
+    border: 1px solid var(--glass-border);
+    border-radius: 0;
+    padding: 20px;
+    background-color: var(--content-bg);
+    background-image: linear-gradient(155deg, var(--glass-tint-top) 0%, transparent 45%, var(--glass-tint-bottom) 100%);
+    box-shadow:
+        var(--glass-shadow),
+        inset 0 1px 0 var(--glass-top-rim),
+        inset 1px 0 0 var(--glass-side-rim),
+        inset 0 -1px 0 var(--glass-bottom-rim),
+        inset -1px 0 0 var(--glass-side-rim);
+    backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+    -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+    position: relative;
+    overflow: hidden;
+    animation: appleGlassIn 0.34s cubic-bezier(0.22, 1, 0.36, 1), appleGlassBreathe 9s ease-in-out infinite;
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Brain page specific overrides */
+.content-box.brain-page {
+    padding: 10px;
+}
+
+/* Globe page specific overrides */
+.content-box.globe-page {
+    padding: 15px;
+}
+
+.content-box>* {
+    position: relative;
+    z-index: 2;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    font-style: italic;
+}
