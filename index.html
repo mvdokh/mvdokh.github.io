@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/intro.css">
     <link rel="stylesheet" href="css/telos.css">
-    <link rel="stylesheet" href="css/journal-club.css">
+    <link rel="stylesheet" href="css/journal-club.css?v=2">
     <link rel="stylesheet" href="css/brain.css">
     <link rel="stylesheet" href="css/globe.css">
 </head>
@@ -36,7 +36,12 @@
         </div>
     </div>
 
-    <script type="module" src="js/app.js"></script>
+    <!-- GitHub Pages lets browsers reuse scripts for 10 minutes. The pages in pages/ are always
+         fetched fresh, so check for a newer app.js first to keep the two in step. -->
+    <script type="module">
+        await fetch('js/app.js', { cache: 'no-cache' }).catch(() => {});
+        import('./js/app.js');
+    </script>
 </body>
 
 </html>

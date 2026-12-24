@@ -5,11 +5,17 @@ import { initializeBrainSimulator } from './brain/simulator.js';
 import { initializeGlobe } from './globe.js';
 import { initializeTuringWidget } from './turing.js';
 
-// Papers with interactive figures: slug -> module exporting init()
-const PAPER_MODULES = {
-    'rotational-neural-dynamics': () => import('./journal-club/rotational-neural-dynamics.js'),
-    'discrete-steps-lip': () => import('./journal-club/discrete-steps-lip.js')
+// Papers with interactive figures: slug -> files its module needs (the module is js/journal-club/<slug>.js)
+const PAPER_FILES = {
+    'rotational-neural-dynamics': ['files/journal-club/rotational-network.json'],
+    'discrete-steps-lip': []
 };
+
+// Update the browser's cached copies if the server has newer ones, so a freshly
+// fetched page is never paired with an old script
+function refresh(urls) {
+    return Promise.all(urls.map(url => fetch(url, { cache: 'no-cache' }).catch(() => {})));
+}
 
 let currentTab = 'intro';
 
@@ -179,9 +185,11 @@ export async function openPaper(slug) {
 
         currentTab = `paper:${slug}`;
 
-        if (PAPER_MODULES[slug]) {
+        if (PAPER_FILES[slug]) {
             try {
-                const paper = await PAPER_MODULES[slug]();
+                const script = `js/journal-club/${slug}.js`;
+                await refresh([script, 'js/journal-club/common.js', ...PAPER_FILES[slug]]);
+                const paper = await import(`./journal-club/${slug}.js`);
                 await paper.init();
             } catch (e) {
                 console.error('Paper figures init error:', e);
