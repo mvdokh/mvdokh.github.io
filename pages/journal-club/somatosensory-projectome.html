@@ -3,14 +3,23 @@
 
     <h2 class="paper-page-title">Single-neuron projectome reveals organization of somatosensory ascending pathways in the mouse brain</h2>
     <p class="paper-page-meta">
-        Wen-Qun Ding, Wei Song, Xiaoxue Shi, Zhao Feng, &hellip;, Anan Li, Xiaofei Wang, Juan Deng &amp; Yan-Gang Sun &middot; <i>Neuron</i> 113 (2025) &middot;
+        Wen-Qun Ding, Wei Song, Xiaoxue Shi, Zhao Feng, &hellip;, Anan Li, Xiaofei Wang, Juan Deng &amp; Yan-Gang Sun &middot; <i>Neuron</i> 113, 2083&ndash;2101 (2025) &middot;
         <a href="https://doi.org/10.1016/j.neuron.2025.03.007" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
     </p>
+
+    <figure class="jc-hero-figure">
+        <img src="images/journal-club/digital-brain-projectome.png" alt="3D single-neuron projectome reconstructions in a translucent mouse brain from the Digital Brain Projectome Atlas">
+        <figcaption>
+            3D single-neuron reconstructions in the mouse brain from the
+            <a href="https://mouse.digital-brain.cn/projectome/spcd" target="_blank" rel="noopener noreferrer" class="paper-external-link">Digital Brain Projectome Atlas (CEBSIT / ION) &nearr;</a>,
+            which hosts the paper's <code>spcd</code> spinal-cord dataset.
+        </figcaption>
+    </figure>
 
     <h3 class="theme">Summary</h3>
     <p>Touch, temperature, pain and itch signals from the body are processed in the spinal cord and then sent to the brain by spinal projection neurons (SPNs). Earlier work traced many of these routes, but mostly by labeling large groups of neurons at once. That shows which regions receive input, but not whether one neuron reaches several of them.</p>
     <p>The authors traced the full axons of 785 SPNs in the upper spinal cord of mice. They also traced 1,464 central relay neurons, the brain neurons that receive direct input from the spinal cord and pass it on. A map of where individual neurons send their axons is called a projectome.</p>
-    <p>The SPNs fell into 19 subtypes based on their targets, and a single SPN reached 15 brain areas on average. The pathways were a mixture of three patterns: parallel (separate routes), divergent (one neuron to many areas) and convergent (many neuron types to one area).</p>
+    <p>The SPNs fell into 19 subtypes based on their targets, and a single SPN reached 15 brain areas on average. The pathways were a mixture of three patterns: parallel (separate routes), divergent (one neuron to many areas) and convergent (many neuron types to one area). A companion note at the bottom looks at <a href="#mishchenko-2010" class="paper-external-link" onclick="document.getElementById('mishchenko-2010').scrollIntoView(); return false;">Mishchenko and colleagues (2010)</a> to ask how reliably light-level terminal and contact geometry predicts real synapses.</p>
 
     <h3 class="theme">Background</h3>
     <p>The gray matter of the spinal cord is divided into layers called laminae. Laminae 1 to 6 make up the dorsal horn, where sensory fibers from the body arrive. In general, the superficial laminae receive much of the pain, temperature and itch input, and the deeper laminae receive touch along with mixed signals. The white matter around it carries axons up and down the cord, and it also contains some SPN cell bodies.</p>
@@ -35,10 +44,10 @@
 
     <h3 class="theme">One neuron, many targets</h3>
     <p>Most SPNs sent branches to two or more of the five major divisions studied: thalamus, hypothalamus, midbrain, pons and medulla. About 32% (250 of 785) reached all five. The number of smaller target areas ranged from 1 to 46. A few SPNs sent an axon directly to the cortex, which had not been reported before.</p>
-    <p>The figure below shows a selection of subtypes from the paper. Pick one to see its main targets. The left half is the side opposite the cell body and the right half is the same side.</p>
+    <p>The explorer below maps 24 spinal and relay subtypes across 14 finer brain divisions. Pick a subtype to inspect its soma origin, laterality, and major nuclei, hover any box to see what that division does, or follow downstream relay hops from spinal neurons into thalamus, superior colliculus, or parabrachial outputs.</p>
 
     <div class="jc-widget" id="jcPaths">
-        <div class="jc-head"><span class="jc-title">Pathway explorer</span><span class="jc-sub">schematic, main targets only</span></div>
+        <div class="jc-head"><span class="jc-title">Pathway explorer</span><span class="jc-sub">14 brain divisions &middot; 13 SPN + 11 relay subtypes</span></div>
         <div class="jc-bar">
             <div class="jc-group" role="group" aria-label="Spinal projection neuron subtype">
                 <button type="button" class="turing-btn active" data-cell="S1" aria-pressed="true">S1</button>
@@ -47,16 +56,20 @@
                 <button type="button" class="turing-btn" data-cell="S9" aria-pressed="false">S9</button>
                 <button type="button" class="turing-btn" data-cell="S10" aria-pressed="false">S10</button>
                 <button type="button" class="turing-btn" data-cell="S12" aria-pressed="false">S12</button>
+                <button type="button" class="turing-btn" data-cell="S13" aria-pressed="false">S13</button>
                 <button type="button" class="turing-btn" data-cell="S14" aria-pressed="false">S14</button>
                 <button type="button" class="turing-btn" data-cell="S15" aria-pressed="false">S15</button>
                 <button type="button" class="turing-btn" data-cell="S16" aria-pressed="false">S16</button>
                 <button type="button" class="turing-btn" data-cell="S17" aria-pressed="false">S17</button>
+                <button type="button" class="turing-btn" data-cell="S18" aria-pressed="false">S18</button>
                 <button type="button" class="turing-btn" data-cell="S19" aria-pressed="false">S19</button>
             </div>
             <div class="jc-group" role="group" aria-label="Relay neuron subtype">
                 <button type="button" class="turing-btn" data-cell="TH_1" aria-pressed="false">TH_1</button>
                 <button type="button" class="turing-btn" data-cell="TH_4" aria-pressed="false">TH_4</button>
+                <button type="button" class="turing-btn" data-cell="TH_6" aria-pressed="false">TH_6</button>
                 <button type="button" class="turing-btn" data-cell="TH_7" aria-pressed="false">TH_7</button>
+                <button type="button" class="turing-btn" data-cell="HY_5" aria-pressed="false">HY_5</button>
                 <button type="button" class="turing-btn" data-cell="PB_1" aria-pressed="false">PB_1</button>
                 <button type="button" class="turing-btn" data-cell="PB_3" aria-pressed="false">PB_3</button>
                 <button type="button" class="turing-btn" data-cell="PB_6" aria-pressed="false">PB_6</button>
@@ -65,10 +78,13 @@
                 <button type="button" class="turing-btn" data-cell="SCm_3" aria-pressed="false">SCm_3</button>
             </div>
         </div>
-        <figure><canvas data-c="map" style="height: 440px" role="img" aria-label="Schematic of the main targets of the chosen subtype on each side of the brain"></canvas><figcaption>The white dot is the cell body. S subtypes are spinal, and TH, PB and SCm subtypes are relay neurons. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>opposite side</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>same side</span></figcaption></figure>
+        <p class="jc-path-meta" data-meta></p>
+        <figure><canvas data-c="map" style="height: 560px" role="img" aria-label="Schematic of the main targets of the chosen subtype across 14 brain divisions on each side of the brain"></canvas><figcaption>The white dot marks the cell body's origin division. S subtypes are spinal; TH, HY, PB and SCm subtypes are central relays. <span class="jc-label"><span class="jc-swatch" style="background:#3987e5"></span>opposite side</span> <span class="jc-label"><span class="jc-swatch" style="background:#d95926"></span>same side</span></figcaption></figure>
+        <p class="jc-path-hover" data-hover aria-live="polite"></p>
         <p class="jc-read" data-read aria-live="polite"></p>
+        <div class="jc-next-hops" data-hops></div>
     </div>
-    <p class="jc-note">Targets were read from the paper's text and figures. Weaker projections are left out. Abbreviations are listed at the end of the page.</p>
+    <p class="jc-note">Targets and origin laminae are taken from the paper's text and Figures 1 to 6. Minor collaterals are omitted for clarity; abbreviations are listed at the end of the page.</p>
 
     <h3 class="theme">Sorting neurons into subtypes</h3>
     <p>Each neuron can be written as a list of numbers, one per brain area, saying how strongly it reaches that area. For SPNs, the strength in area \(j\) depends on the number of axon terminals \(n_j\) there:</p>
@@ -77,24 +93,7 @@
     <div class="jc-eq">\[ d(a, b) = \sqrt{\sum_j \left(s_j^{(a)} - s_j^{(b)}\right)^2} \]</div>
     <p>Hierarchical clustering starts with every neuron in its own group and keeps merging the two closest groups until one is left. The authors used Ward's method, which picks the merge that adds the least spread within groups. For groups \(A\) and \(B\) with averages \(\mu_A\) and \(\mu_B\), the added spread is</p>
     <div class="jc-eq">\[ \Delta(A, B) = \frac{|A|\,|B|}{|A| + |B|}\,\lVert \mu_A - \mu_B \rVert^2 \]</div>
-    <p>The merges form a tree, and cutting the tree at some height gives the subtypes. The figure runs this method on 40 simulated neurons made from four types, A to D. Change where the tree is cut, or cluster the raw counts to see what the logarithm does.</p>
-
-    <div class="jc-widget" id="jcCluster">
-        <div class="jc-head"><span class="jc-title">Clustering by projection pattern</span><span class="jc-sub">40 simulated neurons</span></div>
-        <div class="jc-bar">
-            <div class="jc-group" role="group" aria-label="Innervation strength">
-                <button type="button" class="turing-btn active" data-scale="log" aria-pressed="true">ln(n + 1)</button>
-                <button type="button" class="turing-btn" data-scale="raw" aria-pressed="false">Raw counts</button>
-            </div>
-            <button type="button" class="turing-btn" data-new>New neurons</button>
-        </div>
-        <figure><canvas data-c="heat" style="height: 380px" role="img" aria-label="Clustering tree beside a heat map of innervation strength"></canvas><figcaption>Each row is a neuron and each column a target area. Brighter means stronger. Left: the tree, with merges above the cut in white. Right: the type each neuron was made from, which the method does not see.</figcaption></figure>
-        <div class="turing-sliders jc-one">
-            <label class="turing-slider-group"><span>clusters</span><input type="range" data-s="k" min="1" max="8" step="1" value="4"><span class="turing-val" data-v="k"></span></label>
-        </div>
-        <p class="jc-read" data-read aria-live="polite"></p>
-    </div>
-    <p class="jc-note">The simulated types are simplified and are not the paper's subtypes. The number of clusters depends on where the tree is cut, so it is partly a choice.</p>
+    <p>The merges form a tree, and cutting the tree at a chosen height defines the subtypes. Because the number of clusters depends on where the tree is cut, subtype boundaries are partly an analytical choice.</p>
 
     <h3 class="theme">The 19 spinal subtypes</h3>
     <p>The authors first split the SPNs by whether they reach the diencephalon (thalamus and hypothalamus), then clustered each group.</p>
@@ -109,29 +108,7 @@
     <h3 class="theme">Where the cell bodies sit</h3>
     <p>Some subtypes come from one part of the cord and others from many. The paper measures this spread with information entropy. If \(p_i\) is the fraction of a subtype's cell bodies in region \(i\), then</p>
     <div class="jc-eq">\[ H = -\sum_{i=1}^{n} p_i \log_2 p_i \]</div>
-    <p>\(H\) is 0 when every cell is in one region and largest when the cells are spread evenly. With six regions the maximum is \(\log_2 6 \approx 2.58\) bits. A low value suggests that a subtype samples a narrow range of inputs, and a high value that it could draw on several kinds.</p>
-
-    <div class="jc-widget" id="jcEntropy">
-        <div class="jc-head"><span class="jc-title">Entropy of cell body locations</span><span class="jc-sub">set the share of cells in each region</span></div>
-        <div class="jc-bar">
-            <div class="jc-group" role="group" aria-label="Example distributions">
-                <button type="button" class="turing-btn active" data-preset="all" aria-pressed="true">All SPNs in the paper</button>
-                <button type="button" class="turing-btn" data-preset="one" aria-pressed="false">One region</button>
-                <button type="button" class="turing-btn" data-preset="even" aria-pressed="false">Even spread</button>
-            </div>
-        </div>
-        <figure><canvas data-c="bars" style="height: 180px" role="img" aria-label="Share of cell bodies in six spinal cord regions"></canvas><figcaption>L: lamina. LWM and MWM: lateral and medial white matter.</figcaption></figure>
-        <div class="turing-sliders jc-two">
-            <label class="turing-slider-group"><span>L1/2</span><input type="range" data-r="0" min="0" max="100" step="0.1"><span class="turing-val" data-v="r0"></span></label>
-            <label class="turing-slider-group"><span>L3</span><input type="range" data-r="1" min="0" max="100" step="0.1"><span class="turing-val" data-v="r1"></span></label>
-            <label class="turing-slider-group"><span>L4</span><input type="range" data-r="2" min="0" max="100" step="0.1"><span class="turing-val" data-v="r2"></span></label>
-            <label class="turing-slider-group"><span>L5/6</span><input type="range" data-r="3" min="0" max="100" step="0.1"><span class="turing-val" data-v="r3"></span></label>
-            <label class="turing-slider-group"><span>LWM</span><input type="range" data-r="4" min="0" max="100" step="0.1"><span class="turing-val" data-v="r4"></span></label>
-            <label class="turing-slider-group"><span>MWM</span><input type="range" data-r="5" min="0" max="100" step="0.1"><span class="turing-val" data-v="r5"></span></label>
-        </div>
-        <p class="jc-read" data-read aria-live="polite"></p>
-    </div>
-    <p>The starting values are for the 753 SPNs whose dendrites were also traced. The largest share was in the lateral white matter (32.1%), followed by lamina 4 (24.0%) and laminae 5/6 (23.1%).</p>
+    <p>\(H\) is 0 when every cell is in one region and largest when the cells are spread evenly. With six regions the maximum is \(\log_2 6 \approx 2.58\) bits. Across the 753 SPNs whose dendrites were also traced, the largest share sat in the lateral white matter (32.1%), followed by lamina 4 (24.0%), laminae 5/6 (23.1%), medial white matter (11.8%), laminae 1/2 (4.9%), and lamina 3 (4.1%) &mdash; an overall entropy of 2.27 bits, equivalent to about 4.8 equally used regions.</p>
 
     <h3 class="theme">Dendrites and axons</h3>
     <p>Dendrites collect a neuron's input, so their shape limits which signals it can receive. The authors grouped the 753 traced dendrites by region and shape into 15 clusters, C1 to C15, and compared these with the 19 axon-based subtypes.</p>
@@ -164,18 +141,7 @@
     <h3 class="theme">Same side, opposite side or both</h3>
     <p>To describe which side a neuron favors, the authors compared its total axon length \(L\) on each side:</p>
     <div class="jc-eq">\[ I = \frac{L_{\text{ipsi}} - L_{\text{contra}}}{L_{\text{ipsi}} + L_{\text{contra}}} \]</div>
-    <p>An index of +1 means all of the axon is on the same side and &minus;1 means all of it is on the opposite side. Above 0.9 a neuron was called ipsilateral, below &minus;0.9 contralateral, and anything between was called bilateral.</p>
-
-    <div class="jc-widget" id="jcIndex">
-        <div class="jc-head"><span class="jc-title">Ipsilateral preference index</span><span class="jc-sub">one made-up neuron</span></div>
-        <figure><canvas data-c="index" style="height: 110px" role="img" aria-label="Position of the neuron on a scale from contralateral to ipsilateral"></canvas></figure>
-        <div class="turing-sliders jc-two">
-            <label class="turing-slider-group"><span>same side (mm)</span><input type="range" data-s="ipsi" min="0" max="100" step="1" value="60"><span class="turing-val" data-v="ipsi"></span></label>
-            <label class="turing-slider-group"><span>opposite side (mm)</span><input type="range" data-s="contra" min="0" max="100" step="1" value="20"><span class="turing-val" data-v="contra"></span></label>
-        </div>
-        <p class="jc-read" data-read aria-live="polite"></p>
-    </div>
-    <p>Of all 1,464 relay neurons, 52.5% were ipsilateral, 46.0% bilateral and 1.5% contralateral. The cutoffs are strict, so the bilateral group includes neurons with a clear preference for one side. SPNs differ from this, since most of their subtypes cross over.</p>
+    <p>An index of +1 means all of the axon is on the same side and &minus;1 means all of it is on the opposite side. Above 0.9 a neuron was called ipsilateral, below &minus;0.9 contralateral, and anything between was called bilateral. Of all 1,464 relay neurons, 52.5% were ipsilateral, 46.0% bilateral and 1.5% contralateral. Because the cutoffs are strict, the bilateral group includes neurons with a clear preference for one side. SPNs differ from this, since most of their subtypes cross over.</p>
 
     <h3 class="theme">The network as a whole</h3>
     <p>Putting all relay regions together gave 34 relay subtypes, which formed six broad projection patterns.</p>
@@ -189,17 +155,52 @@
     <h3 class="theme">What this does and does not show</h3>
     <ul class="jc-list">
         <li><b>It is a map of anatomy.</b> The study did not record activity or test behavior. Links between a pathway and a function, such as defense, come from earlier work on the target regions.</li>
-        <li><b>An axon in a region is not proof of a synapse.</b> Light microscopy shows where axons end, but not which cells they connect to.</li>
+        <li><b>Terminal counts are only an estimate of synapses.</b> Estimating synaptic innervation from fMOST light microscopy is limited by optical resolution and cannot verify active zones, synapse counts per terminal, or postsynaptic partners (expanded below).</li>
         <li><b>Some neurons may be missing.</b> Viruses enter some cell types more easily than others, and only confidently traced neurons were kept. Fewer lamina 1 neurons were found than some earlier studies would predict.</li>
         <li><b>Only C1 to C4 were studied.</b> Other levels of the cord may be organized differently.</li>
         <li><b>The subtypes are based on targets alone.</b> How they relate to gene expression is not yet known.</li>
     </ul>
-    <p>Possible next steps include labeling neurons that reach two chosen targets, to test what a subtype does, and mapping lower spinal segments or the pathways that serve the face. The <a href="https://mouse.digital-brain.cn/projectome/spcd" target="_blank" rel="noopener noreferrer" class="paper-external-link">dataset is available online</a>.</p>
+
+    <h3 class="theme">Why light microscopy cannot reliably estimate synapses</h3>
+    <p>Ding and colleagues estimate how strongly an SPN innervates each brain region \(j\) from the count of traced axon terminal points \(n_j\), weighted as \(s_j = \ln(n_j + 1)\). Because fMOST is a light-microscopy method, using traced terminal points as a proxy for synaptic connectivity can be misleading in several ways:</p>
+    <ul class="jc-list">
+        <li><b>The optical diffraction gap.</b> fMOST resolves roughly \(0.3 \times 0.3 \times 1.0\ \mu\text{m}\) voxels. A synaptic cleft is about \(20\ \text{nm}\) wide and a postsynaptic density (PSD) is roughly \(200\text{--}400\ \text{nm}\) across. Because light microscopy cannot resolve vesicle pools, active zones, or PSDs, a traced branch endpoint can only serve as a putative synaptic site &mdash; never a confirmed synapse.</li>
+        <li><b>Putative terminals do not map 1:1 to release sites.</b> Not every traced axon tip or fluorescent varicosity harbors a functional active zone (some swellings reflect mitochondria, transport cargo, or non-synaptic appositions), while small <i>en passant</i> synapses along smooth stretches of axon shaft can be missed entirely.</li>
+        <li><b>Synaptic multiplicity and strength are hidden.</b> Counting each traced terminal point as \(n = 1\) collapses zero-synapse endings, single weak contacts, and large multi-synaptic boutons into the same count. The contrast between compact terminals in VPL and spread-out arbors in PO already suggests that terminal structure and synaptic efficacy vary across targets.</li>
+        <li><b>Postsynaptic cell identity is unseen.</b> Sparse viral labeling illuminates only the presynaptic neuron against an unlabeled background. Even where a terminal cluster does form real synapses inside a nucleus like PAG or VPL, light microscopy cannot distinguish whether it drives excitatory projection neurons, local inhibitory interneurons, or neuromodulatory cells.</li>
+    </ul>
+    <p>To test how tightly geometric contact and bouton morphology actually correlate with synapse counts when every membrane and vesicle is directly visible, we need dense nanoscale electron microscopy.</p>
+
+    <h3 class="theme" id="mishchenko-2010">Follow-up: how well does geometric contact predict synapse count?</h3>
+    <p class="paper-page-meta">
+        Yuriy Mishchenko, Tao Hu, Josef Spacek, John Mendenhall, Kristen M. Harris &amp; Dmitri B. Chklovskii &middot; <i>Neuron</i> 67, 1009&ndash;1020 (2010) &middot;
+        <a href="https://doi.org/10.1016/j.neuron.2010.08.014" target="_blank" rel="noopener noreferrer" class="paper-external-link">Read paper &nearr;</a>
+    </p>
+    <p>Mishchenko and colleagues directly tested whether the 3D geometry of axons, boutons, and dendrites predicts real synapse counts (a quantitative test of <b>Peters' rule</b>). Using serial-section transmission electron microscopy (ssTEM), they densely reconstructed four complete volumes of adult rat hippocampal CA1 neuropil totaling \(670\ \mu\text{m}^3\), identifying every axon, dendrite, dendritic spine, physical membrane touch (apposition), and EM-verified synapse (vesicle cluster, cleft, and postsynaptic density).</p>
+    <p>Their core result splits the question into two sharply different scales:</p>
+    <ul class="jc-list">
+        <li><b>Most physical touches are not synapses (~80% false positives).</b> Even when an axon and a dendritic spine are in direct physical contact at nanometer resolution, only about <b>20% (a fraction of 0.2)</b> of axo-dendritic touches carry an actual synapse. Roughly four out of five physical contacts in the neuropil are purely geometric passing appositions.</li>
+        <li><b>Aggregate density still correlates strongly (\(r^2 \approx 0.88\)).</b> When averaged along whole dendritic segments, the density of actual spine synapses stayed tightly proportional to the density of axon&ndash;dendrite touches, with that roughly constant \(0.2\) conversion ratio ("filling fraction"). That explains why coarse statistical averages can look well correlated even while individual contacts fail to predict connectivity.</li>
+        <li><b>3D geometry alone cannot recover the connectome.</b> When the authors tried to infer synapses purely from 3D membrane geometry &mdash; ignoring vesicles and PSDs and predicting a synapse at the largest contact area between an axonal bouton and a spine &mdash; they reached about <b>80% precision</b> only at the cost of <b>missing roughly half of all true synapses</b>. If even nanometer-scale 3D membrane geometry misses half the synapses or mislabels 80% of contacts, diffraction-limited light microscopy is necessarily an even rougher proxy for true synaptic counts.</li>
+    </ul>
+    <p>Later dense EM reconstructions confirmed that this gap is not unique to the hippocampus. In mouse somatosensory cortex, <a href="https://doi.org/10.1016/j.cell.2015.06.054" target="_blank" rel="noopener noreferrer" class="paper-external-link">Kasthuri and colleagues (<i>Cell</i>, 2015)</a> exhaustively reconstructed a \(1{,}500\ \mu\text{m}^3\) volume containing 1,407 axons, 193 dendrites, and 1,700 synapses, showing that physical proximity between axons and spines fails to predict both whether a synapse forms and how many synapses a pair shares. Reviewing the broader literature, <a href="https://doi.org/10.1016/j.tins.2016.11.007" target="_blank" rel="noopener noreferrer" class="paper-external-link">Rees, Moradi &amp; Ascoli (<i>Trends in Neurosciences</i>, 2017)</a> likewise concluded that Peters' rule holds best as a coarse regional or cell-class average, not as a cell-to-cell wiring guarantee.</p>
+
+    <table class="jc-table">
+        <thead><tr><th scope="col">Question</th><th scope="col">What fMOST projectomes show (Ding 2025)</th><th scope="col">What EM connectomics adds (Mishchenko 2010 / Kasthuri 2015)</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Macroscopic routing &amp; laterality</th><td>Which nuclei a single axon reaches, and hemisphere preference via total axon length \(L\)</td><td>Too small in volume (typically \(10^3\text{--}10^6\ \mu\text{m}^3\)) to trace whole-brain spinal axons end-to-end</td></tr>
+            <tr><th scope="row">Regional innervation estimates</th><td>Traced terminal counts \(n_j\) estimate relative regional targeting, bounded by light resolution</td><td>Aggregate synapse density can scale with contact density (\(r^2 \approx 0.88\) in CA1), but with a ~0.2 conversion factor</td></tr>
+            <tr><th scope="row">Verified synapse count</th><td>fMOST (\(0.3 \times 0.3 \times 1.0\ \mu\text{m}\)) cannot resolve clefts, vesicles, PSDs, or multiplicity per terminal</td><td>Resolves ultrastructure directly; ~80% of physical touches are non-synaptic and bouton geometry alone misses ~50%</td></tr>
+            <tr><th scope="row">Postsynaptic partner identity</th><td>Unlabeled background cells; cannot identify target cell types</td><td>Identifies exact postsynaptic cell types, multi-synapse pairs, and target selectivity</td></tr>
+        </tbody>
+    </table>
+
+    <p>Taken together, Ding et al. (2025) and Mishchenko et al. (2010) sit on opposite ends of the same problem. Projectomes map the brain-wide routing and terminal architecture of ascending somatosensory neurons &mdash; showing which spinal subtypes co-innervate distant hubs and which stay segregated &mdash; while dense EM demonstrates why turning light-microscopy terminal estimates into verified synapse counts still requires ultrastructural or physiological measurement. The full spinal cord dataset from Ding et al. is available on the <a href="https://mouse.digital-brain.cn/projectome/spcd" target="_blank" rel="noopener noreferrer" class="paper-external-link">Digital Brain Projectome Atlas</a>.</p>
 
     <h3 class="theme">Abbreviations</h3>
     <dl class="jc-terms">
-        <dt>Cortex</dt><dd>SSp, SSs: primary and supplemental somatosensory. AUD: auditory. MOp, MOs: primary and secondary motor. AI: agranular insular. PL: prelimbic. ORB: orbital</dd>
-        <dt>Amygdala</dt><dd>CEA: central. BLA: basolateral. BMA: basomedial</dd>
+        <dt>Cortex</dt><dd>SSp, SSs: primary and supplemental somatosensory. AUD: auditory. VISC: visceral. MOp, MOs: primary and secondary motor. AI: agranular insular. PL: prelimbic. ORB: orbital</dd>
+        <dt>Striatum &amp; Amygdala</dt><dd>CP: caudoputamen. CEA: central. BLA: basolateral. BMA: basomedial</dd>
         <dt>Thalamus</dt><dd>VPL, VPM: ventral posterolateral and posteromedial. VM: ventromedial. PoT: posterior triangular. PO: posterior complex. MD: mediodorsal. Eth: ethmoid. PIL: posterior intralaminar</dd>
         <dt>Hypothalamus</dt><dd>LZ: lateral zone. ZI: zona incerta, grouped here with the hypothalamus</dd>
         <dt>Midbrain</dt><dd>SCm: superior colliculus, motor part. IC: inferior colliculus. PAG: periaqueductal gray. MRN: midbrain reticular nucleus. PPN: pedunculopontine nucleus. CUN: cuneiform nucleus</dd>
@@ -208,5 +209,5 @@
         <dt>Medulla</dt><dd>GRN: gigantocellular reticular nucleus. LRN: lateral reticular nucleus. MDRN: medullary reticular nucleus</dd>
     </dl>
 
-    <p class="jc-note">Numbers are from the paper's text, methods and Figures 1 to 6. The clustering and index figures use made-up neurons.</p>
+    <p class="jc-note">Numbers are from Ding et al. (2025), Mishchenko et al. (2010), Kasthuri et al. (2015), and Rees et al. (2017) as linked above.</p>
 </div>

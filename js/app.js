@@ -4,6 +4,8 @@ import { initializeBrainViewer } from './brain-3d.js';
 import { initializeBrainSimulator } from './brain/simulator.js';
 import { initializeGlobe } from './globe.js';
 import { initializeTuringWidget } from './turing.js';
+import { initializeHopfieldWidget } from './hopfield.js';
+import { initializeBoidsWidget } from './boids.js';
 
 // Papers with interactive figures: slug -> files its module needs (the module is js/journal-club/<slug>.js)
 const PAPER_FILES = {
@@ -126,6 +128,16 @@ export async function loadTab(tabName) {
                 initializeTuringWidget();
             } catch (e) {
                 console.error('Turing widget init error:', e);
+            }
+            try {
+                initializeHopfieldWidget();
+            } catch (e) {
+                console.error('Hopfield widget init error:', e);
+            }
+            try {
+                initializeBoidsWidget();
+            } catch (e) {
+                console.error('Boids widget init error:', e);
             }
         } else if (tabName === 'globe') {
             try {

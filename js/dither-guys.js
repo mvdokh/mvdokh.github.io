@@ -183,6 +183,11 @@ export function initDitherGuys() {
         '.media-section',
         '.turing-widget',
         '#turingCanvas',
+        '.hopfield-widget',
+        '#hopfieldGridCanvas',
+        '#hopfieldPlotCanvas',
+        '.boids-widget',
+        '#boidsCanvas',
         'iframe',
         '#neuronPanel.visible'
     ].join(', ');

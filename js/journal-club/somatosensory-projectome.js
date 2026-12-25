@@ -1,278 +1,373 @@
-// Interactive figures for the Ding et al. (2025) paper notes page.
+// Interactive Pathway Explorer for the Ding et al. (2025) paper notes page.
 
 import {
-    INK, MUTED, GRID, DIM, TAU, ORANGE, BLUE,
-    begin, line, dot, text, press, canvases, sliders, openPage
+    INK, MUTED, GRID, DIM, ORANGE, BLUE,
+    begin, line, dot, text, press, canvases, openPage
 } from './common.js';
 
-/* ---------- 1. Pathway explorer ---------- */
-// Rows of the schematic, from the top of the brain down to the spinal cord: key, name, short name for phones
+// Finer-grained anatomical rows from cortex down to upper spinal cord:
+// [key, full label, compact label for narrow screens, region overview]
 const ROWS = [
-    ['ctx', 'Cortex'], ['str', 'Striatum, amygdala', 'Str., amyg.'], ['th2', 'Thalamus, higher order', 'Thal., higher'],
-    ['th1', 'Thalamus, first order', 'Thal., first'], ['hy', 'Hypothalamus, ZI', 'Hypothal., ZI'], ['mb', 'Midbrain'], ['p', 'Pons'], ['cb', 'Cerebellum'], ['my', 'Medulla'], ['sc', 'Spinal cord']
+    ['ctx_sm', 'Sensory & motor cortex', 'Sens./mot. ctx', 'Primary/supplemental somatosensory (SSp, SSs), auditory (AUD), visceral (VISC), and motor cortex (MOp, MOs).'],
+    ['ctx_ho', 'Associative / limbic ctx', 'Assoc. cortex', 'Agranular insular (AI), prelimbic (PL), and orbital (ORB) cortex — affective, interoceptive, and executive targets.'],
+    ['str', 'Striatum', 'Striatum', 'Dorsal striatum (CP) and ventral striatum — motor selection and reinforcement targets of thalamic & hypothalamic relays.'],
+    ['amy', 'Amygdala', 'Amygdala', 'Central (CEA), basolateral (BLA), and basomedial (BMA) amygdala — threat, aversion, and affective pain processing.'],
+    ['th2', 'Thalamus, higher-order', 'Thal., higher', 'Posterior complex (PO), mediodorsal (MD), ethmoid (Eth), and posterior intralaminar (PIL); PO axons favor cortical L1 & L5.'],
+    ['th1', 'Thalamus, first-order', 'Thal., first', 'Ventral posterolateral (VPL), posteromedial (VPM), ventromedial (VM), posterior triangular (PoT); VPL/VPM favor SSp L2/3 & L4.'],
+    ['hy', 'Hypothalamus & ZI', 'Hypothal., ZI', 'Lateral hypothalamic zone (LZ) and zona incerta (ZI) — homeostasis, arousal, and gating of ascending sensory signals.'],
+    ['mb_d', 'Midbrain: tectum & PAG', 'SCm, IC, PAG', 'Motor superior colliculus (SCm, lateral orienting vs. medial defense), inferior colliculus (IC), and periaqueductal gray (PAG).'],
+    ['mb_v', 'Midbrain: reticular', 'MRN, PPN, CUN', 'Midbrain reticular nucleus (MRN — major hub hit by 787/1,464 relays), pedunculopontine (PPN), and cuneiform (CUN) nuclei.'],
+    ['p_pb', 'Pons: parabrachial (PB)', 'Parabrachial', 'Parabrachial nucleus (PB) — integrates pain, itch, temperature, and visceral state; receives ipsi, contra, and bilateral SPN streams.'],
+    ['p_rf', 'Pons: reticular form.', 'Pontine RF', 'Caudal pontine reticular (PRNc), pontomedullary reticular formation (PMRF), and tegmental reticular (TRN) motor-command hubs.'],
+    ['cb', 'Cerebellum', 'Cerebellum', 'Cerebellar cortex (CBX) and deep cerebellar nuclei (CBN) — sensory feedback for posture and motor coordination.'],
+    ['my', 'Medulla', 'Medulla', 'Gigantocellular (GRN), lateral (LRN), and medullary (MDRN) reticular nuclei — brainstem sensory-motor integration.'],
+    ['sc', 'Spinal cord (C1–C4)', 'Spinal C1–C4', 'Upper cervical cord: superficial (L1/2) and deep dorsal horn (L3–L6) plus lateral (LWM) and medial (MWM) white matter.']
 ];
 
-// Main targets named in the paper's text and Figures 1, 3, 4 and 5. from: row of the cell body.
+const REGION_INFO = Object.fromEntries(ROWS.map(([k, full, , desc]) => [k, { full, desc }]));
+
+// Subtypes documented in Ding et al. (2025) text and Figures 1–6.
 const CELLS = {
-    S1: { from: 'sc', contra: { th1: 'VM', th2: 'MD', hy: 'ZI', mb: 'MRN', p: 'PRNc', my: 'GRN' }, note: 'Cell bodies mostly in laminae 5/6. Two main thalamic branches, one to a first-order nucleus (VM) and one to a higher-order nucleus (MD).' },
-    S4: { from: 'sc', contra: { th1: 'VPL, VPM, PoT', hy: 'ZI', mb: 'SCm, PAG, IC' }, note: 'Within the thalamus, prefers first-order nuclei.' },
-    S8: { from: 'sc', contra: { th1: 'VPL, PoT', th2: 'PO, PIL', mb: 'SCm, PAG' }, note: 'Cell bodies mostly in the lateral white matter. Reaches mainly the lateral part of SCm.' },
-    S9: { from: 'sc', contra: { th1: 'VPL', th2: 'PO', hy: 'ZI', mb: 'SCm, PAG', p: 'PB', my: 'LRN' }, note: 'Cell bodies mostly in the medial white matter. Reaches mainly the medial part of SCm.' },
-    S10: { from: 'sc', contra: { th2: 'PO, Eth', hy: 'ZI', mb: 'SCm, PAG, IC', my: 'medulla' }, note: 'Within the thalamus, prefers higher-order nuclei.' },
-    S12: { from: 'sc', ipsi: { my: 'LRN, MDRN' }, note: 'Stays on its own side and stops in the medulla. Corresponds to the spinoreticular tract.' },
-    S14: { from: 'sc', ipsi: { p: 'PB', my: 'medulla' }, note: 'Reaches the parabrachial nucleus on its own side only.' },
-    S15: { from: 'sc', ipsi: { p: 'PB', my: 'medulla' }, contra: { p: 'PB', my: 'medulla' }, note: 'Reaches the parabrachial nucleus on both sides. Cell bodies mostly in the lateral white matter.' },
-    S16: { from: 'sc', contra: { cb: 'CBX, CBN', p: 'PB', my: 'medulla' }, note: 'Reaches the cerebellum. Corresponds to the spinocerebellar tract.' },
-    S17: { from: 'sc', contra: { p: 'PB', my: 'medulla' }, note: 'Reaches the parabrachial nucleus on the opposite side only.' },
-    S19: { from: 'sc', contra: { mb: 'SCm, IC, PAG' }, note: 'Mainly devoted to the midbrain. Corresponds to the spinomesencephalic tract.' },
-    TH_1: { from: 'th1', ipsi: { ctx: 'SSp, SSs, AUD' }, note: 'Relay neurons mainly in VPL and VPM that send axons to sensory cortex.' },
-    TH_4: { from: 'th2', ipsi: { ctx: 'AI, PL, ORB', str: 'striatum' }, note: 'Relay neurons mainly in MD that send axons to higher-order cortex and to the striatum, including its ventral part.' },
-    TH_7: { from: 'th1', ipsi: { ctx: 'MOp, MOs', str: 'striatum' }, note: 'Relay neurons that send axons to motor cortex and the striatum. The cell body is drawn in the first-order row only for convenience.' },
-    PB_1: { from: 'p', ipsi: { th2: 'MD', mb: 'MRN, SCm, PAG' }, contra: { th2: 'MD', mb: 'MRN, SCm, PAG', p: 'PB' }, note: 'Projects to both sides, with MD reached mainly on the opposite side. About half of these neurons also reach the opposite PB.' },
-    PB_3: { from: 'p', ipsi: { str: 'CEA, BLA, BMA', mb: 'MRN' }, note: 'Projects mainly to the amygdala. Found only in the PB on the same side as the spinal input.' },
-    PB_6: { from: 'p', ipsi: { cb: 'cerebellum', my: 'medulla' }, note: 'Projects down to the cerebellum and medulla, almost entirely on its own side.' },
-    SCm_1: { from: 'mb', contra: { p: 'PMRF, TRN' }, note: 'Cell bodies mostly in the lateral SCm. This route is linked to orienting. PMRF extends into the medulla.' },
-    SCm_2: { from: 'mb', ipsi: { mb: 'PPN, CUN', p: 'PMRF' }, note: 'Cell bodies mostly in the medial SCm. This route is linked to defensive behavior. PMRF extends into the medulla.' },
-    SCm_3: { from: 'mb', ipsi: { hy: 'LZ', mb: 'MRN' }, note: 'Projects within the midbrain and to the diencephalon. Cell bodies are spread across the medial and lateral SCm.' }
+    S1: {
+        group: 'SPN', from: 'sc', origin: 'Laminae 5/6 (61% C5 dendrites)', laterality: 'Contralateral',
+        tract: 'Diencephalic-reaching (mixed TH)',
+        contra: { th2: 'MD', th1: 'VM', hy: 'ZI', mb_v: 'MRN', p_rf: 'PRNc', my: 'GRN' },
+        next: ['TH_4', 'TH_7'],
+        note: 'Two main thalamic branches: first-order VM and higher-order MD, paired with widespread reticular collaterals.'
+    },
+    S4: {
+        group: 'SPN', from: 'sc', origin: 'Cervical dorsal horn', laterality: 'Contralateral',
+        tract: 'First-order thalamic stream',
+        contra: { th1: 'VPL, VPM, PoT', hy: 'ZI', mb_d: 'SCm, PAG, IC' },
+        next: ['TH_1'],
+        note: 'Within the thalamus, favors first-order sensory nuclei (mostly compact VPL endings that preserve body maps).'
+    },
+    S8: {
+        group: 'SPN', from: 'sc', origin: 'Lateral white matter (LWM)', laterality: 'Contralateral',
+        tract: 'Lateral orienting stream',
+        contra: { th2: 'PO, PIL', th1: 'VPL, PoT', mb_d: 'SCm (lat.), PAG' },
+        next: ['SCm_1', 'TH_1'],
+        note: 'Targets mainly the lateral SCm, feeding the contralateral brainstem orienting stream (SCm_1), plus thalamus and PAG.'
+    },
+    S9: {
+        group: 'SPN', from: 'sc', origin: 'Medial white matter (MWM)', laterality: 'Contralateral',
+        tract: 'Medial defense stream',
+        contra: { th2: 'PO', th1: 'VPL', hy: 'ZI', mb_d: 'SCm (med.), PAG', p_pb: 'PB', my: 'LRN' },
+        next: ['SCm_2', 'PB_1'],
+        note: 'Targets mainly the medial SCm, feeding the ipsilateral brainstem defense stream (SCm_2), plus broad subcortical targets.'
+    },
+    S10: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Contralateral',
+        tract: 'Higher-order thalamic stream',
+        contra: { th2: 'PO, Eth', hy: 'ZI', mb_d: 'SCm, PAG, IC', my: 'medulla' },
+        next: ['TH_4'],
+        note: 'Within the thalamus, favors higher-order nuclei (spread-out PO arbors reaching broad cell pools).'
+    },
+    S12: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Ipsilateral',
+        tract: 'Spinoreticular tract',
+        ipsi: { my: 'LRN, MDRN' },
+        next: [],
+        note: 'Stays on the same side and terminates in the medulla without ascending to the diencephalon.'
+    },
+    S13: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Ipsilateral',
+        tract: 'Non-diencephalic ipsilateral stream',
+        ipsi: { p_rf: 'pons', my: 'medulla' },
+        next: [],
+        note: 'Non-diencephalic subtype that stays on the same side as its cell body, ending in hindbrain nuclei.'
+    },
+    S14: {
+        group: 'SPN', from: 'sc', origin: 'Superficial & deep laminae', laterality: 'Ipsilateral',
+        tract: 'Ipsilateral spinoparabrachial',
+        ipsi: { p_pb: 'PB', my: 'medulla' },
+        next: ['PB_1', 'PB_3', 'PB_6'],
+        note: 'One of three parallel PB input classes: reaches the parabrachial nucleus on the same side only.'
+    },
+    S15: {
+        group: 'SPN', from: 'sc', origin: 'Lateral white matter (LWM)', laterality: 'Bilateral',
+        tract: 'Bilateral spinoparabrachial',
+        ipsi: { p_pb: 'PB', my: 'medulla' },
+        contra: { p_pb: 'PB', my: 'medulla' },
+        next: ['PB_1', 'PB_3', 'PB_6'],
+        note: 'Reaches the parabrachial nucleus on both sides, linking bilateral pain/homeostatic signaling.'
+    },
+    S16: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Contralateral',
+        tract: 'Spinocerebellar tract',
+        contra: { p_pb: 'PB', cb: 'CBX, CBN', my: 'medulla' },
+        next: [],
+        note: 'Crosses over and projects prominently to cerebellar cortex and deep nuclei alongside hindbrain collaterals.'
+    },
+    S17: {
+        group: 'SPN', from: 'sc', origin: 'Superficial & deep laminae', laterality: 'Contralateral',
+        tract: 'Contralateral spinoparabrachial',
+        contra: { p_pb: 'PB', my: 'medulla' },
+        next: ['PB_1', 'PB_6'],
+        note: 'Reaches the parabrachial nucleus on the opposite side only, complementing S14 (ipsi) and S15 (bilateral).'
+    },
+    S18: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Bilateral',
+        tract: 'Non-diencephalic bilateral stream',
+        ipsi: { mb_v: 'midbrain', p_rf: 'pons', my: 'medulla' },
+        contra: { mb_v: 'midbrain', p_rf: 'pons', my: 'medulla' },
+        next: [],
+        note: 'Non-diencephalic subtype that projects bilaterally across brainstem regions without reaching the thalamus.'
+    },
+    S19: {
+        group: 'SPN', from: 'sc', origin: 'Cervical spinal cord', laterality: 'Contralateral',
+        tract: 'Spinomesencephalic tract',
+        contra: { mb_d: 'SCm, IC, PAG' },
+        next: ['SCm_1', 'SCm_2', 'SCm_3'],
+        note: 'Mainly devoted to contralateral midbrain targets involved in orienting, auditory-tactile integration, and defense.'
+    },
+    TH_1: {
+        group: 'Relay', from: 'th1', origin: 'VPL, VPM (first-order thalamus)', laterality: 'Ipsilateral',
+        tract: 'Sensory thalamocortical (L2/3, L4)',
+        ipsi: { ctx_sm: 'SSp (L2/3, L4), SSs, AUD, VISC' },
+        next: [],
+        note: 'Relays ascending spinal input to sensory cortex; VPL/VPM terminals concentrate in middle cortical layers 2/3 and 4.'
+    },
+    TH_4: {
+        group: 'Relay', from: 'th2', origin: 'MD (higher-order thalamus)', laterality: 'Ipsilateral',
+        tract: 'Associative / limbic thalamocortical',
+        ipsi: { ctx_ho: 'AI, PL, ORB', str: 'striatum (incl. ventral)' },
+        next: [],
+        note: 'Higher-order thalamic relay targeting associative/limbic cortex (insular, prelimbic, orbital) and striatum.'
+    },
+    TH_6: {
+        group: 'Relay', from: 'th2', origin: 'Thalamus (mixed sensory-motor)', laterality: 'Ipsilateral',
+        tract: 'Sensorimotor thalamocortical',
+        ipsi: { ctx_sm: 'MOp, MOs, SSp (L1/L5), SSs' },
+        next: [],
+        note: 'Bridges sensory and motor cortex together; PO neurons preferentially terminate in cortical layers 1 and 5 (55%).'
+    },
+    TH_7: {
+        group: 'Relay', from: 'th1', origin: 'Thalamus (motor-projecting)', laterality: 'Ipsilateral',
+        tract: 'Motor thalamocortical',
+        ipsi: { ctx_sm: 'MOp, MOs', str: 'striatum' },
+        next: [],
+        note: 'Relays spinal-recipient thalamic output to primary and secondary motor cortex plus the striatum.'
+    },
+    HY_5: {
+        group: 'Relay', from: 'hy', origin: 'Hypothalamus (spinal-recipient)', laterality: 'Ipsilateral',
+        tract: 'Cortico-striatal hypothalamic route',
+        ipsi: { ctx_ho: 'cortex', str: 'striatum' },
+        next: [],
+        note: 'The only non-thalamic relay subtype sharing the thalamus-like output pattern to cortex and striatum.'
+    },
+    PB_1: {
+        group: 'Relay', from: 'p_pb', origin: 'Parabrachial nucleus (PB)', laterality: 'Bilateral',
+        tract: 'Ascending PB–midbrain–thalamus',
+        ipsi: { th2: 'MD', mb_d: 'SCm, PAG', mb_v: 'MRN' },
+        contra: { th2: 'MD (main)', mb_d: 'SCm, PAG', mb_v: 'MRN', p_pb: 'PB (~50%)' },
+        next: ['TH_4'],
+        note: 'Projects bilaterally to midbrain and MD (mainly contralateral); PB is the sole relay region feeding the thalamus directly.'
+    },
+    PB_3: {
+        group: 'Relay', from: 'p_pb', origin: 'Ipsilateral PB only', laterality: 'Ipsilateral',
+        tract: 'PB–amygdala affective pathway',
+        ipsi: { amy: 'CEA, BLA, BMA', mb_v: 'MRN' },
+        next: [],
+        note: 'Projects heavily to central, basolateral, and basomedial amygdala; found exclusively on the same side as spinal input.'
+    },
+    PB_6: {
+        group: 'Relay', from: 'p_pb', origin: 'Parabrachial nucleus (PB)', laterality: 'Ipsilateral',
+        tract: 'Descending PB–cerebellar/medullary',
+        ipsi: { cb: 'CBX, CBN', my: 'medulla' },
+        next: [],
+        note: 'Descending parabrachial relay projecting almost entirely ipsilaterally to the cerebellum and medulla.'
+    },
+    SCm_1: {
+        group: 'Relay', from: 'mb_d', origin: 'Lateral SCm', laterality: 'Contralateral',
+        tract: 'Lateral orienting pathway',
+        contra: { p_rf: 'PMRF, TRN', my: 'PMRF (medulla)' },
+        next: [],
+        note: 'Receives lateral SCm input (e.g., S8) and crosses to contralateral pontomedullary reticular motor hubs for orienting.'
+    },
+    SCm_2: {
+        group: 'Relay', from: 'mb_d', origin: 'Medial SCm', laterality: 'Ipsilateral',
+        tract: 'Medial defense pathway',
+        ipsi: { mb_v: 'PPN, CUN', p_rf: 'PMRF', my: 'PMRF (medulla)' },
+        next: [],
+        note: 'Receives medial SCm input (e.g., S9) and descends ipsilaterally to tegmental and reticular hubs linked to defense.'
+    },
+    SCm_3: {
+        group: 'Relay', from: 'mb_d', origin: 'Medial & lateral SCm', laterality: 'Ipsilateral',
+        tract: 'Integrative ascending SCm relay',
+        ipsi: { hy: 'LZ', mb_v: 'MRN' },
+        next: [],
+        note: 'Newly identified subtype spanning both medial and lateral SCm, projecting to lateral hypothalamus and the MRN hub.'
+    }
 };
 
 function pathWidget(root) {
-    const cv = canvases(root), read = root.querySelector('[data-read]');
-    let id = 'S1';
-
-    function draw() {
-        const { c, w, h } = begin(cv.map), cell = CELLS[id];
-        const top = 24, rh = (h - top - 6) / ROWS.length, mid = w / 2, gap = Math.min(34, w * 0.07);
-        const y = key => top + (ROWS.findIndex(r => r[0] === key) + 0.5) * rh;
-        const boxW = mid - gap - 8;
-        text(c, 'opposite side', 8, 14);
-        text(c, 'same side as cell body', w - 8, 14, MUTED, 'right');
-        line(c, mid, top, mid, h - 6, GRID, 1, [3, 4]);
-
-        ROWS.forEach(([key, long, short]) => {
-            const name = short && boxW < 170 ? short : long;
-            [['contra', 8, BLUE], ['ipsi', mid + gap, ORANGE]].forEach(([side, x, color]) => {
-                const hit = cell[side] && cell[side][key];
-                c.strokeStyle = hit ? color : GRID;
-                c.lineWidth = hit ? 2 : 1;
-                c.strokeRect(x, y(key) - rh / 2 + 3, boxW, rh - 6);
-                text(c, name, x + 6, y(key) - (hit ? 3 : -4), hit ? MUTED : DIM);
-                if (hit) text(c, hit, x + 6, y(key) + 12, INK);
-            });
-        });
-
-        // The axon leaves the cell body, runs along one or both sides of the midline and branches into its targets
-        const y0 = y(cell.from), xs = mid + gap * 0.5;
-        [['ipsi', xs, mid + gap, ORANGE], ['contra', mid - gap * 0.5, mid - gap, BLUE]].forEach(([side, x, edge, color]) => {
-            if (!cell[side]) return;
-            const ys = Object.keys(cell[side]).map(y);
-            if (side === 'contra') line(c, xs, y0, x, y0, color, 2);
-            line(c, x, Math.min(y0, ...ys), x, Math.max(y0, ...ys), color, 2);
-            ys.forEach(v => { line(c, x, v, edge, v, color, 2); dot(c, edge, v, 3.5, color); });
-        });
-        dot(c, xs, y0, 6, INK);
-
-        const list = side => cell[side] ? Object.values(cell[side]).join(', ') : 'none';
-        read.textContent = `${id}. Opposite side: ${list('contra')}. Same side: ${list('ipsi')}. ${cell.note}`;
-    }
-
+    const cv = canvases(root);
+    const read = root.querySelector('[data-read]');
+    const metaEl = root.querySelector('[data-meta]');
+    const hoverEl = root.querySelector('[data-hover]');
+    const hopsEl = root.querySelector('[data-hops]');
     const buttons = [...root.querySelectorAll('[data-cell]')];
-    buttons.forEach(b => b.addEventListener('click', () => { id = b.dataset.cell; press(buttons, b); draw(); }));
-    draw();
-    return { draw };
-}
 
-/* ---------- 2. Hierarchical clustering ---------- */
-const TARGETS = ['VPL', 'PO', 'MD', 'SCm', 'PAG', 'PB', 'MY', 'CB'];
-// Typical number of axon terminals per target for four made-up types
-const TYPES = {
-    A: [60, 25, 0, 30, 15, 3, 2, 0],
-    B: [0, 3, 50, 12, 25, 10, 8, 0],
-    C: [0, 0, 0, 0, 2, 45, 30, 0],
-    D: [0, 0, 0, 0, 0, 8, 25, 50]
-};
-const PER_TYPE = 10;
+    let id = 'S1';
+    let hovered = null; // { key, side }
+    let boxRects = [];
 
-function gauss() {
-    return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
-}
-
-export function simulateNeurons() {
-    return Object.entries(TYPES).flatMap(([type, means]) => Array.from({ length: PER_TYPE }, () => {
-        const size = Math.exp(0.6 * gauss()); // some axons are larger overall
-        return { type, counts: means.map(m => Math.round(Math.random() < 0.08 ? 0 : m * size * Math.exp(0.5 * gauss()))) };
-    }));
-}
-
-// Ward's method: repeatedly merge the two groups whose union adds the least within-group variance
-export function ward(rows) {
-    let groups = rows.map((r, i) => ({ n: 1, mean: r, items: [i], height: 0 }));
-    const merges = [];
-    while (groups.length > 1) {
-        let best = [Infinity, 0, 1];
-        for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
-            const a = groups[i], b = groups[j];
-            let d = 0;
-            for (let k = 0; k < a.mean.length; k++) d += (a.mean[k] - b.mean[k]) ** 2;
-            d *= a.n * b.n / (a.n + b.n);
-            if (d < best[0]) best = [d, i, j];
-        }
-        const [d, i, j] = best, a = groups[i], b = groups[j], n = a.n + b.n;
-        const g = { n, mean: a.mean.map((v, k) => (v * a.n + b.mean[k] * b.n) / n), items: [...a.items, ...b.items], height: Math.sqrt(2 * d), a, b };
-        merges.push(g);
-        groups = groups.filter((_, k) => k !== i && k !== j).concat(g);
-    }
-    return { root: groups[0], merges };
-}
-
-export function cut(tree, k) {
-    const out = [tree.root];
-    while (out.length < k) {
-        const i = out.reduce((m, g, x) => g.height > out[m].height ? x : m, 0);
-        out.splice(i, 1, out[i].a, out[i].b);
-    }
-    return out; // in the left-to-right order of the tree
-}
-
-function clusterWidget(root) {
-    const cv = canvases(root), sl = sliders(root), read = root.querySelector('[data-read]');
-    let neurons = simulateNeurons(), scale = 'log', tree;
-
-    const value = v => scale === 'log' ? Math.log(v + 1) : v;
-    function build() {
-        tree = ward(neurons.map(n => n.counts.map(value)));
+    function selectCell(nextId) {
+        if (!CELLS[nextId]) return;
+        id = nextId;
+        const btn = buttons.find(b => b.dataset.cell === nextId) || null;
+        press(buttons, btn);
+        renderMetaAndHops();
         draw();
     }
 
+    function renderMetaAndHops() {
+        const cell = CELLS[id];
+        if (metaEl) {
+            metaEl.textContent = `Origin: ${cell.origin} · Laterality: ${cell.laterality} · Pathway: ${cell.tract}`;
+        }
+        if (hopsEl) {
+            hopsEl.textContent = '';
+            if (cell.next && cell.next.length) {
+                const label = document.createElement('span');
+                label.className = 'jc-hops-label';
+                label.textContent = 'Follow downstream relay: ';
+                hopsEl.appendChild(label);
+                cell.next.forEach(targetId => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'turing-btn jc-hop-btn';
+                    b.textContent = `${targetId} \u2192`;
+                    b.addEventListener('click', () => selectCell(targetId));
+                    hopsEl.appendChild(b);
+                });
+            }
+        }
+    }
+
+    function updateHoverText() {
+        if (!hoverEl) return;
+        if (!hovered) {
+            hoverEl.textContent = 'Hover or tap any brain division on the map to inspect its nuclei and role.';
+            return;
+        }
+        const info = REGION_INFO[hovered.key];
+        const cell = CELLS[id];
+        const sideLabel = hovered.side === 'contra' ? 'opposite side' : 'same side';
+        const hit = cell[hovered.side] && cell[hovered.side][hovered.key];
+        hoverEl.textContent = hit
+            ? `${info.full} (${sideLabel}) — ${id} targets: ${hit}. ${info.desc}`
+            : `${info.full} (${sideLabel}) — no major ${id} target shown here. ${info.desc}`;
+    }
+
     function draw() {
-        const k = +sl.k.value, groups = cut(tree, k), order = tree.root.items, N = order.length;
-        root.querySelector('[data-v="k"]').textContent = k;
-        const { c, w, h } = begin(cv.heat), top = 24, bottom = h - 8, gap = 3;
-        const rh = (bottom - top - gap * (k - 1)) / N;
-        const treeW = Math.min(170, w * 0.3), x0 = treeW + 12, x1 = w - 26, cw = (x1 - x0) / TARGETS.length;
+        const { c, w, h } = begin(cv.map);
+        const cell = CELLS[id];
+        const top = 24;
+        const rh = (h - top - 6) / ROWS.length;
+        const mid = w / 2;
+        const gap = Math.min(34, w * 0.065);
+        const y = key => top + (ROWS.findIndex(r => r[0] === key) + 0.5) * rh;
+        const boxW = mid - gap - 8;
 
-        // Row position of each neuron, with a gap between clusters
-        const y = new Map();
-        let row = 0;
-        groups.forEach((g, i) => g.items.forEach(n => y.set(n, top + (row++ + 0.5) * rh + i * gap)));
+        text(c, 'opposite side (contralateral)', 8, 14);
+        text(c, 'same side as cell body (ipsilateral)', w - 8, 14, MUTED, 'right');
+        line(c, mid, top, mid, h - 6, GRID, 1, [3, 4]);
 
-        const max = Math.max(...neurons.flatMap(n => n.counts.map(value)));
-        if (cw < 26) c.font = '9px "Courier New", monospace';
-        TARGETS.forEach((t, j) => text(c, t, x0 + (j + 0.5) * cw, 15, MUTED, 'center'));
-        order.forEach(n => {
-            neurons[n].counts.forEach((v, j) => {
-                const q = value(v) / max;
-                c.fillStyle = `rgb(${Math.round(26 + q * 190)}, ${Math.round(28 + q * 200)}, ${Math.round(36 + q * 214)})`;
-                c.fillRect(x0 + j * cw, y.get(n) - rh / 2, cw - 1, Math.max(1, rh - 0.5));
+        boxRects = [];
+        ROWS.forEach(([key, long, short]) => {
+            const name = short && boxW < 185 ? short : long;
+            const cy = y(key);
+            const by = cy - rh / 2 + 2;
+            const bh = rh - 4;
+            const isOrigin = cell.from === key;
+
+            [['contra', 8, BLUE], ['ipsi', mid + gap, ORANGE]].forEach(([side, x, color]) => {
+                const hit = cell[side] && cell[side][key];
+                const isHov = hovered && hovered.key === key && hovered.side === side;
+                boxRects.push({ key, side, x, y: by, w: boxW, h: bh });
+
+                if (hit || isHov) {
+                    c.fillStyle = hit
+                        ? (side === 'contra' ? 'rgba(57, 135, 229, 0.12)' : 'rgba(217, 89, 38, 0.12)')
+                        : 'rgba(255, 255, 255, 0.04)';
+                    c.fillRect(x, by, boxW, bh);
+                }
+
+                c.strokeStyle = isHov ? INK : (hit ? color : (isOrigin && side === 'ipsi' ? MUTED : GRID));
+                c.lineWidth = isHov ? 2 : (hit ? 1.8 : 1);
+                c.strokeRect(x, by, boxW, bh);
+
+                c.font = '10.5px "Courier New", monospace';
+                if (hit) {
+                    text(c, name, x + 6, cy - 3, MUTED);
+                    c.font = '11px "Courier New", monospace';
+                    text(c, hit, x + 6, cy + 10, INK);
+                } else {
+                    text(c, name, x + 6, cy + 3.5, isHov ? INK : (isOrigin && side === 'ipsi' ? MUTED : DIM));
+                }
             });
         });
-        c.font = `${Math.max(8, Math.min(11, rh + 1))}px "Courier New", monospace`;
-        order.forEach(n => text(c, neurons[n].type, w - 12, y.get(n) + 3, INK, 'center'));
 
-        // Dendrogram. Merges above the cut are bright, merges inside a cluster are dim.
-        const X = v => treeW - v / tree.root.height * (treeW - 10), inside = new Set(groups);
-        const walk = (g, within) => {
-            if (!g.a) return y.get(g.items[0]);
-            const w2 = within || inside.has(g), ya = walk(g.a, w2), yb = walk(g.b, w2), color = w2 ? DIM : INK;
-            line(c, X(g.height), ya, X(g.height), yb, color, w2 ? 1 : 1.5);
-            line(c, X(g.height), ya, X(g.a.height), ya, color, w2 ? 1 : 1.5);
-            line(c, X(g.height), yb, X(g.b.height), yb, color, w2 ? 1 : 1.5);
-            return (ya + yb) / 2;
-        };
-        walk(tree.root, false);
+        // Draw ascending / descending axon tracts from soma along midline into active targets
+        const y0 = y(cell.from);
+        const xs = mid + gap * 0.5;
+        [['ipsi', xs, mid + gap, ORANGE], ['contra', mid - gap * 0.5, mid - gap, BLUE]].forEach(([side, x, edge, color]) => {
+            if (!cell[side]) return;
+            const entries = Object.keys(cell[side]);
+            const ys = entries.map(y);
+            if (side === 'contra') line(c, xs, y0, x, y0, color, 2);
+            line(c, x, Math.min(y0, ...ys), x, Math.max(y0, ...ys), color, 2);
+            entries.forEach(k => {
+                const vy = y(k);
+                const isHov = hovered && hovered.key === k && hovered.side === side;
+                line(c, x, vy, edge, vy, isHov ? INK : color, isHov ? 2.5 : 2);
+                dot(c, edge, vy, isHov ? 4.5 : 3.5, isHov ? INK : color);
+            });
+        });
 
-        const matched = groups.reduce((sum, g) => {
-            const n = {};
-            g.items.forEach(i => { n[neurons[i].type] = (n[neurons[i].type] || 0) + 1; });
-            return sum + Math.max(...Object.values(n));
-        }, 0);
-        read.textContent = `${k} clusters with ${groups.map(g => g.items.length).join(', ')} neurons. `
-            + `${matched} of ${N} neurons share the most common type of their cluster.`;
+        // Cell body marker on the ipsilateral side of its origin row
+        dot(c, xs, y0, 6, INK);
+        dot(c, xs, y0, 2.5, '#101014');
+
+        const list = side => cell[side] ? Object.values(cell[side]).join(', ') : 'none';
+        const targetCount = (cell.contra ? Object.keys(cell.contra).length : 0) + (cell.ipsi ? Object.keys(cell.ipsi).length : 0);
+        read.textContent = `${id} (${targetCount} major divisions shown). Opposite side: ${list('contra')}. Same side: ${list('ipsi')}. ${cell.note}`;
+        updateHoverText();
     }
 
-    const scales = [...root.querySelectorAll('[data-scale]')];
-    scales.forEach(b => b.addEventListener('click', () => { scale = b.dataset.scale; press(scales, b); build(); }));
-    root.querySelector('[data-new]').addEventListener('click', () => { neurons = simulateNeurons(); build(); });
-    sl.k.addEventListener('input', draw);
-    build();
-    return { draw };
-}
-
-/* ---------- 3. Entropy of cell body locations ---------- */
-const REGIONS = ['L1/2', 'L3', 'L4', 'L5/6', 'LWM', 'MWM'];
-const PRESETS = {
-    all: [4.9, 4.1, 24.0, 23.1, 32.1, 11.8], // Figure 2B, 753 neurons
-    one: [0, 0, 0, 100, 0, 0],
-    even: [50, 50, 50, 50, 50, 50]
-};
-
-export function entropy(values) {
-    const sum = values.reduce((a, b) => a + b, 0);
-    return sum ? values.reduce((h, v) => v ? h - v / sum * Math.log2(v / sum) : h, 0) : 0;
-}
-
-function entropyWidget(root) {
-    const cv = canvases(root), read = root.querySelector('[data-read]');
-    const inputs = [...root.querySelectorAll('input[data-r]')], presets = [...root.querySelectorAll('[data-preset]')];
-    let values = [...PRESETS.all];
-
-    function draw() {
-        const sum = values.reduce((a, b) => a + b, 0), p = values.map(v => sum ? v / sum : 0), H = entropy(values);
-        inputs.forEach((el, i) => { root.querySelector(`[data-v="r${i}"]`).textContent = `${Math.round(p[i] * 100)}%`; });
-        const { c, w, h } = begin(cv.bars), x0 = 40, x1 = w - 10, y0 = 18, y1 = h - 24, step = (x1 - x0) / 6;
-        [0, 0.5, 1].forEach(v => {
-            const y = y1 - v * (y1 - y0);
-            line(c, x0, y, x1, y, GRID);
-            text(c, `${v * 100}%`, x0 - 5, y + 4, MUTED, 'right');
-        });
-        p.forEach((v, i) => {
-            const x = x0 + (i + 0.5) * step, bw = Math.min(46, step * 0.6), y = y1 - v * (y1 - y0);
-            c.fillStyle = BLUE;
-            c.fillRect(x - bw / 2, y, bw, y1 - y);
-            text(c, REGIONS[i], x, h - 8, MUTED, 'center');
-        });
-        read.textContent = sum
-            ? `H = ${H.toFixed(2)} bits, out of a maximum of ${Math.log2(6).toFixed(2)}. This is as spread out as ${(2 ** H).toFixed(1)} equally used regions.`
-            : 'Raise at least one slider to define a distribution.';
+    function hitTest(e) {
+        const r = cv.map.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        return boxRects.find(b => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) || null;
     }
 
-    const set = () => inputs.forEach((el, i) => { el.value = values[i]; });
-    inputs.forEach((el, i) => el.addEventListener('input', () => { values[i] = +el.value; press(presets, null); draw(); }));
-    presets.forEach(b => b.addEventListener('click', () => { values = [...PRESETS[b.dataset.preset]]; set(); press(presets, b); draw(); }));
-    set();
-    draw();
-    return { draw };
-}
-
-/* ---------- 4. Ipsilateral preference index ---------- */
-function indexWidget(root) {
-    const cv = canvases(root), sl = sliders(root), read = root.querySelector('[data-read]');
-
-    function draw() {
-        const a = +sl.ipsi.value, b = +sl.contra.value, total = a + b, v = total ? (a - b) / total : 0;
-        root.querySelector('[data-v="ipsi"]').textContent = a;
-        root.querySelector('[data-v="contra"]').textContent = b;
-        const { c, w, h } = begin(cv.index), x0 = 16, x1 = w - 16, y = h * 0.5;
-        const X = t => x0 + (t + 1) / 2 * (x1 - x0);
-        c.fillStyle = GRID;
-        c.fillRect(X(-0.9), y - 6, X(0.9) - X(-0.9), 12);
-        c.fillStyle = BLUE;
-        c.fillRect(X(-1), y - 6, X(-0.9) - X(-1) - 2, 12);
-        c.fillStyle = ORANGE;
-        c.fillRect(X(0.9) + 2, y - 6, X(1) - X(0.9) - 2, 12);
-        text(c, 'contralateral', x0, y - 18);
-        text(c, 'bilateral', X(0), y - 18, MUTED, 'center');
-        text(c, 'ipsilateral', x1, y - 18, MUTED, 'right');
-        [[-1, '−1', 'left'], [0, '0', 'center'], [1, '+1', 'right']].forEach(([t, s, al]) => text(c, s, X(t), y + 24, MUTED, al));
-        if (total) {
-            dot(c, X(v), y, 8, '#101014');
-            dot(c, X(v), y, 6, INK);
+    cv.map.addEventListener('pointermove', e => {
+        const h = hitTest(e);
+        const changed = (h?.key !== hovered?.key) || (h?.side !== hovered?.side);
+        if (changed) {
+            hovered = h ? { key: h.key, side: h.side } : null;
+            cv.map.style.cursor = h ? 'pointer' : 'default';
+            draw();
         }
-        const kind = v > 0.9 ? 'ipsilateral' : v < -0.9 ? 'contralateral' : 'bilateral';
-        read.textContent = total ? `Index = ${v.toFixed(2).replace('-', '−')}, counted as ${kind}.` : 'The index is undefined with no axon.';
-    }
+    });
+    cv.map.addEventListener('pointerdown', e => {
+        const h = hitTest(e);
+        hovered = h ? { key: h.key, side: h.side } : null;
+        draw();
+    });
+    cv.map.addEventListener('pointerleave', () => {
+        if (hovered) {
+            hovered = null;
+            cv.map.style.cursor = 'default';
+            draw();
+        }
+    });
 
-    Object.values(sl).forEach(el => el.addEventListener('input', draw));
+    buttons.forEach(b => b.addEventListener('click', () => selectCell(b.dataset.cell)));
+    renderMetaAndHops();
     draw();
     return { draw };
 }
@@ -281,7 +376,4 @@ export async function init() {
     const view = openPage('jcProjectome');
     if (!view) return;
     view.add('jcPaths', pathWidget);
-    view.add('jcCluster', clusterWidget);
-    view.add('jcEntropy', entropyWidget);
-    view.add('jcIndex', indexWidget);
 }
